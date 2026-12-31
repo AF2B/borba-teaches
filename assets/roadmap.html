@@ -1,0 +1,57 @@
+<section class="band" id="roadmap"><div class="in">
+  <h2>Roadmap: depois dos 60 episódios</h2>
+  <p>A base está pronta: você lê, escreve e testa Haskell, e enuncia e prova em Lean. O que vem agora é profundidade. A ordem é uma sugestão: cada etapa usa a anterior, e só avance quando conseguir fazer o que está em <em>Pronto quando</em>.</p>
+  <ol class="stages">
+    <li><h3>1. Fixar a base</h3><div>
+      <p>Refaça os dois projetos finais sem olhar. Depois escreva três programas pequenos do zero: um conversor de unidades, um leitor de CSV e uma agenda no terminal.</p>
+      <p><strong>Pronto quando:</strong> você modela os tipos antes das funções e entende as mensagens do GHC sem pesquisar.</p>
+      <p><strong>Fonte:</strong> <a href="https://haskell.mooc.fi">Haskell MOOC</a>, da Universidade de Helsinque, com exercícios que já vêm com testes.</p>
+    </div></li>
+    <li><h3>2. Haskell do dia a dia</h3><div>
+      <p>Monads empilhados (<code>ReaderT</code>, <code>ExceptT</code>), leitura de texto com <em>parsers</em>, JSON com <code>aeson</code>, extensões do GHC e o que cada uma resolve, testes de propriedade a sério.</p>
+      <p><strong>Projeto:</strong> um interpretador de uma linguagem de contas, com variáveis e mensagens de erro com linha e coluna.</p>
+      <p><strong>Pronto quando:</strong> uma propriedade testada por você achar um erro que os exemplos não acharam.</p>
+      <p><strong>Fonte:</strong> <a href="https://www.manning.com/books/haskell-in-depth">Haskell in Depth</a>, de Vitaly Bragilevsky.</p>
+    </div></li>
+    <li><h3>3. Como o GHC executa</h3><div>
+      <p>Avaliação e memória, <em>strictness</em>, Core e STG, coletor de lixo, perfil de tempo e de memória, <code>Vector</code> e dados sem ponteiro.</p>
+      <p><strong>Projeto:</strong> um contador de palavras para um arquivo de 1 GB, com memória constante e medição antes e depois de cada mudança.</p>
+      <p><strong>Pronto quando:</strong> você explica um vazamento de memória pelo gráfico e mostra o ganho em número, com p99 e não só com média.</p>
+      <p><strong>Fonte:</strong> <a href="https://downloads.haskell.org/ghc/latest/docs/users_guide/profiling.html">guia do GHC, capítulo de perfil</a>.</p>
+    </div></li>
+    <li><h3>4. Concorrência</h3><div>
+      <p>Threads leves, <code>MVar</code>, memória transacional (<code>STM</code>), <code>async</code>, cancelamento, prazos, filas com limite.</p>
+      <p><strong>Projeto:</strong> um cache compartilhado, com tempo de vida e limite de tamanho, testado com muitas threads.</p>
+      <p><strong>Pronto quando:</strong> nenhum recurso fica aberto quando uma tarefa é cancelada no meio, e um teste mostra isso.</p>
+      <p><strong>Fonte:</strong> <a href="https://simonmar.github.io/pages/pcph.html">Parallel and Concurrent Programming in Haskell</a>, de Simon Marlow.</p>
+    </div></li>
+    <li><h3>5. Um serviço em produção</h3><div>
+      <p>API com <code>servant</code>, PostgreSQL, migração, configuração validada na partida, log estruturado, métricas, desligamento limpo.</p>
+      <p><strong>Projeto:</strong> uma API de pedidos com chave de idempotência: a mesma requisição enviada duas vezes cria um pedido só.</p>
+      <p><strong>Pronto quando:</strong> você derruba o banco no meio de um teste de carga, e o serviço recusa com clareza em vez de travar.</p>
+      <p><strong>Fonte:</strong> <a href="https://docs.servant.dev">documentação do Servant</a>.</p>
+    </div></li>
+    <li><h3>6. Lean com profundidade</h3><div>
+      <p>Mathlib, provas mais longas, indução sobre regras, semântica de uma linguagem pequena, escrever suas próprias táticas.</p>
+      <p><strong>Projeto:</strong> o interpretador da etapa 2, em Lean, com a prova de que simplificar uma expressão não muda o resultado.</p>
+      <p><strong>Pronto quando:</strong> você acha o lema na biblioteca antes de tentar provar, e o enunciado resiste à pior função que cumpre as condições.</p>
+      <p><strong>Fontes:</strong> <a href="https://lean-lang.org/theorem_proving_in_lean4/">Theorem Proving in Lean 4</a>, <a href="https://leanprover-community.github.io/mathematics_in_lean/">Mathematics in Lean</a> e a busca <a href="https://loogle.lean-lang.org/">Loogle</a>.</p>
+    </div></li>
+    <li><h3>7. Tela em PureScript</h3><div>
+      <p>Quase tudo o que você sabe de Haskell vale, com duas diferenças grandes: a avaliação é estrita, e o alvo é JavaScript. Halogen, estado como tipo fechado, JSON conferido na entrada, acessibilidade.</p>
+      <p><strong>Projeto:</strong> a tela da API da etapa 5, com os estados de carregando, vazio, erro e pronto.</p>
+      <p><strong>Pronto quando:</strong> os testes dos dois lados leem e escrevem o mesmo exemplo de JSON.</p>
+      <p><strong>Fontes:</strong> <a href="https://book.purescript.org">PureScript by Example</a> e <a href="https://purescript-halogen.github.io/purescript-halogen/">guia do Halogen</a>.</p>
+    </div></li>
+    <li><h3>8. Cardano</h3><div>
+      <p>Primeiro a base: assinatura, hash, consenso, modelo eUTXO. Depois, validadores em Aiken e em Plinth, e os ataques conhecidos.</p>
+      <p><strong>Projeto:</strong> um depósito com prazo, só em rede de teste, com um teste que falha para cada condição que o validador exige.</p>
+      <p><strong>Pronto quando:</strong> você escreve em Lean o modelo do depósito e prova que ninguém tira o valor antes do prazo. O validador continua sendo testado contra o modelo.</p>
+      <p><strong>Fontes:</strong> <a href="https://aiken-lang.org">documentação do Aiken</a> e <a href="https://plutus.cardano.intersectmbo.org/docs/">documentação do Plinth</a>.</p>
+    </div></li>
+    <li><h3>9. Juntar tudo</h3><div>
+      <p>Um sistema pequeno com serviço em Haskell, tela em PureScript e a regra mais crítica provada em Lean. Ao lado, um documento curto com três listas: o que foi provado, o que foi testado e o que se supõe.</p>
+      <p><strong>Pronto quando:</strong> outra pessoa roda tudo com <code>make</code> e entende os limites da garantia lendo uma página.</p>
+    </div></li>
+  </ol>
+</div></section>

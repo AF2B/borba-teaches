@@ -1,0 +1,32 @@
+cabal-version: 3.0
+name:          shop
+version:       0.1.0.0
+build-type:    Simple
+tested-with:   GHC ==9.12.4
+
+common shared
+  default-language: GHC2021
+  ghc-options:      -Wall -Werror
+  build-depends:    base ^>=4.21
+
+library
+  import:          shared
+  exposed-modules: Shop.Price
+
+executable shop
+  import:         shared
+  main-is:        Episode28.hs
+  hs-source-dirs: .
+  other-modules:  Shop.Price
+
+test-suite shop-test
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is:        Main.hs
+  build-depends:
+    , hedgehog        ^>=1.7
+    , shop
+    , tasty           ^>=1.5
+    , tasty-hedgehog  ^>=1.4
+    , tasty-hunit     ^>=0.10

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Haskell e Lean do zero</title>
+<meta name="claude:search" content="Animated course in Portuguese with two series of 30 episodes each: Haskell from zero and Lean 4 from zero, including proofs. Every episode has drawings that play step by step, code that was run, its real output and a full file to copy. Ends with a roadmap of next steps. Dark, technical infographic look.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+{{style}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#8899a6"/></marker></defs></svg>
+<header>
+  <a class="logo" href="#home" aria-label="BORBA, início">BORBA<span>.</span></a>
+  <nav aria-label="Séries"><a href="#haskell">Haskell</a><a href="#lean">Lean</a><a href="#roadmap">Roadmap</a></nav>
+</header>
+<main id="view"></main>
+<footer>
+  <div class="in">
+    <p>Todo exemplo foi executado com GHC 9.12.4 ou Lean 4.37.1.</p>
+    <ul>
+      <li><span>GitHub</span><a href="https://github.com/AF2B">github.com/AF2B</a></li>
+      <li><span>GitLab</span><a href="https://gitlab.com/andre.borbaaf2b">gitlab.com/andre.borbaaf2b</a></li>
+      <li><span>Gmail</span><a href="mailto:andre.borbaaf2b@gmail.com">andre.borbaaf2b@gmail.com</a></li>
+    </ul>
+  </div>
+</footer>
+<template id="home">
+<section class="band"><div class="in">
+  <h1>Haskell e Lean do zero</h1>
+  <p class="lede">Duas séries de 30 episódios. Cada um tem desenho animado, o que acontece por baixo dos panos, código executado e o arquivo completo para rodar.</p>
+</div></section>
+<section class="band" id="haskell"><div class="in">
+  <h2>Haskell: programar com valores e funções</h2>
+  <p>Do primeiro nome até um programa completo, testado e dividido em módulos.</p>
+  <ol class="list">
+{{haskell}}</ol>
+</div></section>
+<section class="band" id="lean"><div class="in">
+  <h2>Lean: programar e provar</h2>
+  <p>Primeiro a linguagem, depois as provas. No fim, um programa pequeno com as garantias demonstradas.</p>
+  <ol class="list">
+{{lean}}</ol>
+</div></section>
+{{roadmap}}
+</template>
+{{episodes}}
+<script>
+{{player}}
+</script>
+</body>
+</html>
