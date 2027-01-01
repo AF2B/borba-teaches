@@ -4,44 +4,39 @@ HOST := 127.0.0.1
 PORT := 8930
 # How many compilers run at the same time.
 JOBS := 6
-HASKELL_SOURCES := $(wildcard haskell/*/*.hs haskell/*/*/*.hs)
-EPISODES := $(wildcard haskell/*/*.hs)
 LEAN_SOURCES := $(wildcard lean/*/*.lean)
-# The episodes have no cabal file, so the tools need to be told the language.
-FOURMOLU := fourmolu -q --ghc-opt -XGHC2021
-GENERATOR := generator/src generator/app generator/test
+CLOJURE_CODE := generator clojure deps.edn
 
-.PHONY: help install build run test format check check-haskell check-lean clean
+.PHONY: help install build run test format check check-clojure check-lean clean
 
 help: ## List the available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-install: ## Compile the generator and its libraries
-	cabal build all
+install: ## Download the libraries
+	clojure -P -M:test
+	cd clojure && clojure -P
 
-build: ## Run every example and write site/index.html
-	cabal run -v1 exe:series
+build: install ## Run every example and write site/index.html
+	clojure -M -m series.main
 
 run: build ## Build the site and serve it at http://127.0.0.1:8930
 	python3 -m http.server $(PORT) --bind $(HOST) -d site
 
-test: ## Test the generator
-	cabal test all --test-show-details=direct
+test: ## Test the generator and the project of Clojure episode 28
+	clojure -M:test
+	cd clojure/28-namespaces-and-projects/shop && clojure -M:test
 
-format: ## Format the Haskell code
-	$(FOURMOLU) -i $(GENERATOR) $(HASKELL_SOURCES)
+format: ## Format the Clojure code
+	cljfmt fix $(CLOJURE_CODE)
 
-check: check-haskell check-lean test build ## Everything that must pass before a commit
+check: check-clojure check-lean test build ## Everything that must pass before a commit
 
-check-haskell: ## Formatting, lint and warnings of the Haskell episodes and the generator
-	$(FOURMOLU) --mode check $(GENERATOR) $(HASKELL_SOURCES)
-	hlint $(GENERATOR)
-	hlint -XGHC2021 $(HASKELL_SOURCES)
-	printf '%s\n' $(EPISODES) | xargs -P $(JOBS) -I{} sh -c 'ghc -v0 -Wall -Werror -fno-code -i$$(dirname {}) {}'
+check-clojure: ## Formatting and lint of the Clojure episodes and the generator
+	cljfmt check $(CLOJURE_CODE)
+	clj-kondo --lint $(CLOJURE_CODE) --fail-level warning
 
 check-lean: ## Warnings and unfinished proofs of the Lean episodes
 	printf '%s\n' $(LEAN_SOURCES) | xargs -P $(JOBS) -I{} sh -c 'cd $$(dirname {}) && said=$$(lean -DwarningAsError=true $$(basename {})) || { echo "$$said"; exit 1; }'
 
 clean: ## Remove what was built
-	cabal clean
-	rm -rf site
+	rm -rf site .cpcache clojure/.cpcache

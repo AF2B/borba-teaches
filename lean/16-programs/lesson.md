@@ -1,6 +1,6 @@
 # Da regra ao programa que roda
 topic: IO e programas
-> Igual ao Haskell: uma ação é uma receita, do tipo `IO`, e só quem executa é o programa. O núcleo puro fica separado, e é sobre ele que se prova.
+> Em Clojure, o efeito acontece na hora da chamada. Em Lean, uma ação é uma *receita*, do tipo `IO`, e só quem executa é o programa. O núcleo puro fica separado, e é sobre ele que se prova.
 
 :::scene 260 O que se prova e o que se testa
 frame world 15 50 450 180 IO: testar
@@ -30,7 +30,7 @@ step Quanto menor a borda, melhor | O que sai dela não precisa de arquivo para 
 :::
 >>>
 :::read
-IO Unit | Uma ação sem resposta. `Unit` é o `()` do Haskell.
+IO Unit | Uma ação sem resposta. `Unit` é um tipo com um valor só, `()`. Faz o papel do `nil` que o `println` devolve.
 let content ← ... | Executa a ação e dá nome ao resultado.
 let x := ... | Só um nome. Não executa nada.
 try ... catch | Trata a falha de uma ação.

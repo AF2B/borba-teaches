@@ -1,6 +1,6 @@
 # Toda recursão precisa ter fim
 topic: Recursão e término
-> Em Haskell, uma função pode rodar para sempre. Em Lean, você mostra que ela termina. Não é capricho: uma função sem fim permitiria provar qualquer coisa.
+> Em Clojure, uma função pode rodar para sempre. Em Lean, você mostra que ela termina. Não é capricho: uma função sem fim permitiria provar qualquer coisa.
 
 :::scene 280 `total [5, 3, 2]` encolhe a cada passo
 tag a 130 40 [5, 3, 2] :dark
@@ -75,7 +75,7 @@ Com medida | `termination_by` diz o que diminui. | gcd | #eval gcd 48 36
 A função `collatz` é um problema em aberto: ninguém sabe provar que ela termina para todo número.
 
 ## E a memória?
-Lean é estrito, então não existe a promessa acumulada do Haskell. Mas a conta à espera na pilha existe. Com a chamada em última posição, vira um laço:
+A conta à espera ocupa a pilha, como em Clojure. Com a chamada em última posição, vira um laço, e sem escrever `recur`:
 <<<
 :::code fastTotal
 :::

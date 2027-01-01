@@ -1,6 +1,6 @@
 # O tipo que conhece o valor
 topic: Tipos dependentes
-> No Haskell, `[a]` não diz o tamanho. Em Lean, o tipo pode dizer: uma lista de *exatamente* 2 itens, um número *menor que 10*, um número *par*. O que não cabe no tipo não compila.
+> `List Nat` não diz o tamanho. Em Lean, o tipo pode dizer: uma lista de *exatamente* 2 itens, um número *menor que 10*, um número *par*. O que não cabe no tipo não compila.
 
 :::scene 270 Três jeitos de pegar o primeiro item
 tag a 90 60 lista vazia :dark
@@ -9,7 +9,7 @@ tag -o1 398 70 Option :blue
 tag -o2 398 140 erro! :red
 tag -o3 398 210 exige prova :green
 step O problema | Não existe primeiro item numa lista vazia.
-step Devolver `Option` | A dúvida passa para quem recebe. É o jeito do Haskell.
+step Devolver `Option` | A dúvida passa para quem recebe. É o jeito mais comum.
   show o1
 step Quebrar o programa | O pior dos três: descobre-se em produção.
   show o2
@@ -82,7 +82,7 @@ step `head` só aceita `n + 1` | `Vect α 0` não tem essa forma. Pedir o primei
 #eval (names.zip prices).toList
 :::
 >>>
-No Haskell, `zip` corta a lista maior em silêncio. Aqui, tamanhos diferentes não compilam, e nenhum item some.
+Em Clojure, `(map vector a b)` corta a lista maior em silêncio. Aqui, tamanhos diferentes não compilam, e nenhum item some.
 
 ## A função cujo tipo depende do argumento
 :::run

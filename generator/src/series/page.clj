@@ -1,0 +1,283 @@
+(ns series.page
+  "Turns the episodes into one HTML page."
+  (:require
+   [clojure.data.json :as json]
+   [clojure.string :as str]
+   [series.scene :as scene]))
+
+(set! *warn-on-reflection* true)
+
+(def ^:private language-name
+  {:clojure "Clojure"
+   :lean    "Lean"})
+
+(def ^:private error-lines
+  "An error message can be long; the first lines say what is wrong."
+  8)
+
+;; Text ----------------------------------------------------------------------
+
+(defn escape
+  "Makes a text safe inside HTML, attributes included.
+  - text: any text"
+  [text]
+  (str/escape text {\& "&amp;", \< "&lt;", \> "&gt;", \" "&quot;"}))
+
+(defn- between-marks
+  "Wraps every second piece of a text that a mark separates."
+  [text mark wrap plain]
+  (->> (str/split text (re-pattern (str "\\Q" mark "\\E")) -1)
+       (map-indexed (fn [index piece] ((if (odd? index) wrap plain) piece)))
+       str/join))
+
+(defn inline
+  "Plain text to HTML, with `code`, *emphasis* and [links](address).
+  - text: a line of a lesson"
+  [text]
+  (let [links    #(str/replace % #"\[([^\]]*)\]\(([^)]*)\)" "<a href=\"$2\">$1</a>")
+        emphasis #(links (between-marks (escape %)
+                                        "*"
+                                        (fn [piece] (str "<em>" piece "</em>"))
+                                        identity))]
+    (between-marks text "`" #(str "<code>" (escape %) "</code>") emphasis)))
+
+;; Drawings ------------------------------------------------------------------
+
+(def ^:private draw-order
+  "Who is drawn first, and so stays behind."
+  [:frame :pipe :arrow :cube :label :tag])
+
+(defn- place [[x y]]
+  (str " data-x=\"" x "\" data-y=\"" y
+       "\" transform=\"translate(" x " " y ")\""))
+
+(defn- route [points]
+  (str "M" (str/join " " (map (fn [[x y]] (str x "," y)) points))))
+
+(def ^:private cube-faces
+  (str "<path class=\"up\" d=\"M0-60 55-32 0-4-55-32Z\"/>"
+       "<path class=\"near\" d=\"M-55-32 0-4V60L-55 32Z\"/>"
+       "<path class=\"far\" d=\"M55-32 0-4V60L55 32Z\"/>"))
+
+(defn- shape-content [{:keys [kind text label width height points]}]
+  (case kind
+    :cube  (str cube-faces
+                "<g class=\"plate\"><rect y=\"-13\" height=\"34\"/><text y=\"4\">"
+                (escape text)
+                "</text></g>"
+                (when label
+                  (str "<text class=\"name\" y=\"86\">" (escape label) "</text>")))
+    :tag   (str "<rect y=\"-17\" height=\"34\"/><text>" (escape text) "</text>")
+    :label (str "<text>" (escape text) "</text>")
+    :frame (str "<rect width=\"" width "\" height=\"" height
+                "\"/><text x=\"2\" y=\"-14\">" (escape text) "</text>")
+    :pipe  (let [line (str "<path d=\"" (route points) "\"/>")]
+             (str line line))
+    :arrow (str "<path d=\"" (route points) "\" marker-end=\"url(#tip)\"/>")))
+
+(defn- shape-mark [{:keys [kind tone visible? point] :as shape}]
+  (str "<g class=\"" (name kind) " " (name tone)
+       "\" data-id=\"" (escape (:name shape)) "\""
+       (when-not visible? " style=\"opacity:0\"")
+       (when point (place point))
+       ">"
+       (shape-content shape)
+       "</g>"))
+
+(defn- action-value
+  "An action as the player reads it."
+  [{:keys [target change text tone point pipe stays? back?]}]
+  (into {"on" target}
+        (case change
+          :show   {"show" true}
+          :hide   {"show" false}
+          :write  {"text" text}
+          :paint  {"tone" (name tone)}
+          :move   {"to" point}
+          :travel (cond-> {"pipe" pipe, "stays" stays?}
+                    back? (assoc "back" true)))))
+
+(defn- step-value [{:keys [heading detail phases]}]
+  {"words"  (count (re-seq #"\S+" (str heading " " detail)))
+   "phases" (map #(map action-value %) phases)})
+
+(defn- drawing [{:keys [title height caption shapes steps]}]
+  (let [silent?     (every? (comp str/blank? :detail) steps)
+        plain       #(str/replace % #"[`*]" "")
+        description (->> (when-not silent?
+                           (for [{:keys [heading detail]} steps]
+                             (str heading ": " detail)))
+                         (concat [title caption])
+                         (remove nil?)
+                         (map plain)
+                         (str/join " "))
+        script      (json/write-str (map step-value steps)
+                                    :escape-slash false
+                                    :escape-unicode false)
+        step-item   (fn [{:keys [heading detail]}]
+                      (str "<li><button type=\"button\"><strong>"
+                           (inline heading) "</strong>" (inline detail)
+                           "</button></li>"))]
+    (str "<div class=\"lab" (when silent? " silent")
+         "\"><figure><div class=\"bar\"><h3>" (inline title)
+         "</h3><button class=\"toggle\" type=\"button\">Pausar</button></div>"
+         "<svg viewBox=\"0 0 " scene/scene-width " " height
+         "\" role=\"img\" aria-label=\"" (escape description)
+         "\" data-steps=\"" (escape script) "\">"
+         (str/join (map shape-mark (sort-by #(.indexOf ^java.util.List draw-order
+                                                       (:kind %))
+                                            shapes)))
+         "</svg>"
+         (when caption (str "<figcaption>" (inline caption) "</figcaption>"))
+         "</figure>"
+         (when-not silent?
+           (str "<ol class=\"steps\">" (str/join (map step-item steps)) "</ol>"))
+         "</div>\n")))
+
+;; Blocks --------------------------------------------------------------------
+
+(defn- shown-error [printed]
+  (let [lines (str/split-lines printed)
+        kept  (take error-lines (take-while (complement str/blank?) lines))]
+    (str "<b class=\"no\">" (escape (str/join "\n" kept)) "</b>"
+         (when (< (count kept) (count lines))
+           "\n<i>(o resto da mensagem foi cortado)</i>"))))
+
+(defn- answer
+  "A command and what the tool printed."
+  [{:keys [language answers]} {:keys [line input must-fail?]}]
+  (let [printed (answers line)
+        typed   (map escape (str/split-lines input))
+        prompts (case language
+                  :clojure (cons "<i>user=&gt;</i> " (repeat "       "))
+                  :lean    (repeat ""))]
+    (str (str/join "\n" (map str prompts typed))
+         (cond
+           (str/blank? printed) ""
+           must-fail?           (str "\n" (shown-error printed))
+           :else                (str "\n<b>" (escape printed) "</b>")))))
+
+(defn- way-row [{:keys [declarations] :as episode}
+                {:keys [usage declaration example] :as way}]
+  (let [code (remove nil? [(some-> declaration declarations escape)
+                           (when example (answer episode example))])]
+    (str "<div><div><h3>" (inline (:name way)) "</h3><p>" (inline usage)
+         "</p></div><pre>" (str/join "\n\n" code) "</pre></div>")))
+
+(defn- block [{:keys [declarations files] :as episode} part]
+  (case (:type part)
+    :heading    (str "<h2>" (inline (:text part)) "</h2>\n")
+    :subheading (str "<h3>" (inline (:text part)) "</h3>\n")
+    :paragraph  (str "<p>" (inline (:text part)) "</p>\n")
+    :drawing    (drawing (:scene part))
+    :code       (str "<pre>"
+                     (escape (str/join "\n\n" (map declarations (:names part))))
+                     "</pre>\n")
+    :file       (str "<h3><code>" (escape (:path part)) "</code></h3>\n<pre>"
+                     (escape (str/trim (files (:path part)))) "</pre>\n")
+    :run        (str "<pre>"
+                     (str/join "\n" (map #(answer episode %) (:commands part)))
+                     "</pre>\n")
+    :reading    (str "<dl class=\"read\">"
+                     (str/join (for [{:keys [code meaning]} (:rows part)]
+                                 (str "<div><dt>" (escape code) "</dt><dd>"
+                                      (inline meaning) "</dd></div>")))
+                     "</dl>\n")
+    :ways       (str "<div class=\"forms\">"
+                     (str/join (map #(way-row episode %) (:rows part)))
+                     "</div>\n")
+    :columns    (str "<div class=\"pair\"><div>"
+                     (str/join (map #(block episode %) (:left part)))
+                     "</div><div>"
+                     (str/join (map #(block episode %) (:right part)))
+                     "</div></div>\n")))
+
+;; Pages ---------------------------------------------------------------------
+
+(defn- anchor [{:keys [language number]}]
+  (format "%s-%02d" (name language) number))
+
+(defn- entry [{:keys [number lesson] :as episode}]
+  (str "<li><a href=\"#" (anchor episode) "\"><span>" (format "%02d" number)
+       "</span><strong>" (escape (:topic lesson)) "</strong>"
+       (inline (:title lesson)) "</a></li>\n"))
+
+(defn- how-to-run
+  "Where to save an episode and what to type. Without a project file, Clojure looks
+  for code in the folder src."
+  [{:keys [language file]}]
+  (case language
+    :clojure [(str "src/" file)
+              (str "clojure -M -m " (str/replace file #"\.clj$" ""))]
+    :lean    [file (str "lean " file)]))
+
+(defn- whole-file [{:keys [source printed] :as episode}]
+  (let [[path command] (how-to-run episode)
+        line           (fn [text]
+                         (if (re-find #"^\s*(;|--|/-)" text)
+                           (str "<i>" (escape text) "</i>")
+                           (escape text)))]
+    (str "<section class=\"band\"><div class=\"in\">\n"
+         "<div class=\"bar\"><h2>O episódio inteiro num arquivo</h2>"
+         "<button class=\"copy\" type=\"button\">Copiar código</button></div>\n"
+         "<p>Salve como <code>" path "</code> e rode com <code>" command
+         "</code>.</p>\n"
+         "<pre class=\"source\">"
+         (str/join "\n" (map line (str/split-lines (str/trim source))))
+         "</pre>\n"
+         (if (str/blank? printed)
+           (str "<p class=\"soft\">O arquivo não imprime nada: "
+                "o Lean conferiu tudo e não achou erro.</p>\n")
+           (str "<h3 class=\"after\">Saída</h3>\n<pre><b>" (escape printed)
+                "</b></pre>\n"))
+         "</div></section>\n")))
+
+(defn- neighbour [episodes {:keys [language number]} label offset]
+  (let [wanted (+ number offset)
+        other  (first (filter #(and (= language (:language %))
+                                    (= wanted (:number %)))
+                              episodes))
+        [address label text]
+        (cond
+          other         [(anchor other) label (:topic (:lesson other))]
+          (pos? offset) ["roadmap" "Depois daqui" "Roadmap"]
+          :else         ["roadmap" "Começo" "Mapa da série"])]
+    (str "<a href=\"#" address "\"><span>" label "</span>" (escape text)
+         "</a>")))
+
+(defn- page [episodes {:keys [language number lesson] :as episode}]
+  (let [topic (escape (:topic lesson))]
+    (str "<template id=\"" (anchor episode) "\" data-title=\"" topic "\">\n"
+         "<section class=\"band\"><div class=\"in\">\n"
+         "<p class=\"where\"><a href=\"#" (name language) "\">"
+         (language-name language) " do zero</a>, EP "
+         (format "%02d" number) ": " topic "</p>\n"
+         "<h1>" (inline (:title lesson)) "</h1>\n"
+         "<p class=\"lede\">" (inline (:lede lesson)) "</p>\n"
+         (str/join (map #(block episode %) (:blocks lesson)))
+         "</div></section>\n"
+         (whole-file episode)
+         "<nav class=\"band next\"><div class=\"in\">"
+         (neighbour episodes episode "Anterior" -1)
+         (neighbour episodes episode "Próximo" 1)
+         "</div></nav>\n"
+         "</template>\n")))
+
+(defn site
+  "The whole site, as one document that needs no other file.
+  - assets: a map with :shell, :style, :player and :roadmap. The shell has a mark
+    such as {{style}} where each other part goes
+  - episodes: maps with :language, :number, :file, :source, :files, :printed,
+    :lesson, :declarations by name and :answers by line"
+  [{:keys [shell] :as assets} episodes]
+  (let [entries (fn [language]
+                  (str/join (map entry (filter #(= language (:language %))
+                                               episodes))))
+        parts   (assoc (select-keys assets [:style :player :roadmap])
+                       :clojure (entries :clojure)
+                       :lean (entries :lean)
+                       :episodes (str/join (map #(page episodes %) episodes)))]
+    ;; One pass over the shell: a mark inside a lesson stays as it was written.
+    (str/replace shell
+                 #"\{\{([a-z]+)\}\}"
+                 (fn [[mark part]] (get parts (keyword part) mark)))))

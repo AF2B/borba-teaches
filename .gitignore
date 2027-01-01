@@ -1,3 +1,5 @@
-dist-newstyle/
 site/
-.build/
+.cpcache/
+.clj-kondo/
+.lsp/
+.nrepl-port

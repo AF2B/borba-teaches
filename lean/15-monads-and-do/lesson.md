@@ -1,6 +1,6 @@
 # O `do` que parece imperativo
 topic: Functor, Monad e do
-> O `do` de Lean vai além do de Haskell: tem variável que muda, `for`, `return` no meio. Continua puro. É escrita, e o compilador traduz para funções.
+> O `do` de Lean parece uma linguagem imperativa: tem variável que muda, `for`, `return` no meio. Continua puro. É só escrita, e o compilador traduz para funções.
 
 :::scene 250 `twoWithdrawals 800`
 cube one 95 110 - 700
@@ -100,11 +100,11 @@ Para percorrer números, `[0:n]` vai de 0 até n - 1:
 #eval (numbered ["ana", "bia"]).run 1
 #check numbered
 :::
-`StateM Nat` é o `State` do Haskell: uma função que recebe a conta e devolve a resposta com a conta nova.
+`StateM Nat` parece uma variável que muda, mas é uma função: recebe a conta e devolve a resposta com a conta nova.
 >>>
 
 ## As leis, agora com prova
-No Haskell, as leis de monad ficam na confiança. Aqui dá para demonstrar:
+Todo monad promete três leis. Em outras linguagens, elas ficam na confiança. Aqui dá para demonstrar. Duas delas:
 :::run
 example (n : Nat) (f : Nat → Option Nat) : (some n >>= f) = f n := rfl
 example (x : Option Nat) : (x >>= some) = x := by cases x <;> rfl

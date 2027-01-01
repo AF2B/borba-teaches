@@ -1,6 +1,6 @@
 # borba-functional
 
-Two series of 30 animated episodes, in Portuguese: Haskell from zero, and Lean 4 from zero. Every example on the page was run by the real compiler.
+Two series of 30 animated episodes, in Portuguese: Clojure from zero, and Lean 4 from zero. Every example on the page was run for real.
 
 ## Contents
 
@@ -9,13 +9,13 @@ Two series of 30 animated episodes, in Portuguese: Haskell from zero, and Lean 4
 - [Structure](#structure)
 - [Writing an episode](#writing-an-episode)
 - [Checks](#checks)
-- [Haskell episodes](#haskell-episodes)
+- [Clojure episodes](#clojure-episodes)
 - [Lean episodes](#lean-episodes)
 - [Contact](#contact)
 
 ## Quick start
 
-You need GHC 9.12.4 and cabal (from `ghcup`), Lean 4.37.1 (from `elan`), and `fourmolu` and `hlint` in the path.
+You need Java 25, the Clojure CLI, Lean 4.37.1 (from `elan`), and `cljfmt` and `clj-kondo` in the path. The library versions are fixed in each `deps.edn`.
 
 ```bash
 make run
@@ -23,10 +23,10 @@ make run
 
 It builds the site and serves it at <http://127.0.0.1:8930>. Run `make` to see every target.
 
-An episode also runs alone, from its own folder:
+An episode also runs alone:
 
 ```bash
-cd haskell/01-names-and-functions && runghc Episode01.hs
+cd clojure && clojure -M -m episode01
 ```
 
 ```bash
@@ -38,13 +38,13 @@ cd lean/01-names-and-functions && lean Episode01.lean
 - Drawings that play step by step.
 - What happens under the hood.
 - The ways to write each thing, with the real output below.
-- Mistakes on purpose, with the message of the compiler.
+- Mistakes on purpose, with the real message.
 - The whole source file.
 
 ## Structure
 
 ```
-haskell/NN-topic/   EpisodeNN.hs and lesson.md
+clojure/NN-topic/   episodeNN.clj and lesson.md
 lean/NN-topic/      EpisodeNN.lean and lesson.md
 generator/          reads the lessons, runs the examples, checks the drawings, writes the page
 assets/             the page around the episodes, its style, the player and the roadmap
@@ -53,7 +53,7 @@ site/               the result, one HTML file (not in git)
 
 ## Writing an episode
 
-`lesson.md` holds the text. The code never lives there: `:::code name` copies a declaration from the source file, and `:::run` sends commands to the compiler. The build stops when
+`lesson.md` holds the text. The code never lives there: `:::code name` copies a declaration from the source file, and `:::run` sends commands to a real session of the language. The build stops when
 
 - an example fails, or an example marked with `!` does not fail;
 - a declaration does not exist;
@@ -65,42 +65,42 @@ site/               the result, one HTML file (not in git)
 make check
 ```
 
-It runs the formatter, the linter, the compiler with warnings as errors, the tests and the build. A Lean proof with `sorry` fails, except where a lesson shows one on purpose.
+It runs the formatter, the linter, the tests, the Lean compiler with warnings as errors, and the build. A Clojure episode that makes the compiler warn about reflection stops the build. A Lean proof with `sorry` fails, except where a lesson shows one on purpose.
 
-## Haskell episodes
+## Clojure episodes
 
 | # | Topic | Title |
 |---|---|---|
-| 01 | [Nomes e funções](haskell/01-names-and-functions/) | Variável é nome, não caixa |
-| 02 | [Tipos](haskell/02-types/) | O tipo diz quais peças encaixam |
-| 03 | [Números e operadores](haskell/03-numbers/) | Número inteiro e número com vírgula não se misturam |
-| 04 | [Decisões](haskell/04-decisions/) | Decidir é escolher um valor |
-| 05 | [Tuplas e listas](haskell/05-tuples-and-lists/) | Tupla junta o diferente, lista repete o igual |
-| 06 | [Texto](haskell/06-text/) | Texto tem dois tipos, e cada um tem sua hora |
-| 07 | [Casamento de padrões](haskell/07-pattern-matching/) | Reconhecer a forma e já pegar as partes |
-| 08 | [Recursão](haskell/08-recursion/) | Repetir é resolver um problema menor |
-| 09 | [Acumuladores](haskell/09-accumulators/) | Leve o resultado com você |
-| 10 | [Funções que recebem funções](haskell/10-higher-order-functions/) | Função também é valor |
-| 11 | [Dobras (fold)](haskell/11-folds/) | Dobrar uma lista até sobrar um valor |
-| 12 | [Intervalos e compreensões](haskell/12-ranges-and-comprehensions/) | Descreva a lista que você quer |
-| 13 | [Preguiça](haskell/13-laziness/) | Só o que alguém pediu é calculado |
-| 14 | [Composição](haskell/14-composition/) | Ligar uma função na outra |
-| 15 | [Tipos com casos](haskell/15-data-types/) | Invente o tipo que o problema pede |
-| 16 | [Registros](haskell/16-records/) | Dados com nome em cada parte |
-| 17 | [Tipos recursivos](haskell/17-recursive-types/) | Um tipo que contém a si mesmo |
-| 18 | [Polimorfismo](haskell/18-polymorphism/) | Uma função para todos os tipos |
-| 19 | [Maybe](haskell/19-maybe/) | A ausência aparece no tipo |
-| 20 | [Either](haskell/20-either/) | A falha também é um valor, com motivo |
-| 21 | [Newtype e construtor fechado](haskell/21-newtypes/) | Um número com significado é outro tipo |
-| 22 | [Classes de tipos](haskell/22-type-classes/) | Uma habilidade que vários tipos têm |
-| 23 | [Semigroup e Monoid](haskell/23-semigroups-and-monoids/) | Juntar dois e obter um do mesmo tipo |
-| 24 | [Functor](haskell/24-functors/) | Mudar o conteúdo sem abrir a caixa |
-| 25 | [Applicative e traverse](haskell/25-applicatives/) | Vários valores embrulhados, uma função |
-| 26 | [IO](haskell/26-input-and-output/) | Falar com o mundo é montar uma receita |
-| 27 | [Monad](haskell/27-monads/) | O próximo passo depende do anterior |
-| 28 | [Módulos e cabal](haskell/28-modules-and-cabal/) | Dividir o programa e escolher o que mostrar |
-| 29 | [Map e Set](haskell/29-maps-and-sets/) | Achar pelo nome, não pela posição |
-| 30 | [Projeto final](haskell/30-final-project/) | Um programa inteiro, com tudo o que você aprendeu |
+| 01 | [Nomes e funções](clojure/01-names-and-functions/) | A ação vem primeiro |
+| 02 | [Valores e tipos](clojure/02-values-and-types/) | O valor sabe o próprio tipo |
+| 03 | [Números e operadores](clojure/03-numbers/) | A divisão não perde nada |
+| 04 | [Decisões](clojure/04-decisions/) | Só `nil` e `false` dizem não |
+| 05 | [Vetores e listas](clojure/05-vectors-and-lists/) | Vetor cresce no fim, lista cresce na frente |
+| 06 | [Texto](clojure/06-text/) | Texto não muda, nasce outro |
+| 07 | [Mapas](clojure/07-maps/) | O mapa é o seu tipo de dado |
+| 08 | [Conjuntos](clojure/08-sets/) | Está aqui ou não está? |
+| 09 | [Estruturas persistentes](clojure/09-persistent-structures/) | Nada muda, e mesmo assim é rápido |
+| 10 | [Desestruturação](clojure/10-destructuring/) | Desenhe o dado e pegue as partes |
+| 11 | [Funções que recebem funções](clojure/11-higher-order-functions/) | Função também é valor |
+| 12 | [Recursão e loop](clojure/12-loop-and-recur/) | Repetir é resolver um problema menor |
+| 13 | [Sequências](clojure/13-sequences/) | Uma interface para percorrer tudo |
+| 14 | [Preguiça](clojure/14-laziness/) | Só o que alguém pediu é calculado |
+| 15 | [reduce](clojure/15-reduce/) | Muitos viram um |
+| 16 | [Encadear passos](clojure/16-threading-and-transducers/) | O cano entre as funções |
+| 17 | [Ferramentas de coleção](clojure/17-collection-tools/) | A pergunta já tem uma função |
+| 18 | [nil e ausência](clojure/18-nil-and-absence/) | A ausência tem nome: `nil` |
+| 19 | [Erros](clojure/19-errors-as-data/) | A falha também é um dado, com motivo |
+| 20 | [Spec](clojure/20-spec/) | Confira na entrada, confie depois |
+| 21 | [Multimétodos](clojure/21-multimethods/) | Um nome, um corpo para cada caso |
+| 22 | [Protocolos e records](clojure/22-protocols-and-records/) | Um contrato que vários tipos cumprem |
+| 23 | [Estado com atom](clojure/23-atoms/) | O valor não muda, a referência sim |
+| 24 | [Concorrência](clojure/24-concurrency/) | Várias coisas ao mesmo tempo |
+| 25 | [Arquivos e efeitos](clojure/25-files-and-effects/) | O mundo fica na borda |
+| 26 | [Java por dentro](clojure/26-java/) | Trinta anos de bibliotecas ao alcance |
+| 27 | [Macros](clojure/27-macros/) | O código também é um dado |
+| 28 | [Namespaces e projeto](clojure/28-namespaces-and-projects/) | Dividir o programa em arquivos |
+| 29 | [Testes](clojure/29-tests/) | O teste é quem confere por você |
+| 30 | [Projeto final](clojure/30-final-project/) | Um programa inteiro, com tudo o que você aprendeu |
 
 ## Lean episodes
 

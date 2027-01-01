@@ -1,6 +1,6 @@
 # O tipo é mais um argumento
 topic: Polimorfismo
-> No Haskell, `a` é uma variável de tipo escondida. Em Lean ela aparece: o tipo é passado como qualquer argumento. As chaves dizem “descubra sozinho”.
+> Uma função serve para qualquer tipo. Em Lean, esse tipo aparece: ele é passado como qualquer argumento. As chaves dizem “descubra sozinho”.
 
 :::scene 260 Quem preenche o tipo
 cube id 240 120 | identity
@@ -52,7 +52,7 @@ swap (α := Nat) | Escolhe um implícito pelo nome.
 #eval priceBox
 #eval priceBox.map toString
 :::
-`Box` sozinho não é um tipo. É uma função de tipo para tipo. O Haskell usa outra linguagem para isso, os *kinds*. Em Lean é a mesma de sempre.
+`Box` sozinho não é um tipo. É uma função de tipo para tipo. Muitas linguagens têm regras à parte para isso. Em Lean são as mesmas de sempre.
 >>>
 
 ## Uma função para todos os tipos

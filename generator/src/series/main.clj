@@ -1,0 +1,133 @@
+(ns series.main
+  "Builds the site: reads the episodes, runs their examples, checks the drawings
+  and writes one HTML file. With folders as arguments, it only checks those."
+  (:require
+   [clojure.java.io :as io]
+   [clojure.string :as str]
+   [series.lesson :as lesson]
+   [series.page :as page]
+   [series.snippet :as snippet]
+   [series.transcript :as transcript])
+  (:import
+   (java.io File)
+   (java.util.concurrent Callable ExecutorService Executors Future)))
+
+(set! *warn-on-reflection* true)
+
+(def ^:private tools-at-once
+  "Each episode starts a compiler or a JVM, which uses about half a gigabyte."
+  6)
+
+(def ^:private extension
+  {:clojure ".clj"
+   :lean    ".lean"})
+
+(defn- episode-folders
+  "Every folder of a language whose name starts with a number, in order."
+  [language]
+  (for [folder (sort (.list (io/file (name language))))
+        :when  (re-find #"^\d" folder)]
+    {:language language
+     :number   (parse-long (re-find #"^\d+" folder))
+     :folder   (str (name language) "/" folder)}))
+
+(defn- other-files
+  "Everything below the folder of an episode, by path."
+  [folder]
+  (let [root (.toPath (io/file folder))]
+    (into {}
+          (for [^File file (file-seq (io/file folder))
+                :when      (.isFile file)]
+            [(str (.relativize root (.toPath file))) (slurp file)]))))
+
+(defn- wanted-names
+  "The declarations that a lesson shows."
+  [lesson]
+  (->> (tree-seq coll? seq lesson)
+       (filter map?)
+       (mapcat #(cons (:declaration %) (when (= :code (:type %)) (:names %))))
+       (remove nil?)
+       distinct))
+
+(defn- missing-parts
+  "Names and files that a lesson shows and the episode does not have."
+  [lesson declarations files]
+  (concat
+   (for [[wanted code] declarations, :when (nil? code)]
+     (str "no declaration called " wanted))
+   (for [{:keys [path] :as block} (filter map? (tree-seq coll? seq lesson))
+         :when (and (= :file (:type block)) (not (files path)))]
+     (str "no file called " path))))
+
+(defn- run-episode [episode]
+  (let [answered (transcript/answers episode
+                                     (lesson/all-commands (:lesson episode)))
+        printed  (transcript/output episode)
+        mistakes (keep :error [answered printed])]
+    (if (seq mistakes)
+      {:folder (:folder episode), :problems mistakes}
+      (assoc episode :answers (:ok answered) :printed (:ok printed)))))
+
+(defn- read-episode
+  "Reads, checks and runs one episode. Returns it, or a map with :problems."
+  [{:keys [language folder] :as found}]
+  (let [files   (other-files folder)
+        sources (filter #(and (str/ends-with? % (extension language))
+                              (not (str/includes? % "/")))
+                        (keys files))
+        text    (files "lesson.md")]
+    (if-not (and text (= 1 (count sources)))
+      {:folder folder, :problems ["expected one source file and lesson.md"]}
+      (let [file         (first sources)
+            source       (files file)
+            lesson       (lesson/parse text)
+            declarations (into {}
+                               (map (juxt identity
+                                          #(snippet/find-declaration source %)))
+                               (wanted-names lesson))
+            problems     (concat (lesson/problems lesson)
+                                 (missing-parts lesson declarations files))]
+        (if (seq problems)
+          {:folder folder, :problems problems}
+          (run-episode (assoc found
+                              :file file
+                              :source source
+                              :files files
+                              :lesson lesson
+                              :declarations declarations)))))))
+
+(defn- in-parallel
+  "Like mapv, with a limited number of calls at the same time."
+  [work items]
+  (with-open [^ExecutorService pool (Executors/newFixedThreadPool tools-at-once)]
+    (let [tasks (mapv (fn [item] ^Callable (fn [] (work item))) items)]
+      (mapv #(.get ^Future %) (.invokeAll pool tasks)))))
+
+(defn- write-site [episodes]
+  (let [asset #(slurp (str "assets/" %))
+        html  (page/site {:shell   (asset "shell.html")
+                          :style   (asset "style.css")
+                          :player  (asset "player.js")
+                          :roadmap (asset "roadmap.html")}
+                         episodes)]
+    (io/make-parents "site/index.html")
+    (spit "site/index.html" html)
+    (println (count episodes) "episodes," (quot (count html) 1000) "kB")))
+
+(defn -main
+  "Builds the site, or only checks some episodes.
+  - wanted: folders such as lean/01-names-and-functions. None means all"
+  [& wanted]
+  (let [every    (mapcat episode-folders [:clojure :lean])
+        folders  (if wanted
+                   (filter (comp (set wanted) :folder) every)
+                   every)
+        episodes (in-parallel read-episode folders)
+        failed   (filter :problems episodes)]
+    (doseq [{:keys [folder problems]} failed]
+      (binding [*out* *err*]
+        (println (str folder ": " (str/join "\n  " problems)))))
+    (when (and (empty? failed) (nil? wanted))
+      (write-site episodes))
+    (shutdown-agents)
+    (System/exit (if (seq failed) 1 0))))

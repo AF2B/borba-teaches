@@ -33,7 +33,7 @@ example (xs ys : List Nat) : total (xs ++ ys) = total xs + total ys := by
     rw [ih, Nat.add_assoc]
 :::
 >>>
-É uma lei de *conservação*: dividir em partes e somar cada uma dá o mesmo total. No Haskell, você testaria com cem listas. Aqui vale para todas.
+É uma lei de *conservação*: dividir em partes e somar cada uma dá o mesmo total. Em Clojure, você testaria com duzentas listas sorteadas. Aqui vale para todas.
 
 ## Trocar a versão lenta pela rápida
 A versão simples espera na pilha. A versão com acumulador é um laço. Fazem o mesmo?
@@ -87,7 +87,7 @@ Antes de provar algo sobre listas, procure. Quase sempre existe.
 example (xs : List Nat) : (xs.map (· + 1)).length = xs.length := by simp
 example (f g : Nat → Nat) (xs : List Nat) : (xs.map f).map g = xs.map (g ∘ f) := by simp
 :::
-A última linha é a segunda lei de functor, do episódio 24 de Haskell. Lá era uma promessa. Aqui é um teorema.
+A última linha diz que dois `map` seguidos valem por um só, com as funções compostas. Em Clojure, é o que você espera do `map`. Aqui é um teorema.
 
 ## Os dois casos valem para qualquer tipo indutivo
 :::ways

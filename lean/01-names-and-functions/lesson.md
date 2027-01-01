@@ -2,7 +2,7 @@
 topic: Nomes e funções
 > Em Lean você escreve programas e também demonstrações sobre eles, no mesmo arquivo. A primeira metade da série é programar. A segunda é provar. Tudo começa com `def`.
 
-:::scene 230 Função é máquina, como no Haskell
+:::scene 230 Função é máquina, como em Clojure
 pipe in 0,108 185,108
 pipe out 295,108 480,108
 cube machine 240 106 n * 2 | double
@@ -35,11 +35,11 @@ def double | Dá nome a uma definição.
 #check | Mostra o tipo.
 :::
 
-## O que muda em relação ao Haskell
+## O que muda em relação a Clojure
 :::read
-O tipo vem junto do parâmetro | `(n : Nat)` em vez de uma assinatura separada.
+O tipo vem junto do parâmetro | `(n : Nat)`. Em Clojure, o tipo só aparece quando o programa roda.
 Ordem importa | Só dá para usar o que já foi definido acima.
-Os argumentos são calculados antes | Lean é *estrito*. Haskell espera alguém pedir.
+Os parênteses agrupam | A chamada é `double 5`. Em Clojure, `(double 5)`.
 Toda função precisa terminar | É a garantia que permite provar coisas. Episódio 08.
 :::
 :::scene 220 Estrito: primeiro o argumento
@@ -49,7 +49,7 @@ tag -done 370 150 10 :green
 arrow -a 130,80 130,130
 arrow -b 200,150 342,150
 text note 370 60 nada calculado
-step A chamada tem uma conta dentro | Em Haskell, `2 + 3` entraria na função como promessa.
+step A chamada tem uma conta dentro | Lean é *estrito*, como Clojure: resolve de dentro para fora.
 step Lean calcula o argumento | A soma acontece antes de a função começar.
   show a step
   . note = soma pronta
@@ -63,10 +63,10 @@ step E só então chama | Não há promessa guardada na memória. O custo aparec
 Valor com nome | O tipo depois dos dois pontos. | price
 Nome local | `let` vale só dentro da definição. | total | #eval total
 Função | Parâmetros entre parênteses. | add
-Função sem nome | `fun` no lugar da barra do Haskell. | - | #eval (fun n => n * 2 + 1) 5
+Função sem nome | O `fn` do Clojure se chama `fun`. | - | #eval (fun n => n * 2 + 1) 5
 Um ponto no lugar do parâmetro | `·` marca onde o argumento entra. | - | #eval [1, 2, 3].map (· * 2)
 Só uma parte dos argumentos | Sobra uma função, à espera do resto. | addThree | #eval addThree 4
-Juntar duas | O `∘` é o ponto do Haskell. Digite `\comp`. | addThenDouble | #eval addThenDouble 4
+Juntar duas | O `∘` é o `comp` do Clojure. Digite `\comp`. | addThenDouble | #eval addThenDouble 4
 :::
 Símbolos como `→` se digitam no editor com barra e nome: `\to`, `\comp`, `\forall`.
 
@@ -90,7 +90,7 @@ step O compilador gera código | Para rodar de verdade, a definição vira C e d
   show e
   . show c
 :::
-Definir o mesmo nome duas vezes é erro, como em Haskell:
+Definir o mesmo nome duas vezes é erro. Em Clojure, a segunda definição tomaria o lugar da primeira:
 :::run
 !def price : Nat := 12
 :::

@@ -38,7 +38,7 @@ Dividir natural por zero dá 0. É uma escolha, não um erro de conta: a funçã
 #eval subtract? 3 5
 #eval difference 3 5
 :::
-O `?` no fim do nome é costume: a função devolve `Option`, o `Maybe` do Haskell.
+O `?` no fim do nome é costume: a função devolve `Option`, um tipo que avisa que pode não haver resposta. Episódio 12.
 >>>
 
 ## Divisão inteira

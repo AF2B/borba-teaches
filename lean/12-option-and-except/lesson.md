@@ -1,6 +1,6 @@
 # A falha também é um valor
 topic: Option e Except
-> `Option` diz que pode não haver resposta. `Except` diz também o motivo. São o `Maybe` e o `Either` do Haskell, e o `do` liga os passos do mesmo jeito.
+> `Option` diz que pode não haver resposta. `Except` diz também o motivo. Fazem o papel do `nil` e do mapa de erro do Clojure, com uma diferença: o compilador não deixa esquecer de conferir.
 
 :::scene 250 `totalOf "cake" 2`
 cube find 110 110 findPrice
@@ -74,7 +74,7 @@ step O segundo falha | A lista inteira vira um erro, com o motivo do primeiro qu
   b :red
   . show rb
   . r = notANumber "x"
-step O terceiro nem é visto | Para juntar todos os erros, use outra estratégia, como a do episódio 25 de Haskell.
+step O terceiro nem é visto | Para juntar todos os erros, use outra estratégia, como a do episódio 19 de Clojure.
   c :ghost
 :::
 :::run

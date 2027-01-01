@@ -1,6 +1,6 @@
 # Desenhe a forma e pegue as partes
 topic: Casamento de padrões
-> Igual ao Haskell, com uma diferença importante: em Lean, esquecer um caso não compila. E essa mesma escrita vai servir para provar por casos.
+> Parece a desestruturação do Clojure, mas também escolhe o caminho pela forma. E esquecer um caso não compila. Essa mesma escrita vai servir para provar por casos.
 
 :::scene 260 `previous 5`
 tag v 100 50 5
@@ -46,7 +46,7 @@ Com `let` | Quando só existe uma forma possível. | lineTotal | #eval lineTotal
 Uma pergunta só | `matches` devolve `Bool`. | - | #eval [1, 2] matches _ :: _
 :::
 
-Lean não tem as guardas do Haskell. Para juntar forma e condição, use `if` dentro do caso:
+Para juntar forma e condição, use `if` dentro do caso:
 :::run
 #eval match 7 with
   | 0 => "zero"

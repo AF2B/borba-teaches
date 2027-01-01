@@ -1,6 +1,6 @@
 # Dados com nome e com garantia
 topic: Estruturas
-> `structure` junta valores que andam juntos, como o registro do Haskell. Mas um dos campos pode ser uma *prova*, e aí o valor errado não existe.
+> `structure` junta valores que andam juntos, como um record do Clojure. Mas um dos campos pode ser uma *prova*, e aí o valor errado não existe.
 
 :::scene 260 Copiar mudando um campo
 frame a 20 60 190 160 coffee
@@ -73,7 +73,7 @@ step Não cabe: não vira nada | Sem prova, não há como montar o valor. Quem r
 #eval (Percent.of? 150).isNone
 :::
 >>>
-No Haskell, a mesma garantia depende de esconder o construtor. Aqui ela está no próprio tipo.
+Em Clojure, a mesma garantia depende de alguém chamar a conferência. Aqui ela está no próprio tipo.
 
 ## Formas de criar e usar
 :::ways

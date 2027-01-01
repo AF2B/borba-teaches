@@ -1,6 +1,6 @@
 # Texto é um bloco de bytes com regras
 topic: Texto
-> Em Lean, `String` já é o tipo compacto: UTF-8 lado a lado, como o `Text` do Haskell. Para olhar letra por letra, converta para lista.
+> Em Lean, `String` é compacto: os bytes ficam lado a lado, em UTF-8. Para olhar letra por letra, converta para lista.
 
 :::scene 250 `"café"` tem 4 letras e 5 bytes
 frame block 60 70 360 60 na memória
