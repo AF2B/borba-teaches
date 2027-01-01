@@ -1,4 +1,4 @@
-# borba-functional
+# borba-teaches
 
 Two series of 30 animated episodes, in Portuguese: Clojure from zero, and Lean 4 from zero. Every example on the page was run for real.
 
