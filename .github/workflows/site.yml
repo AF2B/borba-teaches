@@ -1,0 +1,96 @@
+name: Site
+
+# Runs every example of the 60 episodes, writes the page and puts it on GitHub
+# Pages. An example that fails, or a wrong drawing, stops the site from changing.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  JAVA_VERSION: "25"
+  CLOJURE_CLI_VERSION: "1.12.5.1664"
+  ELAN_VERSION: "v4.5.0"
+  ELAN_SHA256: "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4"
+
+jobs:
+  build:
+    name: Run the examples and write the page
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: DeLaGuardo/setup-clojure@904f30e4c15ed93873427f018aac3de830a2f04a # 13.8.0
+        with:
+          cli: ${{ env.CLOJURE_CLI_VERSION }}
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+          key: clojure-${{ runner.os }}-${{ hashFiles('**/deps.edn') }}
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: lean-${{ runner.os }}-${{ env.ELAN_VERSION }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      # The version of Lean comes from lean/lean-toolchain.
+      - name: Install Lean
+        run: |
+          if [[ ! -x "${HOME}/.elan/bin/lean" ]]; then
+            archive="${RUNNER_TEMP}/elan.tar.gz"
+            curl --fail --silent --show-error --location --retry 3 --output "${archive}" \
+              "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+            echo "${ELAN_SHA256}  ${archive}" | sha256sum --check
+            tar --extract --gzip --file "${archive}" --directory "${RUNNER_TEMP}"
+            "${RUNNER_TEMP}/elan-init" -y --no-modify-path --default-toolchain none
+          fi
+          echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+          cd lean && "${HOME}/.elan/bin/lean" --version
+
+      - name: Test the generator
+        run: make test
+
+      - name: Build the site
+        run: make build
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  deploy:
+    name: Put the page on GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
