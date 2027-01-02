@@ -1,0 +1,130 @@
+# O menor sempre em cima
+topic: Heap
+> Às vezes, a ordem completa não interessa. Você só quer saber quem é o próximo. O heap responde isso na hora, e arruma a casa com poucos movimentos a cada entrada e saída.
+
+:::scene 330 Uma árvore dentro de um array
+tag a 240 50 1 :green
+tag b 150 120 3 :dark
+tag c 330 120 9 :dark
+tag d 100 190 7 :dark
+tag -e 200 190 2 :blue
+arrow ab 215,68 172,102
+arrow ac 265,68 308,102
+arrow bd 138,138 112,172
+arrow -be 162,138 188,172
+text l 60 265 array
+tag i0 140 265 1 :green
+tag i1 200 265 3 :dark
+tag i2 260 265 9 :dark
+tag i3 320 265 7 :dark
+tag -i4 380 265 2 :blue
+text n 240 310 o pai nunca é maior que o filho
+step Uma regra só | Cada pai é menor ou igual aos seus filhos. Então, o menor de todos está no topo. Entre irmãos, não há ordem.
+step Entra o 2 | Vai para o fim do array, que é o próximo lugar da árvore.
+  show e be i4
+  . n = 2 é menor que o pai, 3
+step Ele sobe | Troca com o pai enquanto for menor que ele.
+  b = 2 :blue
+  e = 3 :dark
+  i1 = 2 :blue
+  i4 = 3 :dark
+  . n = 1 é menor que 2: parou
+:::
+<<<
+:::code push;rise
+:::
+---
+:::run
+var heap: Heap = .empty;
+ defer heap.deinit(gpa);
+ for ([_]u32{ 1, 3, 9, 7 }) |number| try heap.push(gpa, number);
+ heap.items.items
+var heap: Heap = .empty;
+ defer heap.deinit(gpa);
+ for ([_]u32{ 1, 3, 9, 7, 2 }) |number| try heap.push(gpa, number);
+ heap.items.items
+:::
+>>>
+:::read
+(child - 1) / 2 | O pai do lugar `child`. Não há ponteiro nenhum: a posição no array diz quem é parente de quem.
+parent * 2 + 1 | O primeiro filho. O segundo vem logo depois dele.
+:::
+
+## Tirar o menor
+:::scene 260 O último vai para o topo
+tag a 240 60 1 :green
+tag b 150 130 2 :dark
+tag c 330 130 9 :dark
+tag d 100 200 7 :dark
+tag e 200 200 3 :dark
+arrow ab 215,78 172,112
+arrow ac 265,78 308,112
+arrow bd 138,148 112,182
+arrow be 162,148 188,182
+step O topo sai | Ele é a resposta. Mas não pode ficar um buraco ali.
+  a = - :ghost
+step O último ocupa o lugar | Assim o array continua sem buracos.
+  hide e be
+  . a = 3 :red
+step E desce | Troca com o menor dos dois filhos, até que nenhum seja menor que ele.
+  a = 2 :green
+  b = 3 :blue
+:::
+<<<
+:::code pop;sink
+:::
+---
+:::run
+var heap: Heap = .empty;
+ defer heap.deinit(gpa);
+ for ([_]u32{ 7, 3, 9, 1 }) |number| try heap.push(gpa, number);
+ .{ heap.pop(), heap.pop(), heap.pop(), heap.pop(), heap.pop() }
+:::
+>>>
+Subir ou descer passa por um item de cada andar. Um milhão de itens cabem em 20 andares, então nenhuma entrada ou saída faz mais de 20 trocas.
+
+## Os maiores de uma lista enorme
+<<<
+:::code largest
+:::
+---
+:::run
+const best = try largest(gpa, &.{ 40, 8, 99, 15, 73, 2 }, 2);
+ defer gpa.free(best);
+ best
+:::
+>>>
+Parece ao contrário, mas é isso mesmo: para guardar os maiores, use um heap que tira o menor. O topo é o pior dos escolhidos, o primeiro a sair quando chega alguém melhor. Os números podem vir de um arquivo maior que a memória.
+
+## O heap pronto
+<<<
+:::code Task;Agenda;showAgenda
+:::
+---
+:::run
+var buffer: [128]u8 = undefined;
+ var writer: std.Io.Writer = .fixed(&buffer);
+ try showAgenda(gpa, &writer);
+ writer.buffered()
+:::
+:::read
+std.PriorityQueue | O tipo do item, um contexto e a função que compara.
+void e {} | Aqui a comparação não precisa de mais nada, e o contexto é vazio.
+arrival | Um heap não lembra quem chegou antes. Se o empate importa, a ordem de chegada precisa entrar na comparação.
+:::
+>>>
+
+## Conferir contra a ordenação
+:::code "numbers leave in order, whatever the order they came in"
+:::
+:::run
+$ zig test episode33.zig
+:::
+Tirar tudo de um heap é ordenar. O teste compara com a ordenação da biblioteca, em listas de 0 a 199 itens, cheias de repetidos.
+
+## Qual usar
+:::ways
+Só o próximo | Heap. Entra e sai gente o tempo todo.
+Tudo em ordem, uma vez | `std.mem.sort`. Mais simples e mais rápido.
+Achar um qualquer | Nenhum dos dois. O heap não sabe onde está cada um: use um mapa, ou uma árvore, que é o próximo episódio.
+:::

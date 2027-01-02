@@ -143,4 +143,4 @@ Fácil | Um método `PATCH`. Quantos lugares precisam mudar?
 Médio | Uma coluna com a parte de pedidos que falhou, em porcentagem.
 Difícil | Um arquivo de vários gigabytes, lido aos poucos. Dica: o `path` não poderá mais ser uma janela para o texto.
 :::
-Você conhece a base de Zig. O roteiro no fim da página diz para onde ir agora.
+Você conhece a base de Zig. Os próximos episódios vão mais fundo: estruturas de dados, rede, desempenho e confiabilidade.

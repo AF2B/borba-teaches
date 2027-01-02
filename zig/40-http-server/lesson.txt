@@ -1,0 +1,113 @@
+# Atender todo mundo
+topic: Servidor HTTP
+> Fechamos o bloco com um servidor que atende dezenas de clientes ao mesmo tempo. Ele junta tudo: tarefas, contadores divididos, um limite de quem entra, prazo para quem demora e mensagens por TCP.
+
+:::scene 320 Um ouvido, muitas bocas
+tag r 80 150 accept :dark
+frame g 200 40 250 220 clients
+tag -c1 325 85 attend :blue
+tag -c2 325 150 attend :blue
+tag -c3 325 215 attend :red
+arrow -a1 124,138 274,92
+arrow -a2 124,150 274,150
+arrow -a3 124,162 274,208
+text n 240 290 lugares livres: 64
+step Uma tarefa só aceita | Ela dorme até alguém chamar, e não conversa com ninguém.
+step Cada cliente ganha a sua | Um cliente lento não segura os outros.
+  show a1 c1
+  . show a2 c2
+  . n = lugares livres: 62
+step Um deles não diz nada | Ele ocupa um lugar. Se muitos fizerem isso, ninguém mais entra.
+  show a3 c3
+  . n = lugares livres: 61
+step O prazo acaba, e ele sai | O lugar volta a ficar livre.
+  hide a3 c3
+  . n = lugares livres: 62
+:::
+
+## Decidir sem saber da rede
+<<<
+:::code Counters;Answer;route
+:::
+---
+:::run
+var counters: Counters = .{};
+ var buffer: [16]u8 = undefined;
+ _ = route(&counters, .POST, "/count/cats", &buffer);
+ const answer = route(&counters, .POST, "/count/cats", &buffer);
+ .{ answer.status, counters.get(.cats) }
+var counters: Counters = .{};
+ var buffer: [16]u8 = undefined;
+ route(&counters, .GET, "/count/birds", &buffer).status
+var counters: Counters = .{};
+ var buffer: [16]u8 = undefined;
+ route(&counters, .DELETE, "/count/cats", &buffer).status
+:::
+:::read
+route | Entra um pedido, sai uma resposta. Nenhuma conexão por perto, e por isso se testa numa linha.
+stringToEnum | O texto do endereço vira uma das palavras conhecidas, ou `null`. Daqui para dentro não há mais texto de estranhos.
+fetchAdd | Dois clientes podem contar ao mesmo tempo sem perder nada.
+GET e POST | `GET` só olha. `POST` muda alguma coisa.
+:::
+>>>
+
+## A conversa com um cliente
+<<<
+:::code converse
+:::
+---
+:::read
+http.Server | Lê e escreve o formato do HTTP por cima de um `Reader` e de um `Writer`.
+receiveHead | Espera o próximo pedido: o método, o endereço e os cabeçalhos.
+head_size | O cabeçalho precisa caber no buffer. Se não couber, vem um erro, e não mais memória.
+while (true) | Uma conexão faz vários pedidos. Abrir uma nova para cada um seria lento.
+keep_alive | O cliente diz se pretende continuar.
+:::
+>>>
+
+## Limites em tudo
+<<<
+:::code Service
+:::
+---
+:::read
+places | Um semáforo com 64 senhas. Com todas em uso, `run` nem chama `accept`, e os novos esperam na fila do sistema.
+clients | O grupo dono de todas as conversas. Cancelar o servidor cancela todas.
+patience | Quem não termina em cinco segundos perde a conexão. É a corrida contra o relógio do episódio 38.
+errdefer | Se algo falhar entre aceitar e começar a tarefa, a conexão e a senha são devolvidas.
+std.log.info | Um cliente com problema vira uma linha no registro. O servidor continua.
+:::
+>>>
+
+## Ligar, perguntar, desligar
+<<<
+:::code ask;demonstrate;stop
+:::
+---
+:::run
+var buffer: [256]u8 = undefined;
+ var writer: std.Io.Writer = .fixed(&buffer);
+ try demonstrate(io, gpa, &writer);
+ writer.buffered()
+:::
+Para deixar ligado, rode `zig run episode40.zig -- 8080` e abra `http://127.0.0.1:8080/health` no navegador. Para contar, use `curl -X POST http://127.0.0.1:8080/count/cats`.
+>>>
+
+## Quarenta de uma vez
+<<<
+:::code "forty clients at the same time, and no count is lost";"a silent client does not keep its place"
+:::
+---
+:::run
+$ zig test episode40.zig
+:::
+>>>
+O primeiro teste confere que nenhuma contagem se perde. O segundo abre uma conexão, fica calado e espera ser posto para fora.
+
+## O que falta para valer
+:::ways
+Desligar com calma | Parar de aceitar, deixar as conversas terminarem até um prazo, e só então cancelar.
+Conexão cifrada | O comum é deixar o TLS com um programa na frente, que repassa para o seu.
+Saber como está | Contar pedidos, erros e tempo de resposta. Um número médio esconde os piores casos: olhe o tempo que 99% dos pedidos não passam.
+Quem pode pedir | Este servidor responde a qualquer programa do seu computador. Antes de abrir para fora, é preciso saber quem está pedindo.
+:::

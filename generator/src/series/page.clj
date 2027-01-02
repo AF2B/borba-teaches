@@ -274,6 +274,22 @@
          "</div></nav>\n"
          "</template>\n")))
 
+(def ^:private parts
+  "Each list of episodes of the home page: its mark in the shell, its language,
+  and its first and last episodes."
+  {:clojure    [:clojure 1 30]
+   :lean       [:lean 1 30]
+   :zig        [:zig 1 30]
+   :structures [:zig 31 35]
+   :network    [:zig 36 40]
+   :speed      [:zig 41 44]
+   :trust      [:zig 45 49]})
+
+(defn- entries [episodes [wanted from to]]
+  (str/join (for [{:keys [language number] :as episode} episodes
+                  :when (and (= wanted language) (<= from number to))]
+              (entry episode))))
+
 (defn site
   "The whole site, as one document that needs no other file.
   - assets: a map with :shell, :style, :player and :roadmap. The shell has a mark
@@ -281,15 +297,11 @@
   - episodes: maps with :language, :number, :file, :source, :files, :printed,
     :lesson, :declarations by name and :answers by line"
   [{:keys [shell] :as assets} episodes]
-  (let [entries (fn [language]
-                  (str/join (map entry (filter #(= language (:language %))
-                                               episodes))))
-        parts   (assoc (select-keys assets [:style :player :roadmap])
-                       :clojure (entries :clojure)
-                       :lean (entries :lean)
-                       :zig (entries :zig)
-                       :episodes (str/join (map #(page episodes %) episodes)))]
+  (let [content (-> (update-vals parts #(entries episodes %))
+                    (merge (select-keys assets [:style :player :roadmap]))
+                    (assoc :episodes
+                           (str/join (map #(page episodes %) episodes))))]
     ;; One pass over the shell: a mark inside a lesson stays as it was written.
     (str/replace shell
                  #"\{\{([a-z]+)\}\}"
-                 (fn [[mark part]] (get parts (keyword part) mark)))))
+                 (fn [[mark part]] (get content (keyword part) mark)))))

@@ -1,13 +1,13 @@
 # borba-teaches
 
-Clojure, Lean 4 e Zig do zero: três séries de 30 episódios animados. Todo exemplo foi executado de verdade.
+Clojure, Lean 4 e Zig do zero: três séries, 109 episódios animados. Todo exemplo foi executado de verdade.
 
 [![Site](https://github.com/AF2B/borba-teaches/actions/workflows/site.yml/badge.svg?branch=main)](https://github.com/AF2B/borba-teaches/actions/workflows/site.yml)
 [![Clojure 1.12.6](https://img.shields.io/badge/Clojure-1.12.6-0074D9?logo=clojure&logoColor=white)](https://clojure.org)
 [![Lean 4.37.1](https://img.shields.io/badge/Lean-4.37.1-0074D9)](https://lean-lang.org)
 [![Zig 0.17.1](https://img.shields.io/badge/Zig-0.17.1-0074D9?logo=zig&logoColor=white)](https://ziglang.org)
 [![Java 25](https://img.shields.io/badge/Java-25-0074D9?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/25/)
-[![90 episódios](https://img.shields.io/badge/epis%C3%B3dios-90-0074D9)](#episódios-de-clojure)
+[![109 episódios](https://img.shields.io/badge/epis%C3%B3dios-109-0074D9)](#episódios-de-clojure)
 [![Lições em português](https://img.shields.io/badge/li%C3%A7%C3%B5es-pt--BR-0074D9)](#o-que-cada-episódio-tem)
 
 [English](../../README.md) | **Português (Brasil)**
@@ -167,6 +167,10 @@ Cada push na `main` roda os testes e a montagem no GitHub Actions e atualiza o s
 
 ## Episódios de Zig
 
+Os primeiros 30 cobrem a linguagem. Do 31 em diante, quatro blocos vão mais fundo, e cada um termina com um projeto.
+
+### A linguagem
+
 | # | Assunto | Título |
 |---|---|---|
 | 01 | [Nomes e funções](https://af2b.github.io/borba-teaches/#zig-01) | Um programa pequeno e sem segredo |
@@ -199,6 +203,45 @@ Cada push na `main` roda os testes e a montagem no GitHub Actions e atualiza o s
 | 28 | [Testes](https://af2b.github.io/borba-teaches/#zig-28) | Um programa que confere o outro |
 | 29 | [Módulos e build](https://af2b.github.io/borba-teaches/#zig-29) | Mais de um arquivo |
 | 30 | [Projeto final](https://af2b.github.io/borba-teaches/#zig-30) | Um relatório de verdade |
+
+### Estruturas de dados
+
+| # | Assunto | Título |
+|---|---|---|
+| 31 | [Fila circular](https://af2b.github.io/borba-teaches/#zig-31) | Uma fila que dá a volta |
+| 32 | [Mapa hash por dentro](https://af2b.github.io/borba-teaches/#zig-32) | Da chave ao lugar |
+| 33 | [Heap](https://af2b.github.io/borba-teaches/#zig-33) | O menor sempre em cima |
+| 34 | [Árvore de busca](https://af2b.github.io/borba-teaches/#zig-34) | Menor à esquerda, maior à direita |
+| 35 | [Lista ligada e cache LRU](https://af2b.github.io/borba-teaches/#zig-35) | Sai quem ninguém procura |
+
+### Concorrência e rede
+
+| # | Assunto | Título |
+|---|---|---|
+| 36 | [Threads e atomics](https://af2b.github.io/borba-teaches/#zig-36) | Vários núcleos, uma memória |
+| 37 | [Esperar a vez](https://af2b.github.io/borba-teaches/#zig-37) | Dormir até ser chamado |
+| 38 | [Cancelar e prazo](https://af2b.github.io/borba-teaches/#zig-38) | Saber a hora de desistir |
+| 39 | [TCP](https://af2b.github.io/borba-teaches/#zig-39) | Um cano, não um correio |
+| 40 | [Servidor HTTP](https://af2b.github.io/borba-teaches/#zig-40) | Atender todo mundo |
+
+### Desempenho
+
+| # | Assunto | Título |
+|---|---|---|
+| 41 | [Medir](https://af2b.github.io/borba-teaches/#zig-41) | O cronômetro também mente |
+| 42 | [Cache do processador](https://af2b.github.io/borba-teaches/#zig-42) | O vizinho já veio junto |
+| 43 | [SIMD](https://af2b.github.io/borba-teaches/#zig-43) | Trinta e dois por vez |
+| 44 | [Um leitor veloz](https://af2b.github.io/borba-teaches/#zig-44) | Mais rápido, com a mesma resposta |
+
+### Confiabilidade
+
+| # | Assunto | Título |
+|---|---|---|
+| 45 | [Fuzzing](https://af2b.github.io/borba-teaches/#zig-45) | A entrada que ninguém imaginou |
+| 46 | [Falha injetada](https://af2b.github.io/borba-teaches/#zig-46) | Quebrar antes que quebre |
+| 47 | [Formato binário](https://af2b.github.io/borba-teaches/#zig-47) | Cada byte no seu lugar |
+| 48 | [Gravar sem perder](https://af2b.github.io/borba-teaches/#zig-48) | E se a luz acabar agora? |
+| 49 | [Banco chave-valor](https://af2b.github.io/borba-teaches/#zig-49) | Um banco de dados de verdade |
 
 ## Contato
 

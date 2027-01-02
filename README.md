@@ -1,13 +1,13 @@
 # borba-teaches
 
-Clojure, Lean 4 and Zig from zero: three series of 30 animated episodes. Every example was run for real.
+Clojure, Lean 4 and Zig from zero: three series, 109 animated episodes. Every example was run for real.
 
 [![Site](https://github.com/AF2B/borba-teaches/actions/workflows/site.yml/badge.svg?branch=main)](https://github.com/AF2B/borba-teaches/actions/workflows/site.yml)
 [![Clojure 1.12.6](https://img.shields.io/badge/Clojure-1.12.6-0074D9?logo=clojure&logoColor=white)](https://clojure.org)
 [![Lean 4.37.1](https://img.shields.io/badge/Lean-4.37.1-0074D9)](https://lean-lang.org)
 [![Zig 0.17.1](https://img.shields.io/badge/Zig-0.17.1-0074D9?logo=zig&logoColor=white)](https://ziglang.org)
 [![Java 25](https://img.shields.io/badge/Java-25-0074D9?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/25/)
-[![90 episodes](https://img.shields.io/badge/episodes-90-0074D9)](#clojure-episodes)
+[![109 episodes](https://img.shields.io/badge/episodes-109-0074D9)](#clojure-episodes)
 [![Lessons in Portuguese](https://img.shields.io/badge/lessons-pt--BR-0074D9)](docs/pt-BR/README.md)
 
 **English** | [Português (Brasil)](docs/pt-BR/README.md)
@@ -167,6 +167,10 @@ Each push to `main` runs the tests and the build on GitHub Actions and updates t
 
 ## Zig episodes
 
+The first 30 cover the language. From 31 on, four blocks go deeper, and each one ends with a project.
+
+### The language
+
 | # | Topic | Title |
 |---|---|---|
 | 01 | [Names and functions](https://af2b.github.io/borba-teaches/#zig-01) | A small program with no secrets |
@@ -199,6 +203,45 @@ Each push to `main` runs the tests and the build on GitHub Actions and updates t
 | 28 | [Tests](https://af2b.github.io/borba-teaches/#zig-28) | One program that checks another |
 | 29 | [Modules and build](https://af2b.github.io/borba-teaches/#zig-29) | More than one file |
 | 30 | [Final project](https://af2b.github.io/borba-teaches/#zig-30) | A real report |
+
+### Data structures
+
+| # | Topic | Title |
+|---|---|---|
+| 31 | [Ring buffer](https://af2b.github.io/borba-teaches/#zig-31) | A queue that goes around |
+| 32 | [Hash table inside](https://af2b.github.io/borba-teaches/#zig-32) | From the key to the place |
+| 33 | [Heap](https://af2b.github.io/borba-teaches/#zig-33) | The smallest always on top |
+| 34 | [Search tree](https://af2b.github.io/borba-teaches/#zig-34) | Smaller to the left, larger to the right |
+| 35 | [Linked list and LRU cache](https://af2b.github.io/borba-teaches/#zig-35) | Out goes what nobody looks for |
+
+### Concurrency and networking
+
+| # | Topic | Title |
+|---|---|---|
+| 36 | [Threads and atomics](https://af2b.github.io/borba-teaches/#zig-36) | Many cores, one memory |
+| 37 | [Waiting in line](https://af2b.github.io/borba-teaches/#zig-37) | Sleep until called |
+| 38 | [Cancellation and deadlines](https://af2b.github.io/borba-teaches/#zig-38) | Know when to give up |
+| 39 | [TCP](https://af2b.github.io/borba-teaches/#zig-39) | A pipe, not a mailbox |
+| 40 | [HTTP server](https://af2b.github.io/borba-teaches/#zig-40) | Serve everyone |
+
+### Performance
+
+| # | Topic | Title |
+|---|---|---|
+| 41 | [Measuring](https://af2b.github.io/borba-teaches/#zig-41) | The stopwatch lies too |
+| 42 | [Processor cache](https://af2b.github.io/borba-teaches/#zig-42) | The neighbour already came along |
+| 43 | [SIMD](https://af2b.github.io/borba-teaches/#zig-43) | Thirty-two at a time |
+| 44 | [A fast reader](https://af2b.github.io/borba-teaches/#zig-44) | Faster, with the same answer |
+
+### Reliability
+
+| # | Topic | Title |
+|---|---|---|
+| 45 | [Fuzzing](https://af2b.github.io/borba-teaches/#zig-45) | The entry nobody imagined |
+| 46 | [Injected failures](https://af2b.github.io/borba-teaches/#zig-46) | Break it before it breaks |
+| 47 | [Binary format](https://af2b.github.io/borba-teaches/#zig-47) | Each byte in its place |
+| 48 | [Writing without losing](https://af2b.github.io/borba-teaches/#zig-48) | What if the power ends now? |
+| 49 | [Key-value store](https://af2b.github.io/borba-teaches/#zig-49) | A real database |
 
 ## Contact
 

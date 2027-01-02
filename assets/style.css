@@ -54,8 +54,10 @@ figure .toggle{border-color:transparent;color:var(--grey)}
 .forms{margin:0 0 24px;border-top:1px solid var(--line)}
 .forms>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px 32px;padding:20px 0;border-bottom:1px solid var(--line);align-items:center}
 .forms p,.forms pre{margin:0}
-.list{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.list li{background:var(--bg);display:grid}
+.list{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:1px;border:1px solid var(--line)}
+.list li{box-shadow:0 0 0 1px var(--line);display:grid}
+.list+h2{margin-top:76px}
+.list+h3{margin-top:48px}
 .list a{display:block;padding:16px 18px;text-decoration:none;font-size:15px;line-height:1.45;color:var(--grey)}
 .list strong{display:block;font-size:18px;color:var(--ink)}
 .list span{float:right;font:500 15px/1.8 var(--mono);color:var(--blue)}

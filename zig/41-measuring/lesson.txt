@@ -1,0 +1,114 @@
+# O cronômetro também mente
+topic: Medir
+> “Este jeito é mais rápido” só vale com um número. E um número só vale se foi medido direito. Este bloco inteiro é sobre isso: medir, achar a causa, mudar uma coisa e medir de novo.
+
+:::scene 300 Sete medidas da mesma coisa
+tag a 55 90 12 :dark
+tag b 110 90 11 :dark
+tag c 165 90 12 :dark
+tag d 220 90 95 :red
+tag e 275 90 13 :dark
+tag f 330 90 11 :dark
+tag g 385 90 12 :dark
+text m 240 170 média 23
+tag -md 240 230 12 :green
+text -l 120 230 mediana
+step O computador faz outras coisas | No meio de uma das medidas, o sistema foi cuidar de outro programa.
+step A média conta uma mentira | Nenhuma medida chegou perto de 23. Um único caso ruim puxou a conta.
+  . m :red
+step A mediana é a do meio | Metade das medidas não passa dela. Um caso estranho não a muda.
+  a = 11
+  d = 12 :dark
+  e = 12
+  f = 13
+  g = 95 :red
+  . show l md
+:::
+<<<
+:::code Samples
+:::
+---
+:::run
+var times = [_]u64{ 12, 11, 12, 95, 13, 11, 12, 12, 11, 12 };
+ const samples: Samples = .of(&times);
+ .{ samples.mean(), samples.percentile(50), samples.percentile(90), samples.percentile(100) }
+:::
+:::read
+percentile(50) | A mediana: o caso comum.
+percentile(99) | O tempo que 99 de cada 100 não passam. Numa página que faz cem pedidos, mais da metade das visitas encontra pelo menos um mais lento que isso.
+o menor | Bom para comparar dois jeitos de fazer a mesma conta: é a medida com menos interferência.
+:::
+>>>
+
+## Dois jeitos, a mesma resposta
+<<<
+:::code repeatsByPairs;repeatsByMap
+:::
+---
+:::run
+repeatsByPairs(&.{ 7, 3, 9, 3 })
+repeatsByMap(gpa, &.{ 7, 3, 9 })
+pairs(8)
+pairs(8192)
+:::
+>>>
+O primeiro compara todos com todos. Mil vezes mais itens, um milhão de vezes mais comparações. O segundo olha cada item uma vez, mas precisa pedir memória e fazer a conta do hash. Qual é mais rápido?
+
+## Depende do tamanho
+<<<
+:::file bench.zig
+:::
+---
+:::read
+8 itens | pares 12 ns, mapa 25 ns
+32 itens | pares 0,15 µs, mapa 0,1 µs
+128 itens | pares 2,8 µs, mapa 0,3 a 0,6 µs
+1024 itens | pares 140 µs, mapa 2,2 µs
+8192 itens | pares 8800 µs, mapa 36 µs
+:::
+Medido num Intel i5-12400F, com `zig run -O ReleaseFast bench.zig`. Rode no seu: os números mudam, a forma da curva não.
+Com oito itens, o jeito “ruim” ganha. Com oito mil, perde por mais de duzentas vezes.
+:::read
+calls | Uma chamada de 12 ns é curta demais para o relógio, que também leva tempo para responder. Por isso se mede um grupo e se divide.
+doNotOptimizeAway | Finge usar a resposta. Sem isso, o compilador vê que ninguém a usa e apaga a conta. O teste diria 0 ns.
+-O ReleaseFast | Sem isso, o programa faz conferências a cada passo. Aqui, os mesmos 8192 itens levaram 22 ms em vez de 8,8.
+:::
+>>>
+
+## Um roteiro que funciona
+:::scene 260 Uma coisa por vez
+tag a 80 80 medir :blue
+tag b 240 80 causa :dark
+tag c 400 80 mudar :dark
+tag d 240 190 igual? :dark
+arrow ab 126,80 184,80
+arrow bc 296,80 352,80
+arrow cd 400,102 400,190 300,190
+arrow da 180,190 80,190 80,104
+step Meça antes | Sem o número de partida, não há como saber se melhorou.
+step Ache a causa | Não adivinhe. Há programas que mostram onde o tempo vai: episódio 44.
+  a :dark
+  b :blue
+step Mude uma coisa só | Se mudar duas, não saberá qual ajudou.
+  b :dark
+  c :blue
+step A resposta ainda é a mesma? | Um teste garante isso. E comece de novo.
+  c :dark
+  d :blue
+:::
+<<<
+:::code "both ways agree"
+:::
+---
+:::run
+$ zig test episode41.zig
+:::
+>>>
+
+## Enganos comuns
+:::ways
+Medir no modo debug | Mede as conferências, não o seu código.
+Dados de brinquedo | Dez itens cabem na memória mais rápida do processador. Dez milhões não cabem.
+Medir o que não pesa | Se uma parte leva 5% do tempo, deixá-la instantânea ganha 5%.
+Uma medida só | Repita. Se duas rodadas do mesmo programa já diferem em 10%, um ganho de 5% não quer dizer nada.
+:::

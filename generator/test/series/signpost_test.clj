@@ -9,7 +9,8 @@
 
 (set! *warn-on-reflection* true)
 
-(def ^:private episodes-of-each-language 30)
+(def ^:private episode-count
+  {:clojure 30, :lean 30, :zig 49})
 
 (defn- episodes
   "What a signpost needs to know about each episode of a language."
@@ -35,7 +36,7 @@
 (deftest every-folder-has-its-signpost-up-to-date
   (doseq [[language extension] {:clojure ".clj", :lean ".lean", :zig ".zig"}
           :let                 [found (episodes language extension)]]
-    (is (= episodes-of-each-language (count found)))
+    (is (= (episode-count language) (count found)))
     (doseq [{:keys [folder] :as episode} found
             :let                         [readme (io/file folder "README.md")]]
       (is (= (signpost/text episode) (when (.exists readme) (slurp readme)))

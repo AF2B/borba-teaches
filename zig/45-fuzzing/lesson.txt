@@ -1,0 +1,125 @@
+# A entrada que ninguém imaginou
+topic: Fuzzing
+> Você testa as entradas em que pensou. O erro mora na que você não pensou. Um fuzzer inventa milhões delas, olha por onde o programa passou, e insiste no que abriu um caminho novo.
+
+:::scene 290 Um teimoso que presta atenção
+tag a 90 70 inventar :blue
+tag b 255 70 rodar :dark
+tag c 400 70 novo? :dark
+tag d 400 200 guardar :dark
+arrow ab 148,70 213,70
+arrow bc 297,70 358,70
+arrow cd 400,90 400,181
+arrow da 346,200 90,200 90,90
+text n 240 260 a melhor até agora: NA
+step Inventa uma entrada | Muda um byte de outra que já tem, corta, cola, repete.
+  n = NAMX
+step Roda o programa com ela | O compilador deixou marcas no código. Cada uma avisa quando alguém passa.
+  a :dark
+  b :blue
+step Passou por um lugar novo? | Uma letra certa a mais leva o programa um passo adiante.
+  b :dark
+  c :blue
+  . n = NAMEx
+step Guarda, e parte dela | As próximas invenções começam daqui. É assim que ele chega fundo.
+  c :dark
+  d :green
+:::
+
+## Por que não basta sortear
+<<<
+:::code progress;guessBlindly;guessWatching
+:::
+---
+:::run
+progress("NAXE".*)
+progress("NAME".*)
+var source: std.Random.DefaultPrng = .init(1);
+ guessBlindly(source.random(), 1_000_000)
+var source: std.Random.DefaultPrng = .init(1);
+ guessWatching(source.random(), 1_000_000)
+:::
+>>>
+Quatro letras dão mais de quatro bilhões de palavras. Às cegas, um milhão de tentativas quase nunca acha a certa. Sabendo quando uma letra está certa, são quatro problemas pequenos em vez de um enorme.
+
+## O que testar
+<<<
+:::code writeName;readName;checkRoundTrip;checkAnyBytes
+:::
+---
+:::read
+checkRoundTrip | Ida e volta: o que foi escrito é lido igual.
+checkAnyBytes | Bytes quaisquer dão um nome ou um erro. Nunca um travamento. E, se deram um nome, só havia um jeito de escrevê-lo.
+Smith | Quem inventa os valores. `slice` enche o buffer e diz quanto usou.
+std.testing.fuzz | Diz ao Zig que este teste aceita entradas inventadas.
+:::
+Você não sabe qual é a resposta certa de uma entrada inventada. Por isso o teste cobra uma regra que vale para todas.
+:::run
+$ zig test episode45.zig
+:::
+>>>
+
+## Um leitor com defeito
+<<<
+:::file broken.zig
+:::
+---
+Falta uma conferência. O tamanho escrito pode ser maior do que os bytes que vieram. Cem mil entradas sorteadas não acham isso: elas quase nunca começam com `NAME`.
+:::run
+$ zig test broken.zig
+:::
+Tudo verde, e o programa está errado.
+>>>
+
+## Ligar o fuzzer
+<<<
+:::file build.zig
+:::
+---
+:::read
+zig build test --fuzz=500K | Meio milhão de entradas para cada teste. Nenhuma quebra.
+zig build broken --fuzz=1M | Quebra antes de mil tentativas: `index out of bounds: index 8, len 7`.
+zig build test --fuzz | Sem um número, não para nunca, e mostra o andamento numa página.
+.zig-cache/f/crash | A entrada que quebrou fica guardada aqui.
+:::
+O teste é o mesmo. Sem `--fuzz`, ele roda só os exemplos guardados, e por isso cabe em qualquer `zig test`.
+>>>
+
+## Dê a ele um bom começo
+:::scene 250 O exemplo abre a porta
+tag a 130 70 x?9k :dark
+tag b 130 170 NAME 3 ana :blue
+text t 360 70 parou na porta
+text -u 360 170 entrou
+step Do zero, ele fica na porta | `startsWith` compara as quatro letras de uma vez. Três certas não parecem melhores que nenhuma.
+  a :red
+step Com um exemplo que funciona, não | Mudar um byte dele já chega na parte que tem o defeito.
+  show u
+  . b :green
+:::
+Tirando o `corpus` do teste com defeito, um milhão de tentativas não achou nada. Com um único exemplo, bastaram algumas centenas. O começo de cada exemplo é o tamanho, em quatro bytes, porque é assim que `slice` o lê.
+
+## Quando ele achar
+:::read
+1. Guarde a entrada | Ela vira um teste comum, com nome, que roda sempre.
+2. Conserte | E veja o teste ficar verde.
+3. Ligue de novo | Um defeito costuma esconder outro.
+:::
+<<<
+:::code "entries that were a problem one day"
+:::
+---
+:::run
+readName("NAME\x03ana")
+readName("NAME\x05ana")
+readName("NAME\xffana")
+:::
+>>>
+
+## Onde vale a pena
+:::ways
+Tudo que lê bytes de fora | Arquivos, mensagens da rede, texto de usuário.
+Duas versões da mesma conta | A rápida e a simples precisam concordar.
+Sequências de operações | O valor inventado escolhe o que fazer em seguida.
+:::
+Um fuzzer que não achou nada não provou que não há nada. Ele diz que procurou, e quanto.

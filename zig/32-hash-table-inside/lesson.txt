@@ -1,0 +1,135 @@
+# Da chave ao lugar
+topic: Mapa hash por dentro
+> Um mapa acha a chave certa entre milhões sem procurar uma por uma. O truque é simples: uma conta transforma a chave no número do lugar. O trabalho está em lidar com duas chaves que querem o mesmo lugar.
+
+:::scene 300 Duas chaves, a mesma casa
+tag k 70 60 10 :blue
+text c 240 60 10 % 8 = 2
+tag p0 60 160 - :ghost
+tag p1 120 160 - :ghost
+tag p2 180 160 - :ghost
+tag p3 240 160 - :ghost
+tag p4 300 160 - :ghost
+tag p5 360 160 - :ghost
+text i0 60 195 0
+text i1 120 195 1
+text i2 180 195 2
+text i3 240 195 3
+text i4 300 195 4
+text i5 360 195 5
+text n 240 255 cada chave tem uma casa
+step A conta diz a casa | São 8 lugares. O resto da divisão por 8 cabe sempre.
+  . p2 = 10 :blue
+step 18 quer a mesma | 18 dividido por 8 também deixa resto 2. Isso é uma colisão.
+  k = 18
+  c = 18 % 8 = 2
+  . p2 :red
+step Ela vai para o vizinho | Anda até achar um lugar vago.
+  p2 :blue
+  p3 = 18 :blue
+  . n = 18 andou uma casa
+step Procurar faz o mesmo caminho | Começa na casa 2 e anda até achar a chave ou um lugar vago. Lugar vago quer dizer que ela não está.
+  p3 :green
+  . n = achou em 2 passos
+:::
+<<<
+:::code home;find
+:::
+---
+:::run
+var table: Table(itself) = try .init(gpa, 8);
+ defer table.deinit(gpa);
+ try table.put(gpa, 10, 31);
+ try table.put(gpa, 18, 45);
+ .{ table.home(18), table.find(18), table.get(18) }
+var table: Table(itself) = try .init(gpa, 8);
+ defer table.deinit(gpa);
+ table.get(99)
+:::
+>>>
+
+## Por que precisa de folga
+:::code put;grow
+:::
+Com a tabela quase cheia, as chaves se amontoam e cada busca anda muito. Totalmente cheia, `find` nem terminaria, porque só para num lugar vago. Aqui a tabela dobra quando passaria de três quartos.
+:::run
+var table: Table(itself) = try .init(gpa, 8);
+ defer table.deinit(gpa);
+ for (0..6) |key| try table.put(gpa, @intCast(key), 0);
+ const before = table.places.len;
+ try table.put(gpa, 6, 0);
+ .{ before, table.places.len }
+:::
+Ao crescer, toda chave muda de casa, porque a conta usa a quantidade de lugares. Por isso, um endereço guardado de dentro do mapa deixa de valer depois de um `put`.
+
+## Tirar é a parte difícil
+:::scene 290 O buraco que esconde
+tag p1 110 80 - :ghost
+tag p2 190 80 10 :blue
+tag p3 270 80 18 :blue
+tag p4 350 80 - :ghost
+text i1 110 115 1
+text i2 190 115 2
+text i3 270 115 3
+text i4 350 115 4
+text n 240 190 a casa de 18 é a 2
+step 18 está fora de casa | Foi empurrada por 10.
+step Só apagar 10 não serve | A busca por 18 começa na casa 2, vê um lugar vago e desiste.
+  p2 = - :ghost
+  . p3 :red
+  . n = 18 sumiu, mas está lá
+step Puxe quem foi empurrado | Quem andou para dar lugar volta a ocupar o buraco.
+  p3 = - :ghost
+  p2 = 18 :green
+  . n = achou em 1 passo
+:::
+<<<
+:::code remove
+:::
+---
+:::run
+var table: Table(itself) = try .init(gpa, 8);
+ defer table.deinit(gpa);
+ try table.put(gpa, 10, 31);
+ try table.put(gpa, 18, 45);
+ const before = table.find(18);
+ _ = table.remove(10);
+ .{ before, table.find(18), table.get(18) }
+:::
+:::read
+walked | Quantas casas a chave já andou a partir da sua.
+continue | Se o buraco fica antes da casa dela, ela não pode ir para lá: a busca nem passaria por ele.
+:::
+>>>
+
+## A conta importa
+<<<
+:::code itself;mixed;longestWith
+:::
+---
+:::run
+longestWith(itself, gpa, 1)
+longestWith(itself, gpa, 2048)
+longestWith(mixed, gpa, 1)
+longestWith(mixed, gpa, 2048)
+:::
+>>>
+Com chaves seguidas, a própria chave serve muito bem. Mas chaves de 2048 em 2048 dão todas o mesmo resto numa tabela de 2048 lugares. O mapa vira uma lista, e a busca olha mil lugares. Uma função de hash de verdade mistura os bits. Ela não é perfeita em nenhum dos casos, e não é péssima em nenhum.
+Se as chaves vêm de estranhos, alguém pode escolhê-las para colidir de propósito. A defesa é uma semente secreta, sorteada quando o programa começa.
+
+## Mil perguntas, a mesma resposta
+:::code "it answers like the map of the library"
+:::
+:::run
+$ zig test episode32.zig
+:::
+O mapa pronto serve de gabarito. Dez mil operações sorteadas, e os dois precisam concordar em todas. Essa técnica se chama teste contra um modelo, e volta no episódio 49.
+
+## E o mapa de verdade?
+:::read
+std.AutoHashMap | A mesma ideia: uma casa, e andar para a frente. Ele guarda ao lado um byte por lugar, com um pedaço do hash, e quase nunca precisa comparar a chave errada. Ao tirar, não puxa ninguém: só marca o lugar com "já teve alguém aqui".
+std.array_hash_map.Auto | Guarda os itens numa lista, na ordem em que entraram, e o índice à parte. Percorrer é rápido, e tirar não deixa marcas.
+std.StaticStringMap | Chaves conhecidas ao compilar. Montado uma vez, nunca muda.
+:::
+Aquelas marcas se acumulam. Num mapa em que chaves entram e saem o tempo todo, as buscas ficam cada vez mais longas, até alguém chamar `rehash`. O episódio 35 mede isso.
+Use os prontos. Escrever um serve para saber o que eles cobram: folga na memória, ordem nenhuma e endereços que envelhecem.

@@ -77,6 +77,19 @@
   (and (str/starts-with? (str/lower-case path) "episode")
        (str/ends-with? path (extension language))))
 
+(defn- find-in-any
+  "Looks for a declaration in the main file, and then in the files beside it.
+  - finds: how to look for a declaration in one source
+  - language: the language of the episode
+  - main: the path of the main file
+  - files: the content of each file, by path
+  - wanted: the name of the declaration"
+  [finds language main files wanted]
+  (let [beside (->> (keys (dissoc files main))
+                    (filter #(str/ends-with? % (extension language)))
+                    sort)]
+    (some #(finds (files %) wanted) (cons main beside))))
+
 (defn- read-episode
   "Reads, checks and runs one episode. Returns it, or a map with :problems."
   [{:keys [language folder] :as found}]
@@ -92,7 +105,12 @@
                            snippet/find-zig-declaration
                            snippet/find-declaration)
             declarations (into {}
-                               (map (juxt identity #(finds source %)))
+                               (map (juxt identity
+                                          #(find-in-any finds
+                                                        language
+                                                        file
+                                                        files
+                                                        %)))
                                (wanted-names lesson))
             problems     (concat (lesson/problems lesson)
                                  (missing-parts lesson declarations files))]

@@ -1,6 +1,6 @@
 name: Site
 
-# Runs every example of the 90 episodes, writes the page and puts it on GitHub
+# Runs every example of the episodes, writes the page and puts it on GitHub
 # Pages. An example that fails, or a wrong drawing, stops the site from changing.
 
 on:

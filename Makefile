@@ -5,6 +5,7 @@ PORT := 8930
 # How many compilers run at the same time.
 JOBS := 6
 LEAN_SOURCES := $(wildcard lean/*/*.lean)
+ZIG_EXTRAS := $(wildcard zig/*/bench.zig) zig/35-lru-cache/churn.zig zig/36-threads-and-atomics/race.zig
 CLOJURE_CODE := generator clojure deps.edn
 
 .PHONY: help install build run test format check check-clojure check-lean check-zig clean
@@ -39,9 +40,11 @@ check-clojure: ## Formatting and lint of the Clojure episodes and the generator
 check-lean: ## Warnings and unfinished proofs of the Lean episodes
 	printf '%s\n' $(LEAN_SOURCES) | xargs -P $(JOBS) -I{} sh -c 'cd $$(dirname {}) && said=$$(lean -DwarningAsError=true $$(basename {})) || { echo "$$said"; exit 1; }'
 
-check-zig: ## Formatting and lint of the Zig episodes
+check-zig: ## Formatting and lint of the Zig episodes, and the programs that no page runs
 	zig fmt --check zig generator/session.zig
 	cd zig && zlint --deny-warnings
+	printf '%s\n' $(ZIG_EXTRAS) | xargs -P $(JOBS) -I{} zig build-exe -fno-emit-bin {}
+	cd zig/45-fuzzing && zig build test broken
 
 clean: ## Remove what was built
 	rm -rf site .zig-cache .cpcache clojure/.cpcache

@@ -1,0 +1,121 @@
+# Um cano, não um correio
+topic: TCP
+> TCP leva bytes de um programa a outro, em ordem e sem perder nenhum. Mas ele não sabe o que é uma mensagem. Quem envia três textos pode ver o outro lado receber um só pedaço, ou dez. Separar as mensagens é trabalho seu.
+
+:::scene 300 Os bytes não guardam onde cortar
+text l1 75 50 enviado
+tag a 190 50 pão :blue
+tag b 290 50 café :green
+pipe p 60,140 420,140
+tag x 60 140 pão :blue
+tag -y 60 140 café :green
+text -l2 90 240 recebido
+tag -r1 205 240 pãoca :red
+tag -r2 320 240 fé :red
+step Dois envios | Cada um parece uma coisa só.
+step No meio, viram um fio de bytes | A rede junta e corta onde achar melhor.
+  x >> p
+  . y >> p
+step Do outro lado, outros pedaços | Nada se perdeu, e a ordem está certa. Só as bordas sumiram.
+  show l2 r1
+  . show r2
+:::
+
+## Diga o tamanho antes
+:::scene 260 O tamanho vai na frente
+tag s1 70 110 0 4 :dark
+tag t1 165 110 pão :blue
+tag s2 260 110 0 5 :dark
+tag t2 365 110 café :green
+text n 240 200 “pão” tem 4 bytes
+step Dois bytes dizem quanto vem | O acento ocupa um byte a mais: são 4, e não 3.
+step Quem lê sabe quando parar | Lê dois bytes, descobre o tamanho e espera até ter tudo.
+  . s1 :green
+  . t1 :green
+step E recomeça | O próximo byte já é o tamanho da mensagem seguinte.
+  n = “café” tem 5 bytes
+  . s2 :green
+  . t2 :green
+:::
+<<<
+:::code longest_message;send;receive
+:::
+---
+:::run
+var wire: [16]u8 = undefined;
+ var writer: std.Io.Writer = .fixed(&wire);
+ try send(&writer, "pão");
+ const bytes = writer.buffered();
+ .{ bytes.len, bytes[0], bytes[1] }
+var reader: std.Io.Reader = .fixed("\x00\x02oi\x00\x01!");
+ const first = try receive(&reader);
+ _ = first;
+ const second = try receive(&reader);
+ second.?
+var reader: std.Io.Reader = .fixed("\x00\x05oi");
+ receive(&reader)
+var reader: std.Io.Reader = .fixed("\xff\xff");
+ receive(&reader)
+:::
+:::read
+.big | A ordem dos bytes do número. Os dois lados precisam combinar: na rede, o mais comum é o byte maior primeiro.
+null | O outro lado fechou entre duas mensagens. É o fim normal.
+error.EndOfStream | Fechou no meio de uma. Veio menos do que prometeu.
+error.TooLong | O tamanho veio de fora, e não se confia nele. Sem limite, um estranho pediria 4 gigabytes com quatro bytes.
+:::
+>>>
+As duas funções só conhecem `Reader` e `Writer`. Por isso dá para testá-las sem rede nenhuma.
+
+## Os dois lados da conversa
+:::scene 310 Quem ouve e quem chama
+frame s 300 40 150 230 servidor
+frame c 30 40 150 230 cliente
+tag li 375 100 listen :dark
+tag ac 375 160 accept :dark
+tag -st 375 220 Stream :green
+tag -co 105 160 connect :blue
+tag -cs 105 220 Stream :green
+arrow -g 160,160 326,160
+arrow -w1 158,220 322,220
+step O servidor ouve numa porta | `listen` reserva o número. `accept` dorme até alguém chamar.
+step O cliente chama | Ele precisa saber o endereço e a porta.
+  show co g
+step Nasce uma conexão | Cada lado ganha um `Stream`, para ler e para escrever. O servidor pode aceitar outros.
+  . show st cs w1
+:::
+<<<
+:::code serveClient;serveOne;talk
+:::
+---
+:::run
+var buffer: [64]u8 = undefined;
+ talk(io, "ola, servidor", &buffer)
+:::
+:::read
+.loopback(0) | Só este computador enxerga. A porta 0 pede ao sistema uma que esteja livre, e `server.socket.address` conta qual foi.
+stream.reader(io, &in) | O espaço de leitura precisa caber a maior mensagem. Aqui cabe, porque `receive` recusa o que passa do limite.
+flush | Sem ele, a pergunta fica no buffer, e os dois lados esperam para sempre.
+close | Devolve a conexão. O outro lado recebe o fim da leitura.
+:::
+>>>
+
+## Cortar de todos os jeitos
+<<<
+:::code "messages arrive whole, however the bytes are cut"
+:::
+---
+:::run
+$ zig test episode39.zig
+:::
+`std.testing.Reader` finge ser uma rede que entrega em pedaços. De um em um byte, de dois em dois, até sete. As mensagens precisam sair iguais.
+>>>
+O erro mais comum com TCP é testar só no próprio computador, em que quase sempre tudo chega de uma vez. O programa parece certo, e falha na rede de verdade.
+
+## Outras formas de separar
+:::ways
+Tamanho na frente | Serve para qualquer conteúdo, até uma imagem.
+Uma marca no fim | Uma mensagem por linha, com `takeDelimiter('\n')`. Simples, mas o texto não pode ter a marca dentro.
+Fechar ao terminar | Uma mensagem por conexão. Abrir uma conexão nova custa pelo menos uma ida e volta.
+UDP | Cada envio chega inteiro, mas pode se perder ou chegar fora de ordem. `bind`, `send` e `receive`.
+:::
+O texto vai aberto pela rede. Fora do seu computador, use TLS, que cifra tudo: o cliente HTTP da biblioteca já o usa em endereços `https`.

@@ -1,6 +1,6 @@
 <section class="band" id="roadmap"><div class="in">
-  <h2>Roadmap: depois dos 90 episódios</h2>
-  <p>A base está pronta: você lê, escreve e testa Clojure, enuncia e prova em Lean, e cuida da memória em Zig. O que vem agora é profundidade. A ordem é uma sugestão: cada etapa usa a anterior, e só avance quando conseguir fazer o que está em <em>Pronto quando</em>.</p>
+  <h2>Roadmap: depois dos 109 episódios</h2>
+  <p>A base está pronta: você lê, escreve e testa Clojure, enuncia e prova em Lean, e em Zig cuida da memória, da rede e do disco. O que vem agora é profundidade. A ordem é uma sugestão: cada etapa usa a anterior, e só avance quando conseguir fazer o que está em <em>Pronto quando</em>.</p>
   <ol class="stages">
     <li><h3>1. Fixar a base</h3><div>
       <p>Refaça os três projetos finais sem olhar. Depois escreva três programas pequenos do zero: um conversor de unidades, um leitor de CSV e uma agenda no terminal. Programe com o REPL aberto no editor desde o primeiro dia.</p>
@@ -37,10 +37,10 @@
       <p><strong>Pronto quando:</strong> você acha o lema na biblioteca antes de tentar provar, e o enunciado resiste à pior função que cumpre as condições.</p>
       <p><strong>Fontes:</strong> <a href="https://lean-lang.org/theorem_proving_in_lean4/">Theorem Proving in Lean 4</a>, <a href="https://leanprover-community.github.io/mathematics_in_lean/">Mathematics in Lean</a> e a busca <a href="https://loogle.lean-lang.org/">Loogle</a>.</p>
     </div></li>
-    <li><h3>7. Zig com profundidade</h3><div>
-      <p>Um allocator escrito por você, bibliotecas de C pelo <code>translate-c</code>, fuzzing, perfil de tempo e de memória, dados organizados para o cache do processador.</p>
-      <p><strong>Projeto:</strong> um banco de chave e valor que só acrescenta no fim de um arquivo, e que volta inteiro depois de ser interrompido no meio de uma escrita.</p>
-      <p><strong>Pronto quando:</strong> um teste corta o arquivo em cada byte possível, e o banco sempre abre com os dados completos que havia antes do corte.</p>
+    <li><h3>7. Zig, mais fundo ainda</h3><div>
+      <p>Um allocator escrito por você, bibliotecas de C pelo <code>translate-c</code>, código que escreve código com <code>comptime</code>, e um formato de arquivo que muda de versão sem perder dados.</p>
+      <p><strong>Projeto:</strong> o banco do episódio 49 atendendo pela rede, como o servidor do episódio 40. Muitos clientes gravam ao mesmo tempo, e um <code>sync</code> serve a vários deles.</p>
+      <p><strong>Pronto quando:</strong> um teste mata o processo no meio de mil gravações, e nenhuma das que foram confirmadas ao cliente se perde.</p>
       <p><strong>Fontes:</strong> <a href="https://ziglang.org/documentation/0.17.1/">referência da linguagem</a>, <a href="https://ziglang.org/learn/build-system/">guia do build</a> e <a href="https://codeberg.org/ziglings/exercises">Ziglings</a>, programas pequenos que vêm quebrados para você consertar.</p>
     </div></li>
     <li><h3>8. Tela em ClojureScript</h3><div>

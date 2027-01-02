@@ -1,12 +1,15 @@
 (ns series.page-test
   "Checks what every page must have, and that text never becomes HTML."
   (:require
+   [clojure.java.io :as io]
    [clojure.string :as str]
    [clojure.test :refer [deftest is testing]]
    [clojure.test.check.clojure-test :refer [defspec]]
    [clojure.test.check.generators :as gen]
    [clojure.test.check.properties :as prop]
    [series.page :as page]))
+
+(set! *warn-on-reflection* true)
 
 (def ^:private logo
   "The mark of the author. It never depends on the title of the site."
@@ -43,6 +46,35 @@
 
 (deftest every-mark-of-the-shell-is-filled
   (is (not (str/includes? (empty-site (shell)) "{{"))))
+
+(defn- blank-episode [language number]
+  {:language     language
+   :number       number
+   :file         "episode.zig"
+   :source       ""
+   :files        {}
+   :printed      ""
+   :declarations {}
+   :answers      {}
+   :lesson       {:title "T", :topic "T", :lede "L", :blocks []}})
+
+(deftest every-episode-is-on-the-home-page
+  (let [episodes (for [[language path] {:clojure "clojure"
+                                        :lean    "lean"
+                                        :zig     "zig"}
+                       folder          (.list (io/file path))
+                       :let            [number (re-find #"^\d+" folder)]
+                       :when           number]
+                   (blank-episode language (parse-long number)))
+        home     (between "<template id=\"home\">"
+                          "</template>"
+                          (page/site {:shell   (shell)
+                                      :style   ""
+                                      :player  ""
+                                      :roadmap ""}
+                                     episodes))]
+    (is (= (count episodes)
+           (count (re-seq #"<li><a href" home))))))
 
 (deftest inline-marks
   (testing "code is not read as emphasis"
