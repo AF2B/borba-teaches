@@ -40,9 +40,9 @@ defmethod | Um corpo para uma das respostas.
 ## Dá para acrescentar de fora
 Um `case` é fechado: para um caso novo, você edita a função. Um multimétodo é aberto: outro arquivo pode trazer o caso dele, sem tocar no original.
 :::run
-!(describe {:kind :crypto, :coin "ADA"})
-(defmethod describe :crypto [{:keys [coin]}] (str "paid with " coin))
-(describe {:kind :crypto, :coin "ADA"})
+!(describe {:kind :voucher, :code "BOOK10"})
+(defmethod describe :voucher [{:keys [code]}] (str "voucher " code))
+(describe {:kind :voucher, :code "BOOK10"})
 :::
 Sem corpo para o caso, a chamada falha e diz qual foi a resposta que ninguém atende.
 
@@ -78,8 +78,8 @@ Uma lista fechada de casos, definida num lugar só, mais um teste que exige corp
 frame table 150 45 300 120 tabela do describe
 text a 235 75 :cash -> f1
 text b 235 105 :card -> f2
-text -c 250 140 :crypto -> f4
-tag call 75 105 :card :blue
+text -c 253 140 :voucher -> f4
+tag call 68 105 :card :blue
 arrow go 131,105 147,105
 text t 240 195 a escolha é guardada
 step Cada `defmethod` põe uma linha | O nome do multimétodo aponta para essa tabela.
@@ -87,7 +87,7 @@ step A chamada procura a resposta | Depois da primeira vez, o caminho fica guard
   b :green
 step Um corpo novo é uma linha nova | Por isso funciona com o programa já rodando.
   b :white
-  call = :crypto :blue
+  call = :voucher :blue
   . show c
 :::
 

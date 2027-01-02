@@ -43,20 +43,8 @@
       <p><strong>Pronto quando:</strong> um teste mata o processo no meio de mil gravações, e nenhuma das que foram confirmadas ao cliente se perde.</p>
       <p><strong>Fontes:</strong> <a href="https://ziglang.org/documentation/0.17.1/">referência da linguagem</a>, <a href="https://ziglang.org/learn/build-system/">guia do build</a> e <a href="https://codeberg.org/ziglings/exercises">Ziglings</a>, programas pequenos que vêm quebrados para você consertar.</p>
     </div></li>
-    <li><h3>8. Tela em ClojureScript</h3><div>
-      <p>A mesma linguagem, com outro alvo: JavaScript no navegador. Muda o que está em volta: números são os do JavaScript, e não há threads. Estado num lugar só, tela como função dos dados, JSON conferido na entrada, acessibilidade.</p>
-      <p><strong>Projeto:</strong> a tela da API da etapa 5, com os estados de carregando, vazio, erro e pronto.</p>
-      <p><strong>Pronto quando:</strong> os testes dos dois lados leem e escrevem o mesmo exemplo de JSON.</p>
-      <p><strong>Fontes:</strong> <a href="https://clojurescript.org/guides/quick-start">guia oficial do ClojureScript</a>, <a href="https://shadow-cljs.github.io/docs/UsersGuide.html">guia do shadow-cljs</a> e <a href="https://day8.github.io/re-frame/re-frame/">re-frame</a>.</p>
-    </div></li>
-    <li><h3>9. Cardano</h3><div>
-      <p>Primeiro a base: assinatura, hash, consenso, modelo eUTXO. Depois, validadores em Aiken, uma linguagem funcional feita para isso, e os ataques conhecidos.</p>
-      <p><strong>Projeto:</strong> um depósito com prazo, só em rede de teste, com um teste que falha para cada condição que o validador exige.</p>
-      <p><strong>Pronto quando:</strong> você escreve em Lean o modelo do depósito e prova que ninguém tira o valor antes do prazo. O validador continua sendo testado contra o modelo.</p>
-      <p><strong>Fonte:</strong> <a href="https://aiken-lang.org">documentação do Aiken</a>.</p>
-    </div></li>
-    <li><h3>10. Juntar tudo</h3><div>
-      <p>Um sistema pequeno com serviço em Clojure, tela em ClojureScript e a regra mais crítica provada em Lean. Se uma medição mostrar um gargalo, essa parte pode ir para Zig. Ao lado, um documento curto com três listas: o que foi provado, o que foi testado e o que se supõe.</p>
+    <li><h3>8. Juntar tudo</h3><div>
+      <p>Um sistema pequeno com serviço em Clojure e a regra mais crítica provada em Lean. Se uma medição mostrar um gargalo, essa parte pode ir para Zig. Ao lado, um documento curto com três listas: o que foi provado, o que foi testado e o que se supõe.</p>
       <p><strong>Pronto quando:</strong> outra pessoa roda tudo com <code>make</code> e entende os limites da garantia lendo uma página.</p>
     </div></li>
   </ol>
