@@ -1,0 +1,41 @@
+(ns series.signpost-test
+  "Checks that every episode folder sends its visitor to the right page."
+  (:require
+   [clojure.java.io :as io]
+   [clojure.string :as str]
+   [clojure.test :refer [deftest is]]
+   [series.lesson :as lesson]
+   [series.signpost :as signpost]))
+
+(set! *warn-on-reflection* true)
+
+(def ^:private episodes-of-each-language 30)
+
+(defn- episodes
+  "What a signpost needs to know about each episode of a language."
+  [language extension]
+  (for [folder (sort (.list (io/file (name language))))
+        :when  (re-find #"^\d" folder)
+        :let   [path (str (name language) "/" folder)]]
+    {:language language
+     :number   (parse-long (re-find #"^\d+" folder))
+     :folder   path
+     :file     (first (filter #(str/ends-with? % extension)
+                              (.list (io/file path))))
+     :lesson   (lesson/parse (slurp (str path "/lesson.txt")))}))
+
+(deftest points-to-the-page-of-the-episode
+  (is (str/includes? (signpost/text {:language :lean
+                                     :number   7
+                                     :file     "Episode07.lean"
+                                     :lesson   {:title "T", :lede "L"}})
+                     "(https://af2b.github.io/borba-teaches/#lean-07)")))
+
+(deftest every-folder-has-its-signpost-up-to-date
+  (doseq [[language extension] {:clojure ".clj", :lean ".lean"}
+          :let                 [found (episodes language extension)]]
+    (is (= episodes-of-each-language (count found)))
+    (doseq [{:keys [folder] :as episode} found
+            :let                         [readme (io/file folder "README.md")]]
+      (is (= (signpost/text episode) (when (.exists readme) (slurp readme)))
+          (str folder ": run `make build`")))))

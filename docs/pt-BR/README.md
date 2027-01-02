@@ -11,7 +11,10 @@ Clojure do zero e Lean 4 do zero: duas séries de 30 episódios animados. Todo e
 
 [English](../../README.md) | **Português (Brasil)**
 
-**Leia os episódios: <https://af2b.github.io/borba-teaches/>**
+> [!IMPORTANT]
+> **Para aprender, abra o site: <https://af2b.github.io/borba-teaches/>**
+>
+> As pastas `clojure/` e `lean/` guardam aquilo de que o site é feito. O `lesson.txt` é escrito para o gerador: no site, ele é uma página animada.
 
 As lições e o site são em português. O código e a documentação dele são em inglês.
 
@@ -57,8 +60,8 @@ cd lean/01-names-and-functions && lean Episode01.lean
 ## Estrutura
 
 ```
-clojure/NN-assunto/   episodeNN.clj e lesson.md
-lean/NN-assunto/      EpisodeNN.lean e lesson.md
+clojure/NN-assunto/   episodeNN.clj, lesson.txt e um link para a página
+lean/NN-assunto/      EpisodeNN.lean, lesson.txt e um link para a página
 generator/            lê as lições, roda os exemplos, confere os desenhos, escreve a página
 assets/               a página em volta dos episódios, o estilo, o player e o roadmap
 docs/pt-BR/           esta página
@@ -67,7 +70,7 @@ site/                 o resultado, um arquivo HTML (fora do git)
 
 ## Como escrever um episódio
 
-O `lesson.md` é a fonte de uma página, não a página: o GitHub mostra o texto cru, e a versão animada está no site. Ele é Markdown com blocos que começam com `:::`, uma notação deste repositório que só o `generator/` lê. `:::scene` descreve um desenho, passo a passo.
+O `lesson.txt` é a fonte de uma página, não a página: a versão animada está no site. O `make build` também escreve, a partir dele, o `README.md` da pasta de cada episódio. Ele é Markdown com blocos que começam com `:::`, uma notação deste repositório que só o `generator/` lê. `:::scene` descreve um desenho, passo a passo.
 
 O código nunca mora na lição: `:::code nome` copia uma declaração do arquivo de código, e `:::run` envia comandos para uma sessão real da linguagem. A montagem é interrompida quando
 

@@ -11,7 +11,10 @@ Clojure from zero and Lean 4 from zero: two series of 30 animated episodes. Ever
 
 **English** | [Português (Brasil)](docs/pt-BR/README.md)
 
-**Read the episodes: <https://af2b.github.io/borba-teaches/>**
+> [!IMPORTANT]
+> **To learn, open the site: <https://af2b.github.io/borba-teaches/>**
+>
+> The folders `clojure/` and `lean/` hold what the site is made from. A `lesson.txt` is written for the generator: on the site it is an animated page.
 
 The lessons and the site are in Portuguese. The code and its documentation are in English.
 
@@ -57,8 +60,8 @@ cd lean/01-names-and-functions && lean Episode01.lean
 ## Structure
 
 ```
-clojure/NN-topic/   episodeNN.clj and lesson.md
-lean/NN-topic/      EpisodeNN.lean and lesson.md
+clojure/NN-topic/   episodeNN.clj, lesson.txt and a link to the page
+lean/NN-topic/      EpisodeNN.lean, lesson.txt and a link to the page
 generator/          reads the lessons, runs the examples, checks the drawings, writes the page
 assets/             the page around the episodes, its style, the player and the roadmap
 docs/pt-BR/         this page in Portuguese
@@ -67,7 +70,7 @@ site/               the result, one HTML file (not in git)
 
 ## Writing an episode
 
-`lesson.md` is the source of a page, not the page: GitHub shows it as plain text, and the animated version is on the site. It is Markdown plus blocks that start with `:::`, a notation of this repository that only `generator/` reads. `:::scene` describes a drawing, step by step.
+`lesson.txt` is the source of a page, not the page: the animated version is on the site. `make build` also writes the `README.md` of each episode folder from it. It is Markdown plus blocks that start with `:::`, a notation of this repository that only `generator/` reads. `:::scene` describes a drawing, step by step.
 
 The code never lives in the lesson: `:::code name` copies a declaration from the source file, and `:::run` sends commands to a real session of the language. The build stops when
 

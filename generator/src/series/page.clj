@@ -194,7 +194,10 @@
 
 ;; Pages ---------------------------------------------------------------------
 
-(defn- anchor [{:keys [language number]}]
+(defn anchor
+  "The name of the page of an episode in the address, such as lean-07.
+  - episode: a map with :language and :number"
+  [{:keys [language number]}]
   (format "%s-%02d" (name language) number))
 
 (defn- entry [{:keys [number lesson] :as episode}]

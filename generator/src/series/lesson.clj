@@ -92,7 +92,7 @@
 
 (defn parse
   "Reads the text of an episode.
-  - text: the content of lesson.md
+  - text: the content of lesson.txt
   Returns a map with :title, :topic, :lede and :blocks."
   [text]
   (let [lines                         (str/split-lines text)

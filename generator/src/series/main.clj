@@ -1,11 +1,12 @@
 (ns series.main
   "Builds the site: reads the episodes, runs their examples, checks the drawings
-  and writes one HTML file. With folders as arguments, it only checks those."
+  and writes one HTML file and the README.md of each episode. With folders as arguments, it only checks those."
   (:require
    [clojure.java.io :as io]
    [clojure.string :as str]
    [series.lesson :as lesson]
    [series.page :as page]
+   [series.signpost :as signpost]
    [series.snippet :as snippet]
    [series.transcript :as transcript])
   (:import
@@ -75,9 +76,9 @@
         sources (filter #(and (str/ends-with? % (extension language))
                               (not (str/includes? % "/")))
                         (keys files))
-        text    (files "lesson.md")]
+        text    (files "lesson.txt")]
     (if-not (and text (= 1 (count sources)))
-      {:folder folder, :problems ["expected one source file and lesson.md"]}
+      {:folder folder, :problems ["expected one source file and lesson.txt"]}
       (let [file         (first sources)
             source       (files file)
             lesson       (lesson/parse text)
@@ -114,6 +115,10 @@
     (spit "site/index.html" html)
     (println (count episodes) "episodes," (quot (count html) 1000) "kB")))
 
+(defn- write-signposts [episodes]
+  (doseq [{:keys [folder] :as episode} episodes]
+    (spit (str folder "/README.md") (signpost/text episode))))
+
 (defn -main
   "Builds the site, or only checks some episodes.
   - wanted: folders such as lean/01-names-and-functions. None means all"
@@ -128,6 +133,7 @@
       (binding [*out* *err*]
         (println (str folder ": " (str/join "\n  " problems)))))
     (when (and (empty? failed) (nil? wanted))
+      (write-signposts episodes)
       (write-site episodes))
     (shutdown-agents)
     (System/exit (if (seq failed) 1 0))))
