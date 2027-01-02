@@ -1,6 +1,7 @@
 (ns series.main
   "Builds the site: reads the episodes, runs their examples, checks the drawings
-  and writes one HTML file and the README.md of each episode. With folders as arguments, it only checks those."
+  and writes one HTML file and the README.md of each episode. With folders as
+  arguments, it only checks those."
   (:require
    [clojure.java.io :as io]
    [clojure.string :as str]
@@ -21,7 +22,8 @@
 
 (def ^:private extension
   {:clojure ".clj"
-   :lean    ".lean"})
+   :lean    ".lean"
+   :zig     ".zig"})
 
 (defn- episode-folders
   "Every folder of a language whose name starts with a number, in order."
@@ -69,22 +71,28 @@
       {:folder (:folder episode), :problems mistakes}
       (assoc episode :answers (:ok answered) :printed (:ok printed)))))
 
+(defn- main-file?
+  "Whether a file is the one the episode is about, such as episode07.zig."
+  [language path]
+  (and (str/starts-with? (str/lower-case path) "episode")
+       (str/ends-with? path (extension language))))
+
 (defn- read-episode
   "Reads, checks and runs one episode. Returns it, or a map with :problems."
   [{:keys [language folder] :as found}]
   (let [files   (other-files folder)
-        sources (filter #(and (str/ends-with? % (extension language))
-                              (not (str/includes? % "/")))
-                        (keys files))
+        sources (filter #(main-file? language %) (keys files))
         text    (files "lesson.txt")]
     (if-not (and text (= 1 (count sources)))
       {:folder folder, :problems ["expected one source file and lesson.txt"]}
       (let [file         (first sources)
             source       (files file)
             lesson       (lesson/parse text)
+            finds        (if (= :zig language)
+                           snippet/find-zig-declaration
+                           snippet/find-declaration)
             declarations (into {}
-                               (map (juxt identity
-                                          #(snippet/find-declaration source %)))
+                               (map (juxt identity #(finds source %)))
                                (wanted-names lesson))
             problems     (concat (lesson/problems lesson)
                                  (missing-parts lesson declarations files))]
@@ -123,7 +131,7 @@
   "Builds the site, or only checks some episodes.
   - wanted: folders such as lean/01-names-and-functions. None means all"
   [& wanted]
-  (let [every    (mapcat episode-folders [:clojure :lean])
+  (let [every    (mapcat episode-folders [:clojure :lean :zig])
         folders  (if wanted
                    (filter (comp (set wanted) :folder) every)
                    every)

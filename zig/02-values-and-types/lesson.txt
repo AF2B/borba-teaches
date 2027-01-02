@@ -1,0 +1,103 @@
+# O tipo se resolve antes de rodar
+topic: Valores e tipos
+> Todo valor em Zig tem um tipo, e o compilador confere cada um antes de existir programa. Um tipo errado não vira surpresa na hora de usar: vira uma linha de erro agora.
+
+:::scene 260 `addFee` só aceita o que promete
+pipe in 0,104 175,104
+pipe out 305,104 480,104
+cube check 240 102 price + 5 | addFee
+tag -good 0 0 100
+tag -reply 0 0 105 :blue
+tag bad 70 210 "100" :dark
+text -no 380 228 não compila :red
+step Entra um `u32` | O tipo do parâmetro é parte da função. O 100 serve.
+  good >> in
+step Sai um `u32` | A resposta também tem tipo prometido.
+  reply >> out
+step O texto nem chega perto | O compilador para antes. Não existe programa para rodar.
+  bad :red
+  . show no
+:::
+<<<
+:::code addFee
+:::
+---
+:::run
+addFee(100)
+!addFee("100")
+:::
+>>>
+
+## Os tipos básicos
+:::ways
+Inteiro sem sinal | `u` e o número de bits. `u8` vai de 0 a 255. | answer | @TypeOf(answer)
+Inteiro com sinal | `i` e o número de bits. `i8` vai de -128 a 127. | - | std.math.minInt(i8)
+Qualquer largura | Não precisa ser 8, 16, 32 ou 64. | - | std.math.maxInt(u7)
+Tamanho de memória | `usize` tem a largura de um endereço. É o tipo de índice e de tamanho. | - | @sizeOf(usize)
+Número com vírgula | `f64` é o comum. `f32` ocupa metade e erra mais cedo. | half | half
+Verdadeiro e falso | `true` e `false`, e mais nada. Zero não vale como falso. | is_open | is_open
+Texto | Uma sequência de bytes. Episódio 10. | city | city
+Um caractere | Aspas simples. É só o número dele. | - | 'A'
+Nada | `void` não guarda nada e ocupa zero bytes. | - | @sizeOf(void)
+Um tipo | Tipo também é valor, na hora de compilar. Episódio 23. | - | @TypeOf(u8)
+:::
+
+## Quem decide o tipo
+:::scene 270 O número solto espera o destino
+tag num 75 125 42 :dark
+text kind 84 170 comptime_int
+cube a 370 70 ? | u8
+cube -b 370 200 ? :ghost
+arrow -x 105,118 305,78
+step Um 42 escrito no código | Ele ainda não tem tamanho. O tipo dele é `comptime_int`, que existe só durante a compilação.
+step O destino escolhe | `const answer: u8 = 42` pede um `u8`. O compilador vê se cabe.
+  show x
+  . a = 42 :blue
+step 300 não cabe | Um `u8` para em 255. Com o valor conhecido, o erro aparece na compilação.
+  num = 300 :red
+  . a = ? :red
+:::
+<<<
+:::run
+@TypeOf(42)
+@TypeOf(answer)
+@TypeOf(0.5)
+@as(u8, 42)
+:::
+---
+:::run
+!const age: u8 = 300;
+ age
+!var count = 0;
+ count += 1;
+:::
+>>>
+:::read
+@TypeOf(x) | O tipo de um valor. O que começa com `@` já vem na linguagem.
+@as(u8, 42) | “Trate o 42 como `u8`.” Só funciona quando cabe com certeza.
+var count: u32 = 0 | Variável que muda em execução precisa de um tipo com tamanho.
+:::
+
+## undefined: reservar sem preencher
+Às vezes o lugar nasce antes do valor. `undefined` diz “ainda não preenchi”.
+<<<
+:::code label
+:::
+---
+:::run
+label(true)
+label(false)
+:::
+>>>
+:::read
+undefined | Não é zero, nem nulo, nem vazio. É lixo, e ler isso é defeito seu.
+No modo debug | A memória recebe o byte `0xaa` repetido, para o engano aparecer logo.
+Melhor ainda | `const text = if (is_big) "grande" else "pequeno";` dispensa o `undefined`. Episódio 05.
+:::
+
+## Um nome, um significado
+Dentro de um bloco, não dá para repetir um nome que já existe do lado de fora:
+:::run
+!const answer = 3;
+ answer
+:::

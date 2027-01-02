@@ -1,0 +1,116 @@
+# Arrumar a bagunça no lugar certo
+topic: defer e errdefer
+> Quem abre, fecha. Quem pega memória, devolve. Zig não faz isso por você, mas deixa escrever a limpeza na linha seguinte à que criou a necessidade dela.
+
+:::scene 300 `defer` guarda para depois
+frame f 40 40 400 230 useDoor
+tag a 140 85 abre :dark
+tag d 330 85 fecha :ghost
+tag u 140 150 usa :dark
+tag -r 140 220 fecha :green
+arrow -go 320,107 178,205
+step A função abre a porta | A primeira linha roda.
+  a :blue
+step `defer` não roda agora | A linha é anotada para a hora da saída.
+  d :blue
+step O trabalho segue | O código do meio não precisa lembrar de nada.
+  u :blue
+step Na saída, a limpeza roda | Não importa por onde a função saia: no fim, num `return` do meio ou num `try` que falhou.
+  show go
+  . show r
+:::
+<<<
+:::code useDoor
+:::
+---
+:::run
+useDoor();
+:::
+>>>
+Sem o `defer`, cada `return` novo precisaria de um “fecha” antes dele. Um dia alguém esquece.
+
+## Vários: o último entra, o primeiro sai
+<<<
+:::code dress
+:::
+---
+:::run
+dress();
+:::
+>>>
+:::scene 250 Uma pilha de tarefas
+tag one 110 190 tira a meia :dark
+tag -two 110 140 tira o sapato :dark
+text l 110 235 anotado
+tag -first 360 90 1. sapato :green
+tag -second 360 150 2. meia :green
+text -r 360 235 na saída
+step Primeiro `defer` | Vai para o fundo da pilha.
+step Segundo `defer` | Fica por cima.
+  show two
+step Saída | Sai primeiro o de cima. Faz sentido: o que veio depois pode depender do que veio antes.
+  show r first
+  . show second
+:::
+
+## Vale para o bloco, não só para a função
+<<<
+:::code visitRooms
+:::
+---
+:::run
+visitRooms();
+:::
+>>>
+As chaves mandam. Dentro de um laço, a limpeza roda no fim de cada volta.
+
+## errdefer: só se der errado
+Às vezes a função entrega o que abriu. Se deu certo, não é para fechar. Se falhou no meio, é.
+:::scene 270 Ou tudo, ou nada
+pipe ok 245,80 480,80
+pipe bad 245,190 480,190
+cube s 180 133 lights | open
+tag -g 0 0 aberta :green
+tag -b 0 0 NoKey :red
+text -u 360 235 lights = false :red
+step Acende a luz | E anota com `errdefer` como desfazer.
+  s :blue
+step Tem chave | A função termina bem. O `errdefer` é esquecido, e a luz fica acesa.
+  g >> ok
+step Não tem chave | A função devolve um erro. Antes de sair, o `errdefer` apaga a luz.
+  s :red
+  . b >> bad
+  . show u
+:::
+<<<
+:::code open
+:::
+---
+:::run
+var room: Room = .{};
+ const result = room.open(true);
+ .{ result, room }
+var room: Room = .{};
+ const result = room.open(false);
+ .{ result, room }
+:::
+>>>
+
+## As regras
+:::ways
+Uma linha | O mais comum. Vem logo depois do que precisa de limpeza. | useDoor
+Um bloco | Quando são vários passos. | - | defer { ⏎     print("um ", .{}); ⏎     print("dois\n", .{}); ⏎ } ⏎ print("primeiro\n", .{});
+Só no erro | `errdefer`. Precisa de uma função que pode falhar. | - | var room: Room = .{}; ⏎ room.open(false) catch {}; ⏎ room.lights
+:::
+:::run
+!defer return;
+var number: u32 = 1;
+ defer print("{d}\n", .{number});
+ number = 99;
+:::
+:::read
+Não pode sair | Dentro do `defer` não cabem `return` nem `try`. A função já está saindo.
+Vale o valor do fim | A linha roda na saída, então lê `number` como ele estiver lá.
+Ordem de escrita | Só conta o `defer` por onde o programa passou. Um `return` antes dele não o aciona.
+:::
+No próximo episódio, o par fica assim: pedir memória numa linha, `defer` com a devolução na seguinte.

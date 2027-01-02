@@ -1,0 +1,112 @@
+# Um tipo como argumento
+topic: Genéricos
+> Não há linguagem à parte para genéricos em Zig. Há funções, e um tipo é um valor que elas podem receber e devolver durante a compilação.
+
+:::scene 320 Uma função, duas versões
+cube f 110 160 T | larger
+tag -a 110 50 u32 :blue
+tag -b 110 290 f64 :green
+tag -x 350 90 larger com u32 :blue
+tag -y 350 225 larger com f64 :green
+arrow -p 170,140 240,105
+arrow -q 170,180 240,212
+step Uma função com um buraco | `T` é um tipo que só quem chama conhece.
+step `larger(u32, 3, 8)` | O compilador escreve uma versão para `u32`.
+  show a
+  . show p x
+step `larger(f64, 2.5, 1.5)` | E outra para `f64`. Cada versão é tão rápida quanto uma escrita à mão.
+  show b
+  . show q y
+:::
+<<<
+:::code larger
+:::
+---
+:::run
+larger(u32, 3, 8)
+larger(f64, 2.5, 1.5)
+!larger(bool, true, false)
+:::
+>>>
+O erro aparece dentro da função, na linha que tentou comparar. A função não tinha dito o que exige de `T`. Mais abaixo, um jeito de dizer.
+
+## Uma função que devolve um tipo
+`std.ArrayList(u32)` é isto: uma chamada de função, com `u32` como argumento, que responde um tipo.
+<<<
+:::code Stack
+:::
+---
+:::run
+var words: Stack([]const u8) = .{};
+ defer words.deinit(gpa);
+ try words.push(gpa, "um");
+ try words.push(gpa, "dois");
+ .{ words.pop(), words.pop(), words.pop() }
+:::
+>>>
+:::read
+fn Stack | Função que devolve tipo começa com maiúscula, como os tipos.
+return struct { ... } | O tipo nasce aqui, com `T` já preenchido.
+@This() | “O tipo em que estou.” Ele ainda não tem nome, então se chama assim.
+Stack(u8) == Stack(u8) | É verdade: a mesma chamada dá o mesmo tipo.
+:::
+:::run
+Stack(u8) == Stack(u8)
+Stack(u8) == Stack(u16)
+:::
+
+## Formas de aceitar qualquer tipo
+:::ways
+O tipo primeiro | `comptime T: type`. Quem lê a chamada vê o tipo. | larger | larger(i8, -1, 1)
+Um tipo com vários buracos | Cada um com seu nome. | Pair | Pair(u8, bool){ .first = 7, .second = true }
+Descobrir pelo valor | `anytype` aceita tudo, e `@TypeOf` diz o que veio. Use só quando o tipo não dá para escrever. | double | .{ double(@as(i8, -4)), double(1.5) }
+:::
+
+## Perguntar sobre um tipo
+:::scene 250 `@typeInfo` abre o tipo
+cube t 100 120 Settings | tipo :dark
+arrow go 160,120 222,120
+frame i 235 45 220 150 @typeInfo
+tag -a 300 90 port :blue
+tag -b 395 90 u16 :ghost
+tag -c 300 150 name :blue
+tag -d 395 150 texto :ghost
+step Um tipo fechado | Na execução, os nomes dos campos já não existem.
+step Na compilação, dá para olhar dentro | `@typeInfo` devolve uma union marcada que descreve o tipo.
+  show a b
+  show c d
+step E usar o que achou | `@field(value, "port")` chega no campo pelo nome.
+  a :green
+  . c :green
+:::
+<<<
+:::code isInteger;showFields
+:::
+---
+:::run
+.{ isInteger(u8), isInteger(f64) }
+showFields(Settings{});
+@field(Settings{}, "port")
+@hasField(Settings, "host")
+:::
+>>>
+O `inline for` é necessário porque cada campo pode ter um tipo diferente, e cada volta é compilada à parte. É assim que `{any}` mostra qualquer struct, e que um leitor de JSON preenche a sua.
+
+## Dizer o que você espera
+<<<
+:::code sum
+:::
+---
+:::run
+sum(u32, &.{ 1, 2, 3 })
+!sum(f64, &.{ 1.5, 2.5 })
+:::
+>>>
+Com `@compileError`, a mensagem fala do problema, e não de uma linha interna que quem chamou nunca viu. O `comptime` na pergunta é o que faz a resposta sair na compilação: sem ele, o erro apareceria sempre, até com `u32`.
+
+## O preço
+:::read
+Ganha | Nenhum custo ao rodar. Tudo se resolve antes.
+Paga | Uma versão para cada tipo usado deixa o programa maior e a compilação mais longa.
+Cuidado | Uma versão que ninguém pediu não é conferida. Teste com os tipos que você promete aceitar.
+:::

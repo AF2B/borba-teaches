@@ -1,0 +1,110 @@
+# O endereço de um valor
+topic: Ponteiros
+> A memória é uma rua comprida de bytes, e cada um tem um número. Um ponteiro é esse número guardado numa variável, junto com o tipo do que mora lá.
+
+:::scene 260 A cópia e o endereço
+cube v 360 115 3 | apples
+tag p 100 115 &apples :dark
+arrow go 170,115 298,115
+text what 100 70 number
+step Uma variável | `apples` mora num lugar da memória e vale 3.
+step Um ponteiro para ela | `&apples` é o endereço desse lugar. Quem tem o endereço chega na variável.
+  p :blue
+step Escrever através dele | `number.* += 1` vai até o endereço, lê, soma e guarda lá.
+  v = 4 :blue
+:::
+<<<
+:::code increment
+:::
+---
+:::run
+var apples: u32 = 3;
+ increment(&apples);
+ increment(&apples);
+ apples
+:::
+>>>
+:::read
+&apples | “O endereço de `apples`.”
+*u32 | O tipo “endereço de um `u32`”.
+number.* | “O que mora nesse endereço.” Serve para ler e para escrever.
+:::
+
+## Por que a função precisa do endereço
+Parâmetro é `const`. A função recebe um valor e não pode trocá-lo:
+:::run
+!const Broken = struct {
+     fn increment(number: u32) void {
+         number += 1;
+     }
+ };
+ Broken.increment(3);
+:::
+Para mudar algo de quem chamou, ela recebe o endereço. Por isso o `&` na chamada: quem lê vê que aquilo pode mudar.
+<<<
+:::code swap;largerOf
+:::
+---
+:::run
+var a: u32 = 1;
+ var b: u32 = 2;
+ swap(&a, &b);
+ .{ a, b }
+var a: u32 = 1;
+ var b: u32 = 2;
+ largerOf(&a, &b).* = 50;
+ .{ a, b }
+:::
+>>>
+
+## Só para ler: *const
+<<<
+:::code twice
+:::
+---
+:::run
+const five: u32 = 5;
+ twice(&five)
+!const five: u32 = 5;
+ increment(&five);
+:::
+>>>
+O endereço de um `const` é `*const`. Ele não serve onde a função promete escrever. O contrário serve: quem pode escrever também pode ler.
+
+## Os tipos de ponteiro
+:::ways
+Para um valor | O mais comum. | increment
+Para ler | Não deixa escrever por ali. | twice
+Para um array | Sabe o tamanho. Dá para usar `p[0]` e `for` direto. | clear | @TypeOf(&[3]u8{ 1, 2, 3 })
+Para muitos | `[*]u8` é um endereço sem tamanho. Aparece ao falar com C. Episódio 26. | - | @sizeOf([*]u8)
+Ponteiro e tamanho juntos | `[]u8`, a slice. É o que se usa no dia a dia. Episódio 09. | - | @sizeOf([]u8)
+Ponteiro que pode faltar | `?*u8`. Um `*u8` comum nunca é nulo. Episódio 14. | - | @sizeOf(?*u8)
+:::
+Todo endereço tem 8 bytes num processador de 64 bits, não importa o tamanho do que mora lá.
+
+## Por baixo dos panos: endereço vencido
+:::scene 270 A variável some, o endereço fica
+frame f 40 50 180 130 makeNumber
+tag n 130 120 42 :blue
+tag p 380 120 endereço :dark
+arrow go 318,120 168,120
+text -no 380 190 aponta para nada :red
+step Uma função cria um número | Ele mora no espaço da função, na pilha. Episódio 17.
+step E devolve o endereço dele | Até aqui, o endereço está certo.
+  p :blue
+step A função termina | O espaço dela é devolvido e outro vai usar. O endereço continua o mesmo, mas o valor não mora mais lá.
+  n = ? :ghost
+  . p :red
+  . show no
+:::
+Nesse caso simples, o compilador percebe:
+:::run
+!const Broken = struct {
+     fn makeNumber() *u32 {
+         var number: u32 = 42;
+         return &number;
+     }
+ };
+ Broken.makeNumber().*
+:::
+Quando o endereço passa por outras mãos antes, ele não percebe, e o defeito aparece só ao rodar. A regra que evita isso: nunca guarde o endereço de algo que vive menos do que você.

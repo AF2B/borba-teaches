@@ -1,0 +1,146 @@
+# Um relatório de verdade
+topic: Projeto final
+> Um servidor anotou cada pedido que recebeu. Vamos ler o arquivo, aceitar que algumas linhas vêm quebradas e dizer quais caminhos estão lentos. Não há nada novo aqui: é o que você já sabe, junto.
+
+:::scene 295 Do arquivo ao relatório
+tag f 95 65 requests.log :dark
+cube p 80 190 texto | parseLog
+cube -s 240 190 linhas | summarize
+cube -w 400 190 resumo | writeReport
+tag -o 400 65 stdout :blue
+arrow a 80,86 80,124
+arrow -b 142,190 178,190
+arrow -c 302,190 338,190
+arrow -d 400,128 400,86
+step O `main` lê o arquivo | Só ele fala com o sistema.
+step `parseLog` entende cada linha | Texto vira pedido, ou vira um problema com número e motivo.
+  show b s
+  . s :blue
+step `summarize` junta por caminho | Quantos pedidos, quantas falhas, o pior tempo.
+  show c w
+  . w :blue
+step `writeReport` escreve | Num `Writer` qualquer. Nos testes, num array.
+  show d o
+:::
+<<<
+:::file requests.log
+:::
+---
+:::run
+$ zig run episode30.zig
+:::
+>>>
+`tempo` é a média, e `pior` é o pedido mais demorado, em milissegundos. Duas linhas do arquivo estão quebradas, e o programa continuou. Ele disse quais e por quê.
+
+## 1. Uma linha
+<<<
+:::code Method;Request;ParseError;parseRequest
+:::
+---
+:::run
+parseRequest("GET /search 200 340")
+parseRequest("GET /search 200")
+parseRequest("LOOK / 200 12")
+parseRequest("GET / 200 rápido")
+:::
+:::read
+enum | Os métodos são um conjunto fechado. O que não está nele é `MethodUnknown`.
+orelse return | Ausência vira erro na hora, com nome.
+catch return | Troca o erro de `parseInt` por um que fala do problema.
+path | Uma janela para o texto original. Nenhuma cópia.
+:::
+>>>
+
+## 2. Todas as linhas
+:::scene 250 Cada linha cai num dos dois casos
+tag l 110 60 GET / 200 12 :dark
+tag m 110 175 GET /orders 200 :dark
+tag -r 365 60 .request :blue
+tag -p 365 175 .problem :red
+arrow -a 195,60 303,60
+arrow -b 212,175 303,175
+step Uma linha boa | Guarda o pedido.
+  show a r
+step Uma linha quebrada | Guarda o número dela e o motivo. O laço continua.
+  show b p
+:::
+<<<
+:::code Line;parseLog
+:::
+---
+:::run
+const lines = try parseLog(gpa, "GET / 200 12\nbad");
+ defer gpa.free(lines);
+ lines
+:::
+>>>
+Não há terceiro caso. Quem usar um `Line` terá de tratar os dois, porque o `switch` cobra.
+
+## 3. Um resumo por caminho
+<<<
+:::code Summary;summarize
+:::
+---
+:::run
+const lines = try parseLog(gpa, "GET /a 200 10\nGET /a 500 30\nGET /b 200 20");
+ defer gpa.free(lines);
+ const summaries = try summarize(gpa, lines);
+ defer gpa.free(summaries);
+ summaries
+:::
+:::read
+getOrPut | Uma busca só: acha o resumo ou abre um lugar novo.
+array_hash_map | Guarda a ordem de chegada. A saída não muda de uma vez para outra.
+total_ms: u64 | A soma cresce mais do que cada parte, então o tipo é maior.
+isBefore com empate | Dois caminhos iguais no tempo saem sempre na mesma ordem.
+:::
+>>>
+
+## 4. A saída e a borda
+<<<
+:::code writeReport
+:::
+---
+:::code main
+:::
+>>>
+:::read
+arena | O programa roda e acaba. Tudo é solto de uma vez, sem `free` no meio do caminho.
+parseLog e summarize | Recebem um allocator qualquer. Por isso os testes conseguem cobrar memória.
+catch no arquivo | O único erro com mensagem própria, porque é o único que a pessoa resolve sozinha.
+:::
+:::run
+!$ zig run episode30.zig -- missing.log
+:::
+
+## 5. A prova
+<<<
+:::code "each bad line has its reason";"summaries count every request and no problem";"the report has a row for each path and a line for each problem"
+:::
+---
+:::code checkMemory;"nothing leaks when memory runs out"
+:::
+:::run
+$ zig test episode30.zig
+:::
+>>>
+
+## De onde veio cada parte
+:::read
+Números e conversões | Episódios 2 a 4.
+Slices e texto | Episódios 9 e 10.
+Structs, enums e unions | Episódios 11 a 13.
+Opcionais e erros | Episódios 14 e 15.
+Memória | Episódios 16 a 20.
+Entrada e saída | Episódios 21 e 22.
+Função como valor e testes | Episódios 25 e 28.
+:::
+
+## Para continuar sozinho
+Troque alguma coisa e veja o que o compilador diz:
+:::read
+Fácil | Um método `PATCH`. Quantos lugares precisam mudar?
+Médio | Uma coluna com a parte de pedidos que falhou, em porcentagem.
+Difícil | Um arquivo de vários gigabytes, lido aos poucos. Dica: o `path` não poderá mais ser uma janela para o texto.
+:::
+Você conhece a base de Zig. O roteiro no fim da página diz para onde ir agora.

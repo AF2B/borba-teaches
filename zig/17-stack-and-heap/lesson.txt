@@ -1,0 +1,110 @@
+# Quem guarda e quem devolve
+topic: Pilha e heap
+> Um valor mora em algum lugar da memória, por algum tempo. Zig tem três lugares, e em nenhum deles alguém limpa escondido. Saber qual é qual é metade da linguagem.
+
+:::scene 310 A pilha sobe e desce
+frame box 55 40 180 250 pilha
+tag m 145 260 main :dark
+tag -s 145 205 sumOfSquares :dark
+tag -q 145 150 squares :blue
+text -t 360 150 topo
+text -n 360 90 tudo some junto :red
+step O programa começa | Cada função que roda ganha um espaço para as variáveis dela.
+step Uma chama a outra | O espaço novo fica por cima. Pegar esse espaço é só mover um número: não custa quase nada.
+  show s
+step E outra | A pilha cresce a cada chamada.
+  show q t
+step A função termina | O espaço dela volta na hora, com tudo que havia nele. Por isso não se devolve endereço de variável local.
+  hide q t
+  . show n
+:::
+
+## Os três lugares
+:::read
+Pilha | Variáveis das funções. Nasce e morre com a chamada. O tamanho precisa ser conhecido na compilação, e o total é pequeno: poucos megabytes.
+Memória fixa | Constantes e variáveis fora das funções. Existe do começo ao fim do programa.
+Heap | O que você pede enquanto roda, do tamanho que precisar. Vive até você devolver.
+:::
+<<<
+:::code visits;visit
+:::
+---
+:::run
+_ = visit();
+ _ = visit();
+ visit()
+:::
+>>>
+
+## Pedir memória
+:::scene 290 Pedir, usar, devolver
+cube f 100 130 squares | função
+cube a 370 130 alloc | allocator
+arrow -ask 165,105 305,105
+arrow -got 305,155 165,155
+text -t1 236 70 4 números
+text -t2 236 185 []u64
+tag -back 236 255 free :green
+step A função não sabe o tamanho antes | `count` só chega quando o programa roda. Não cabe na pilha com segurança.
+step Ela pede ao allocator | Quatro lugares para `u64`. Pode não haver, e por isso a resposta pode ser `error.OutOfMemory`.
+  show ask t1
+step Recebe uma slice | A memória continua valendo depois que a função termina.
+  show got t2
+step Alguém devolve | Quem ficou com a slice chama `free`. Uma vez, e só uma.
+  show back
+:::
+<<<
+:::code squares
+:::
+---
+:::run
+const numbers = try squares(gpa, 5);
+ defer gpa.free(numbers);
+ numbers
+sumOfSquares(gpa, 10)
+:::
+>>>
+:::read
+allocator: Allocator | Quem pede memória recebe de fora o responsável por ela. É o primeiro parâmetro, por costume.
+“The caller frees it” | Zig não tem como dizer no tipo quem devolve. Diga no comentário.
+defer allocator.free(numbers) | Na linha seguinte ao pedido. Assim ninguém esquece.
+gpa | O allocator que o `main` recebe pronto: `pub fn main(init: std.process.Init)` e depois `init.gpa`.
+:::
+
+## Formas de pedir
+:::ways
+Vários | `alloc` devolve uma slice. Devolva com `free`. | sumOfSquares
+Um só | `create` devolve um ponteiro. Devolva com `destroy`. | createPoint | const point = try createPoint(gpa, 3, 4); ⏎ defer gpa.destroy(point); ⏎ point.x + point.y
+Uma cópia | `dupe` pede e copia de uma vez. | - | const copy = try gpa.dupe(u8, "oi"); ⏎ defer gpa.free(copy); ⏎ copy
+Um texto montado | `print` mede, pede e escreve. | - | const text = try gpa.print("{d}%", .{42}); ⏎ defer gpa.free(text); ⏎ text
+:::
+
+## Os quatro enganos
+### Esquecer de devolver
+O programa funciona, mas a memória usada só cresce. O `SafeAllocator` conta quantos pedaços ninguém devolveu:
+<<<
+:::code countLeaks
+:::
+---
+:::run
+countLeaks(true)
+countLeaks(false)
+:::
+>>>
+No modo debug, o `init.gpa` já é um desses, e avisa quando o programa termina.
+### Devolver duas vezes, e usar depois de devolver
+:::run
+!const numbers = try gpa.alloc(u8, 4);
+ gpa.free(numbers);
+ gpa.free(numbers);
+:::
+Usar depois de devolver é o pior dos quatro: às vezes funciona. O `SafeAllocator` evita reaproveitar endereços, o que ajuda a fazer o defeito aparecer.
+### Devolver ao allocator errado
+Quem emprestou é quem recebe de volta. Guarde o allocator junto, ou receba o mesmo outra vez.
+
+## Quando usar cada um
+:::read
+Cabe e é temporário | Pilha: uma variável comum. É sempre a primeira opção.
+Tamanho vem de fora | Heap.
+Precisa viver mais que a função | Heap, ou um espaço que quem chamou emprestou, como o `buffer` do episódio 10.
+:::

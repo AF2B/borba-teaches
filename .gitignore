@@ -1,4 +1,6 @@
 site/
+.zig-cache/
+zig-out/
 .cpcache/
 .clj-kondo/
 .lsp/

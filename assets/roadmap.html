@@ -1,9 +1,9 @@
 <section class="band" id="roadmap"><div class="in">
-  <h2>Roadmap: depois dos 60 episódios</h2>
-  <p>A base está pronta: você lê, escreve e testa Clojure, e enuncia e prova em Lean. O que vem agora é profundidade. A ordem é uma sugestão: cada etapa usa a anterior, e só avance quando conseguir fazer o que está em <em>Pronto quando</em>.</p>
+  <h2>Roadmap: depois dos 90 episódios</h2>
+  <p>A base está pronta: você lê, escreve e testa Clojure, enuncia e prova em Lean, e cuida da memória em Zig. O que vem agora é profundidade. A ordem é uma sugestão: cada etapa usa a anterior, e só avance quando conseguir fazer o que está em <em>Pronto quando</em>.</p>
   <ol class="stages">
     <li><h3>1. Fixar a base</h3><div>
-      <p>Refaça os dois projetos finais sem olhar. Depois escreva três programas pequenos do zero: um conversor de unidades, um leitor de CSV e uma agenda no terminal. Programe com o REPL aberto no editor desde o primeiro dia.</p>
+      <p>Refaça os três projetos finais sem olhar. Depois escreva três programas pequenos do zero: um conversor de unidades, um leitor de CSV e uma agenda no terminal. Programe com o REPL aberto no editor desde o primeiro dia.</p>
       <p><strong>Pronto quando:</strong> você decide a forma dos dados antes das funções e acha um <code>nil</code> perdido lendo só a mensagem de erro.</p>
       <p><strong>Fontes:</strong> <a href="https://exercism.org/tracks/clojure">trilha de Clojure do Exercism</a>, com exercícios que já vêm com testes, e <a href="https://www.braveclojure.com/clojure-for-the-brave-and-true/">Clojure for the Brave and True</a>, livro aberto na web.</p>
     </div></li>
@@ -37,20 +37,26 @@
       <p><strong>Pronto quando:</strong> você acha o lema na biblioteca antes de tentar provar, e o enunciado resiste à pior função que cumpre as condições.</p>
       <p><strong>Fontes:</strong> <a href="https://lean-lang.org/theorem_proving_in_lean4/">Theorem Proving in Lean 4</a>, <a href="https://leanprover-community.github.io/mathematics_in_lean/">Mathematics in Lean</a> e a busca <a href="https://loogle.lean-lang.org/">Loogle</a>.</p>
     </div></li>
-    <li><h3>7. Tela em ClojureScript</h3><div>
+    <li><h3>7. Zig com profundidade</h3><div>
+      <p>Um allocator escrito por você, bibliotecas de C pelo <code>translate-c</code>, fuzzing, perfil de tempo e de memória, dados organizados para o cache do processador.</p>
+      <p><strong>Projeto:</strong> um banco de chave e valor que só acrescenta no fim de um arquivo, e que volta inteiro depois de ser interrompido no meio de uma escrita.</p>
+      <p><strong>Pronto quando:</strong> um teste corta o arquivo em cada byte possível, e o banco sempre abre com os dados completos que havia antes do corte.</p>
+      <p><strong>Fontes:</strong> <a href="https://ziglang.org/documentation/0.17.1/">referência da linguagem</a>, <a href="https://ziglang.org/learn/build-system/">guia do build</a> e <a href="https://codeberg.org/ziglings/exercises">Ziglings</a>, programas pequenos que vêm quebrados para você consertar.</p>
+    </div></li>
+    <li><h3>8. Tela em ClojureScript</h3><div>
       <p>A mesma linguagem, com outro alvo: JavaScript no navegador. Muda o que está em volta: números são os do JavaScript, e não há threads. Estado num lugar só, tela como função dos dados, JSON conferido na entrada, acessibilidade.</p>
       <p><strong>Projeto:</strong> a tela da API da etapa 5, com os estados de carregando, vazio, erro e pronto.</p>
       <p><strong>Pronto quando:</strong> os testes dos dois lados leem e escrevem o mesmo exemplo de JSON.</p>
       <p><strong>Fontes:</strong> <a href="https://clojurescript.org/guides/quick-start">guia oficial do ClojureScript</a>, <a href="https://shadow-cljs.github.io/docs/UsersGuide.html">guia do shadow-cljs</a> e <a href="https://day8.github.io/re-frame/re-frame/">re-frame</a>.</p>
     </div></li>
-    <li><h3>8. Cardano</h3><div>
+    <li><h3>9. Cardano</h3><div>
       <p>Primeiro a base: assinatura, hash, consenso, modelo eUTXO. Depois, validadores em Aiken, uma linguagem funcional feita para isso, e os ataques conhecidos.</p>
       <p><strong>Projeto:</strong> um depósito com prazo, só em rede de teste, com um teste que falha para cada condição que o validador exige.</p>
       <p><strong>Pronto quando:</strong> você escreve em Lean o modelo do depósito e prova que ninguém tira o valor antes do prazo. O validador continua sendo testado contra o modelo.</p>
       <p><strong>Fonte:</strong> <a href="https://aiken-lang.org">documentação do Aiken</a>.</p>
     </div></li>
-    <li><h3>9. Juntar tudo</h3><div>
-      <p>Um sistema pequeno com serviço em Clojure, tela em ClojureScript e a regra mais crítica provada em Lean. Ao lado, um documento curto com três listas: o que foi provado, o que foi testado e o que se supõe.</p>
+    <li><h3>10. Juntar tudo</h3><div>
+      <p>Um sistema pequeno com serviço em Clojure, tela em ClojureScript e a regra mais crítica provada em Lean. Se uma medição mostrar um gargalo, essa parte pode ir para Zig. Ao lado, um documento curto com três listas: o que foi provado, o que foi testado e o que se supõe.</p>
       <p><strong>Pronto quando:</strong> outra pessoa roda tudo com <code>make</code> e entende os limites da garantia lendo uma página.</p>
     </div></li>
   </ol>

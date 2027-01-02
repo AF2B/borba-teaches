@@ -2,16 +2,11 @@
   "Runs the examples of an episode in the real tools and keeps the answers."
   (:require
    [clojure.data.json :as json]
-   [clojure.string :as str])
-  (:import
-   (java.io File)
-   (java.util.concurrent TimeUnit)))
+   [clojure.string :as str]
+   [series.tool :as tool]
+   [series.zig :as zig]))
 
 (set! *warn-on-reflection* true)
-
-(def ^:private limit-seconds
-  "An endless example must not stop the build forever."
-  120)
 
 (def ^:private clojure-project
   "Every episode is on the class path of this project, so they all run here."
@@ -20,25 +15,6 @@
 (def ^:private marker
   "The line that separates commands, and answers. session.clj has the same."
   "@@next@@\n")
-
-(defn- run
-  "Runs a program.
-  - folder: where it runs
-  - command: the program and its arguments
-  - typed: what goes to its standard input
-  Returns {:ok printed}, or {:error sentence} when it takes too long."
-  [folder command typed]
-  (let [process (-> (ProcessBuilder. ^java.util.List command)
-                    (.directory (File. ^String folder))
-                    (.redirectErrorStream true)
-                    .start)
-        printed (future (slurp (.getInputStream process)))]
-    (with-open [input (.getOutputStream process)]
-      (.write input (.getBytes ^String typed "UTF-8")))
-    (if (.waitFor process limit-seconds TimeUnit/SECONDS)
-      {:ok (str/trimr @printed)}
-      (do (.destroyForcibly process)
-          {:error (str "took too long: " (str/join " " command))}))))
 
 (defn- namespace-of [file]
   (str/replace file #"\.clj$" ""))
@@ -58,9 +34,9 @@
 (defn- ask-clojure [{:keys [file]} commands]
   (let [typed (str/join marker (map #(str (:input %) "\n") commands))
         {:keys [ok] :as result}
-        (run clojure-project
-             ["clojure" "-M" "../generator/session.clj" (namespace-of file)]
-             typed)]
+        (tool/run clojure-project
+                  ["clojure" "-M" "../generator/session.clj" (namespace-of file)]
+                  typed)]
     (cond
       (:error result)                      result
       (not (str/starts-with? ok marker)) {:error ok}
@@ -95,7 +71,7 @@
                         "\n"
                         (str/join "\n" (map :input commands))
                         "\n")
-        result     (run folder ["lean" "--json" "--stdin"] typed)
+        result     (tool/run folder ["lean" "--json" "--stdin"] typed)
         found      (if (:error result) result (messages (:ok result)))]
     (if (:error found)
       found
@@ -115,7 +91,7 @@
 
 (defn answers
   "Runs the commands in order, in one session that has the episode loaded.
-  - episode: a map with :language, :folder, :file and :source
+  - episode: a map with :language, :folder, :file, :source and :files
   - commands: what the lesson types
   Returns {:ok answer-by-line}, or {:error sentence}."
   [{:keys [language] :as episode} commands]
@@ -123,7 +99,8 @@
     {:ok {}}
     (let [{:keys [ok error]} (case language
                                :clojure (ask-clojure episode commands)
-                               :lean    (ask-lean episode commands))]
+                               :lean    (ask-lean episode commands)
+                               :zig     (zig/answers episode commands))]
       (cond
         error
         {:error error}
@@ -138,17 +115,20 @@
 
 (defn output
   "Runs a whole episode, as a reader would.
-  - episode: a map with :language, :folder and :file
+  - episode: a map with :language, :folder, :file and :files
   Returns {:ok printed}, or {:error sentence}."
-  [{:keys [language folder file]}]
+  [{:keys [language folder file] :as episode}]
   (case language
     :clojure
-    (run clojure-project ["clojure" "-M" "-m" (namespace-of file)] "")
+    (tool/run clojure-project ["clojure" "-M" "-m" (namespace-of file)] "")
 
     :lean
-    (let [result (run folder ["lean" "--json" "-DwarningAsError=true" file] "")
+    (let [result (tool/run folder ["lean" "--json" "-DwarningAsError=true" file] "")
           found  (if (:error result) result (messages (:ok result)))]
       (if-let [failed (or (:error found)
                           (:content (first (filter :error? (:ok found)))))]
         {:error failed}
-        {:ok (str/join "\n" (map :content (:ok found)))}))))
+        {:ok (str/join "\n" (map :content (:ok found)))}))
+
+    :zig
+    (zig/output episode)))

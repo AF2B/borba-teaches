@@ -3,13 +3,15 @@
   (:require
    [clojure.data.json :as json]
    [clojure.string :as str]
+   [series.lesson :as lesson]
    [series.scene :as scene]))
 
 (set! *warn-on-reflection* true)
 
 (def ^:private language-name
   {:clojure "Clojure"
-   :lean    "Lean"})
+   :lean    "Lean"
+   :zig     "Zig"})
 
 (def ^:private error-lines
   "An error message can be long; the first lines say what is wrong."
@@ -143,14 +145,19 @@
          (when (< (count kept) (count lines))
            "\n<i>(o resto da mensagem foi cortado)</i>"))))
 
+(defn- shown-input
+  "The code of Zig appears without the margin of its lines in the lesson."
+  [language input]
+  (if (= :zig language) (lesson/dedent input) input))
+
 (defn- answer
   "A command and what the tool printed."
   [{:keys [language answers]} {:keys [line input must-fail?]}]
   (let [printed (answers line)
-        typed   (map escape (str/split-lines input))
+        typed   (map escape (str/split-lines (shown-input language input)))
         prompts (case language
                   :clojure (cons "<i>user=&gt;</i> " (repeat "       "))
-                  :lean    (repeat ""))]
+                  (:lean :zig) (repeat ""))]
     (str (str/join "\n" (map str prompts typed))
          (cond
            (str/blank? printed) ""
@@ -212,12 +219,13 @@
   (case language
     :clojure [(str "src/" file)
               (str "clojure -M -m " (str/replace file #"\.clj$" ""))]
-    :lean    [file (str "lean " file)]))
+    :lean    [file (str "lean " file)]
+    :zig     [file (str "zig run " file)]))
 
 (defn- whole-file [{:keys [source printed] :as episode}]
   (let [[path command] (how-to-run episode)
         line           (fn [text]
-                         (if (re-find #"^\s*(;|--|/-)" text)
+                         (if (re-find #"^\s*(;|--|/-|//)" text)
                            (str "<i>" (escape text) "</i>")
                            (escape text)))]
     (str "<section class=\"band\"><div class=\"in\">\n"
@@ -279,6 +287,7 @@
         parts   (assoc (select-keys assets [:style :player :roadmap])
                        :clojure (entries :clojure)
                        :lean (entries :lean)
+                       :zig (entries :zig)
                        :episodes (str/join (map #(page episodes %) episodes)))]
     ;; One pass over the shell: a mark inside a lesson stays as it was written.
     (str/replace shell

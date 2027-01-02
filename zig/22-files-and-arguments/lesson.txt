@@ -1,0 +1,105 @@
+# Falar com o resto do computador
+topic: Arquivos e argumentos
+> Arquivo pode não existir, disco pode encher, argumento pode faltar. Em Zig, cada uma dessas coisas está no tipo da função, e só quem recebeu um `io` consegue fazê-las.
+
+:::scene 260 Só entra por uma porta
+frame p 40 45 210 170 programa
+tag f 145 100 save :dark
+tag g 145 165 sumLines :dark
+cube d 385 120 disco | sistema
+tag -io 290 60 io :blue
+arrow -go 183,100 325,115
+step Duas funções | Uma grava um arquivo, a outra só faz conta.
+step `save` recebe `io` | É por ele que se chega ao disco, à rede e ao relógio.
+  show io go
+  . f :blue
+step Quem não recebe, não faz | Olhando os parâmetros, você sabe que `sumLines` nunca toca no disco.
+  . g :green
+:::
+
+## Gravar e ler de uma vez
+<<<
+:::code save;load
+:::
+---
+:::run
+try save(io, "leite\npão\n");
+ const text = try load(io, gpa, path);
+ defer gpa.free(text);
+ text
+load(io, gpa, "missing.txt")
+:::
+>>>
+:::read
+Io.Dir.cwd() | A pasta onde o programa foi chamado.
+.sub_path | O caminho a partir dela.
+.limited(max_note_size) | O limite. Um arquivo que chega nele dá `error.StreamTooLong`. Sem limite, um arquivo enorme tomaria a memória toda.
+error.FileNotFound | Falta de arquivo é resposta, não surpresa.
+:::
+
+## Arquivo grande: aos poucos
+:::scene 260 Uma janela pequena sobre um arquivo grande
+frame file 330 40 110 190 arquivo
+tag l1 385 80 linha :dark
+tag l2 385 130 linha :dark
+tag l3 385 180 linha :dark
+cube b 130 130 256 B | buffer
+arrow -a 330,80 190,120
+arrow -c 330,130 190,135
+arrow -d 330,180 190,150
+step Abrir não lê nada | `openFile` só devolve um número que identifica o arquivo.
+step Ler enche o buffer | Um pedaço de cada vez.
+  show a
+  . l1 :blue
+step O mesmo buffer, de novo | O arquivo pode ter gigabytes. A memória usada é a mesma.
+  hide a
+  show c
+  . l2 :blue
+step Até acabar | `defer file.close(io)` devolve o arquivo ao sistema.
+  hide c
+  show d
+  . l3 :blue
+:::
+<<<
+:::code countLines;writeMany
+:::
+---
+:::run
+try writeMany(io, "many.txt", 10_000);
+ countLines(io, "many.txt")
+:::
+>>>
+
+## O que fazer quando falta
+<<<
+:::code loadOr
+:::
+---
+:::run
+const text = try loadOr(io, gpa, "missing.txt", "vazio");
+ defer gpa.free(text);
+ text
+:::
+>>>
+Só a falta do arquivo tem plano B. Os outros erros seguem para quem chamou. O `else` aqui não esconde nada: ele repassa.
+
+## Pastas
+:::ways
+Criar o caminho todo | Não reclama se já existe. | - | try Io.Dir.cwd().createDirPath(io, "a/b/c");
+Abrir e percorrer | Peça `.iterate = true` ao abrir. A ordem não é garantida. | - | var dir = try Io.Dir.cwd().createDirPathOpen(io, "box", .{ .open_options = .{ .iterate = true } }); ⏎ defer dir.close(io); ⏎ try dir.writeFile(io, .{ .sub_path = "one.txt", .data = "1" }); ⏎ var entries = dir.iterate(); ⏎ while (try entries.next(io)) |entry| std.debug.print("{s} {t}", .{ entry.name, entry.kind });
+Apagar arquivo | Erro se não existe. | - | Io.Dir.cwd().deleteFile(io, "missing.txt")
+Apagar pasta cheia | Tudo que há dentro vai junto. Não tem volta. | - | try Io.Dir.cwd().deleteTree(io, "box");
+:::
+
+## O que vem na linha de comando
+:::run
+$ zig run episode22.zig -- café
+:::
+:::read
+zig run arquivo.zig -- café | O que vem depois de `--` vai para o programa.
+init.minimal.args | Os argumentos. O primeiro é o nome do próprio programa.
+init.arena.allocator() | A arena do `main`. Tudo que sai dela dura até o fim, sem `free`.
+init.environ_map.get("HOME") | Uma variável de ambiente, ou `null`.
+std.process.exit(1) | Termina na hora com esse código. Não roda `defer` nenhum.
+:::
+Zero quer dizer que deu certo, qualquer outro número quer dizer que não. Um `main` que devolve erro já termina com 1.

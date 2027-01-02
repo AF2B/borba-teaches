@@ -32,7 +32,7 @@
       first))
 
 (deftest logo-comes-first-in-the-header
-  (let [renamed (str/replace (shell) "Clojure e Lean do zero" "Another title")
+  (let [renamed (str/replace (shell) "Clojure, Lean e Zig do zero" "Another title")
         header  (between "<header>" "</header>" (empty-site renamed))]
     (is (str/starts-with? (str/trim header) logo))))
 

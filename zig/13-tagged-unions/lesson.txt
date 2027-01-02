@@ -1,0 +1,114 @@
+# Um valor com várias formas
+topic: Unions marcadas
+> Um enum diz *qual* é o caso. Uma union marcada diz qual é o caso e carrega os dados que só aquele caso tem. Com ela, combinação sem sentido nem chega a existir.
+
+:::scene 260 Um espaço, três usos
+frame m 120 60 250 90 Shape
+tag kind 190 105 circle :blue
+tag data 300 105 2.0 :dark
+text a 190 180 qual caso
+text b 300 180 dados
+step Um círculo | Guarda o nome do caso e um raio.
+step Agora um retângulo | No mesmo lugar, outros dados. O raio não existe mais.
+  kind = rect :blue
+  data = 2.0 3.0
+step Ou vazio | Este caso não tem dado nenhum.
+  kind = empty :blue
+  data = :ghost
+:::
+<<<
+:::code Shape
+:::
+---
+:::run
+Shape{ .circle = 2 }
+@as(Shape, .empty)
+Shape.area(.{ .circle = 2 })
+Shape.area(.{ .rectangle = .{ .width = 2, .height = 3 } })
+Shape.area(.empty)
+:::
+>>>
+:::read
+union(enum) | A marca é um enum criado pelo compilador com os nomes dos casos.
+.circle => |radius| | “Se for círculo, chame o dado de `radius`.”
+empty | Um caso sem dado. Escreve-se `.empty`.
+|*radius| | O endereço do dado, para mudar no lugar.
+:::
+
+## Por que não uma struct com tudo
+<<<
+### Com struct
+Um campo `radius`, um `width`, um `height` e um `kind`. Quem garante que um círculo não tem largura? Ninguém. Cada função precisa conferir.
+---
+### Com union
+Um círculo tem raio, e só. Largura de círculo não é um valor errado: é algo que não dá para escrever.
+>>>
+
+## Ler o caso errado
+:::run
+const shape: Shape = .{ .circle = 2 };
+ shape.circle
+!var shape: Shape = .{ .circle = 2 };
+ shape.scale(3);
+ shape.rectangle.width
+const shape: Shape = .{ .circle = 2 };
+ shape == .circle
+:::
+Ir direto no campo só vale quando você tem certeza. No modo debug, o engano para o programa. O `switch` é o caminho seguro: dentro de cada caso, o dado certo já está na mão.
+
+## Formas de usar
+:::ways
+Caso com dados diferentes | Nada, um texto ou uma struct. | Payment | @as(Payment, .{ .card = "1234" })
+Responder por caso | Um `switch` que devolve valor. | describe
+Mudar por dentro | Com o endereço da union e `|*nome|`. | - | std.meta.activeTag(Shape{ .circle = 1 })
+Perguntar só o caso | `==` com o nome, ou `activeTag`. | - | @as(Payment, .cash) == .cash
+:::
+:::run
+var shape: Shape = .{ .circle = 2 };
+ shape.scale(3);
+ shape
+var buffer: [64]u8 = undefined;
+ describe(&buffer, .{ .transfer = .{ .bank = 77, .account = 1 } })
+:::
+
+## Uma forma que contém ela mesma
+Uma conta é um número, ou uma soma de duas contas, ou um produto de duas contas. A union se lê igual à frase.
+:::scene 280 (2 + 2) * 2
+tag m 240 50 multiply :dark
+tag a 130 140 add :dark
+tag n3 350 140 2 :dark
+tag n1 70 230 2 :dark
+tag n2 190 230 2 :dark
+arrow x 215,72 150,118
+arrow y 265,72 332,118
+arrow z 115,162 82,208
+arrow w 145,162 178,208
+step Cada nó pergunta aos de baixo | `evaluate` chega no produto, que precisa dos dois lados.
+step A soma responde | 2 mais 2.
+  n1 :blue
+  n2 :blue
+  . a = 4 :blue
+step E o produto fecha | 4 vezes 2.
+  n3 :blue
+  . m = 8 :green
+:::
+<<<
+:::code Expression
+:::
+---
+:::run
+const two: Expression = .{ .number = 2 };
+ const sum: Expression = .{ .add = .{ &two, &two } };
+ const product: Expression = .{ .multiply = .{ &sum, &two } };
+ product.evaluate()
+:::
+>>>
+Os lados são ponteiros porque um valor não pode conter outro do mesmo tamanho que ele: seria infinito. O endereço tem tamanho fixo.
+
+## Por baixo dos panos: o tamanho do maior
+:::run
+@sizeOf(Shape)
+@sizeOf(f64)
+@sizeOf(Payment)
+:::
+Todos os casos dividem o mesmo espaço, com lugar para o maior deles, mais a marca. `Shape` precisa de 16 bytes para o retângulo, e a marca, com o alinhamento, leva a 24. Episódio 26.

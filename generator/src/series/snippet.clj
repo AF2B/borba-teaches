@@ -2,7 +2,11 @@
   "Pieces of the source file of an episode, so that a page never shows code that
   was not compiled."
   (:require
-   [clojure.string :as str]))
+   [clojure.string :as str])
+  (:import
+   (java.util.regex Pattern)))
+
+(set! *warn-on-reflection* true)
 
 (def ^:private keywords
   "What may come before the name of a declaration."
@@ -60,3 +64,32 @@
          without-docstring
          (str/join "\n")
          not-empty)))
+
+(def ^:private zig-keywords
+  ["" "pub " "const " "pub const " "var " "threadlocal var " "fn " "pub fn "
+   "inline fn " "export fn " "extern fn " "test " "comptime "])
+
+(defn- margin [line]
+  (count (re-find #"^ *" line)))
+
+(defn find-zig-declaration
+  "Finds a declaration of Zig by its name and leaves its comment out. It may have
+  blank lines and may be inside a struct: it ends at the first line with the same
+  margin that closes it.
+  - source: the whole source file
+  - wanted: the name, or the start of the line that defines it
+  Returns the text, or nil when there is no such declaration."
+  [source wanted]
+  (let [names   (re-pattern (str "^ *(" (str/join "|" zig-keywords) ")"
+                                 (Pattern/quote wanted)
+                                 "(?![\\w])"))
+        [line & others] (drop-while #(not (re-find names %))
+                                    (str/split-lines source))]
+    (when line
+      (let [edge    (margin line)
+            closes? #(and (= edge (margin %)) (re-find #"[;}]$" %))
+            [before after] (split-with (complement closes?) others)
+            lines   (if (closes? line)
+                      [line]
+                      (concat [line] before (take 1 after)))]
+        (str/join "\n" (map #(subs % (min edge (count %))) lines))))))

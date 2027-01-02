@@ -1,6 +1,6 @@
 name: Site
 
-# Runs every example of the 60 episodes, writes the page and puts it on GitHub
+# Runs every example of the 90 episodes, writes the page and puts it on GitHub
 # Pages. An example that fails, or a wrong drawing, stops the site from changing.
 
 on:
@@ -24,6 +24,8 @@ env:
   CLOJURE_CLI_VERSION: "1.12.5.1664"
   ELAN_VERSION: "v4.5.0"
   ELAN_SHA256: "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4"
+  ZIG_VERSION: "0.17.1"
+  ZIG_SHA256: "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
 
 jobs:
   build:
@@ -69,6 +71,25 @@ jobs:
           fi
           echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
           cd lean && "${HOME}/.elan/bin/lean" --version
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/zig
+          key: zig-${{ runner.os }}-${{ env.ZIG_VERSION }}
+
+      - name: Install Zig
+        run: |
+          folder="${HOME}/.local/share/zig"
+          if [[ ! -x "${folder}/zig" ]]; then
+            archive="${RUNNER_TEMP}/zig.tar.xz"
+            curl --fail --silent --show-error --location --retry 3 --output "${archive}" \
+              "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
+            echo "${ZIG_SHA256}  ${archive}" | sha256sum --check
+            mkdir --parents "${folder}"
+            tar --extract --xz --strip-components 1 --file "${archive}" --directory "${folder}"
+          fi
+          echo "${folder}" >> "${GITHUB_PATH}"
+          "${folder}/zig" version
 
       - name: Test the generator
         run: make test

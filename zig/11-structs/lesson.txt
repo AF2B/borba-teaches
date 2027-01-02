@@ -1,0 +1,106 @@
+# Vários valores, um nome
+topic: Structs
+> Uma struct junta campos que andam sempre juntos, e dá um nome a essa junção. Ela também guarda as funções que trabalham com esses campos.
+
+:::scene 260 Os campos moram lado a lado
+frame p 90 60 300 110 Product
+tag name 155 115 "café" :dark
+tag price 245 115 12 :dark
+tag amount 335 115 0 :dark
+text l1 155 205 name
+text l2 245 205 price
+text l3 335 205 amount
+step Um produto | Três campos, um bloco só na memória. Cada campo tem nome e tipo.
+step O ponto chega no campo | `coffee.price` é um endereço conhecido na compilação: não há procura por nome.
+  price :blue
+step `add(3)` muda um deles | Os outros continuam como estavam.
+  price :dark
+  . amount = 3 :blue
+:::
+<<<
+:::code Product
+:::
+---
+:::run
+Product{ .name = "café", .price = 12 }
+Product.init("café", 12)
+var coffee: Product = .init("café", 12);
+ coffee.add(3);
+ coffee.total()
+!const coffee: Product = .{ .name = "café" };
+ coffee
+:::
+>>>
+:::read
+amount: u32 = 0 | Valor padrão. Quem cria pode deixar de fora.
+.{ .name = name, .price = price } | Cria uma struct do tipo que o lugar espera. Cada campo começa com ponto.
+Campo sem padrão | Esquecer é erro de compilação.
+fn init | Só um costume: uma função comum que devolve um valor pronto.
+:::
+
+## self: a função que mora na struct
+:::scene 240 `coffee.add(3)` é um atalho
+tag a 240 50 coffee.add(3) :dark
+tag -b 240 130 Product.add(&coffee, 3) :blue
+arrow -go 240,72 240,108
+text -c 240 195 self é o primeiro parâmetro
+step Você escreve com ponto | Parece que a função mora dentro do valor. Não mora: o valor só tem os campos.
+step O compilador reescreve | Procura `add` em `Product` e põe o produto como primeiro argumento. O `&` entra sozinho.
+  show go b
+step `self` é só um nome | O tipo dele diz o que a função pode fazer: `Product` lê, `*Product` muda.
+  show c
+:::
+<<<
+:::code Point
+:::
+---
+:::run
+const p: Point = .{ .x = 3, .y = 4 };
+ p.distanceTo(.origin)
+var p: Point = .origin;
+ p.move(1, 2);
+ p
+!const p: Point = .origin;
+ p.move(1, 2);
+:::
+>>>
+:::read
+const origin | Uma constante que mora na struct. Não ocupa espaço em cada ponto.
+.origin | O destino é um `Point`, então basta o nome.
+self: Point | Recebe o valor para ler.
+self: *Point | Recebe o endereço para mudar. Precisa de um `var`.
+:::
+
+## Formas de criar
+:::ways
+Com o tipo à esquerda | A forma mais comum. | - | @as(Point, .{ .x = 1, .y = 2 })
+Com o tipo na frente | Útil no meio de uma conta. | - | Point{ .x = 1, .y = 2 }
+Por uma constante | Um valor que sempre existe. | - | Point.origin
+Por uma função | Quando há algo para calcular ou conferir. | - | Product.init("chá", 8)
+Struct dentro de struct | Tudo no mesmo bloco de memória. | Line | @sizeOf(Line)
+Sem nomes: tupla | Campos numerados. Boa para devolver duas coisas. | limits | limits(&.{ 5, -2, 9 })
+:::
+:::run
+const smallest, const largest = limits(&.{ 5, -2, 9 });
+ largest - smallest
+:::
+
+## Atribuir copia
+Uma struct é um valor, como um número. A cópia é independente:
+:::run
+const first: Point = .{ .x = 1, .y = 1 };
+ var second = first;
+ second.move(9, 9);
+ .{ first, second }
+:::
+Se um dos campos for um ponteiro ou uma slice, o que se copia é o endereço: as duas structs passam a ver a mesma memória.
+
+## Comparar
+:::run
+!Point.origin == Point.origin
+std.meta.eql(Point.origin, Point.origin)
+:::
+`std.meta.eql` compara campo a campo. Um campo de texto é comparado pelo endereço, não pelas letras.
+
+## Um arquivo é uma struct
+`@import("std")` devolve um tipo, e você usa com ponto, como `Point.origin`. Não é parecido com uma struct: é uma. Cada arquivo `.zig` é uma struct, e o que está marcado com `pub` aparece para os outros. Episódio 29.

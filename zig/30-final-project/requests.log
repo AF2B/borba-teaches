@@ -1,0 +1,9 @@
+GET / 200 12
+GET /search 200 340
+POST /orders 201 95
+GET /search 500 1210
+GET /orders 200
+GET / 304 3
+PUT /orders 200 88
+POST /orders 503 2050
+GET / 200 rápido

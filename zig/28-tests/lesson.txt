@@ -1,0 +1,90 @@
+# Um programa que confere o outro
+topic: Testes
+> `test` é uma palavra da linguagem. Os testes moram ao lado do código, e `zig test` roda todos. No programa de verdade, eles não existem.
+
+:::scene 270 O mesmo arquivo, dois usos
+frame f 30 50 165 170 episode28.zig
+tag d 112 110 discounted :dark
+tag t 112 175 test :blue
+tag r 345 90 zig run :ghost
+tag z 345 190 zig test :ghost
+arrow -gr 200,105 292,92
+arrow -gz 200,175 286,188
+step Código e testes juntos | Quem muda um vê o outro.
+step `zig run` ignora os testes | Não pesam no programa pronto.
+  show gr
+  . r :dark
+step `zig test` ignora o `main` | Cada bloco roda sozinho. Erro no retorno quer dizer que falhou.
+  show gz
+  . z :blue
+:::
+<<<
+:::code discounted;"a discount takes its part"
+:::
+---
+:::run
+$ zig test episode28.zig
+$ zig test episode28.zig --test-filter grows
+:::
+>>>
+
+## Quando falha
+<<<
+:::file broken.zig
+:::
+---
+:::run
+!$ zig test broken.zig
+:::
+>>>
+Cada um falhou por um motivo. No primeiro, o esperado vem antes do encontrado, e a linha diz onde. No segundo, a resposta estava certa, mas faltou um `free`: `std.testing.allocator` cobra memória esquecida.
+
+## As perguntas que existem
+:::ways
+Verdade ou não | A mais simples. Não conta qual era o valor. | - | try std.testing.expect(2 > 1);
+Dois valores iguais | O esperado primeiro. Mostra os dois quando falha. | - | try std.testing.expectEqual(4, 2 + 2);
+Dois textos iguais | Aponta a primeira letra diferente. | - | try std.testing.expectEqualStrings("casa", "ca" ++ "sa");
+Duas slices iguais | Compara o conteúdo, não o endereço. | - | try std.testing.expectEqualSlices(u8, &.{ 1, 2 }, &.{ 1, 2 });
+Um erro esperado | Falha se der certo, ou se o erro for outro. | - | try std.testing.expectError(error.PercentTooLarge, discounted(1, 101));
+Números com vírgula | Com uma folga. | - | try std.testing.expectApproxEqAbs(@as(f64, 0.3), 0.1 + 0.2, 0.0001);
+Tudo por dentro | Entra em structs, slices e ponteiros. Os dois lados precisam ter o mesmo tipo. | - | const Word = struct { text: []const u8 }; ⏎ try std.testing.expectEqualDeep(Word{ .text = "oi" }, Word{ .text = "oi" });
+:::
+
+## Uma regra em vez de um exemplo
+:::scene 250 Mil casos por um
+tag s 75 110 seed 42 :dark
+cube r 210 120 1000 | random
+tag p 385 80 price :dark
+tag q 385 160 percent :dark
+arrow g 128,110 150,110
+arrow -a 272,108 340,86
+arrow -b 272,132 328,152
+step Um exemplo cobre um caso | O que você lembrou de escrever.
+step Uma regra vale sempre | “O preço com desconto nunca é maior que o preço.”
+  show a b
+  . p :blue
+  . q :blue
+step Mesma semente, mesmos sorteios | Se falhar hoje, falha amanhã do mesmo jeito.
+  s :green
+:::
+:::code "a discounted price never grows"
+:::
+Um passo além é `std.testing.fuzz`: ele procura sozinho entradas que levam a caminhos novos do código. Roda com `zig build test --fuzz`.
+
+## E se faltar memória?
+<<<
+:::code joinWords;checkJoin
+:::
+---
+:::code "words join, even when memory runs out"
+:::
+>>>
+`checkAllAllocationFailures` repete o teste negando um pedido de memória por vez. Confere que a função devolve o erro e não esquece nada pelo caminho. Sem aquele `defer`, este teste falharia.
+
+## Bom saber
+:::read
+Um teste por comportamento | O nome diz o que se espera, não o nome da função.
+return error.SkipZigTest | Pula o teste e avisa que pulou.
+Função que ninguém chama | Não é compilada por inteiro. Um erro dentro dela pode passar despercebido até alguém usá-la. Teste cada uma.
+Testes de outros arquivos | Só entram se o arquivo for citado dentro de um teste: `test { _ = @import("outro.zig"); }`.
+:::

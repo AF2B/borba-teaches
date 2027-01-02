@@ -7,7 +7,7 @@ JOBS := 6
 LEAN_SOURCES := $(wildcard lean/*/*.lean)
 CLOJURE_CODE := generator clojure deps.edn
 
-.PHONY: help install build run test format check check-clojure check-lean clean
+.PHONY: help install build run test format check check-clojure check-lean check-zig clean
 
 help: ## List the available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -26,10 +26,11 @@ test: ## Test the generator and the project of Clojure episode 28
 	clojure -M:test
 	cd clojure/28-namespaces-and-projects/shop && clojure -M:test
 
-format: ## Format the Clojure code
+format: ## Format the Clojure and Zig code
 	cljfmt fix $(CLOJURE_CODE)
+	zig fmt zig generator/session.zig
 
-check: check-clojure check-lean test build ## Everything that must pass before a commit
+check: check-clojure check-lean check-zig test build ## Everything that must pass before a commit
 
 check-clojure: ## Formatting and lint of the Clojure episodes and the generator
 	cljfmt check $(CLOJURE_CODE)
@@ -38,5 +39,9 @@ check-clojure: ## Formatting and lint of the Clojure episodes and the generator
 check-lean: ## Warnings and unfinished proofs of the Lean episodes
 	printf '%s\n' $(LEAN_SOURCES) | xargs -P $(JOBS) -I{} sh -c 'cd $$(dirname {}) && said=$$(lean -DwarningAsError=true $$(basename {})) || { echo "$$said"; exit 1; }'
 
+check-zig: ## Formatting and lint of the Zig episodes
+	zig fmt --check zig generator/session.zig
+	cd zig && zlint --deny-warnings
+
 clean: ## Remove what was built
-	rm -rf site .cpcache clojure/.cpcache
+	rm -rf site .zig-cache .cpcache clojure/.cpcache

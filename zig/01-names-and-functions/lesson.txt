@@ -1,0 +1,118 @@
+# Um programa pequeno e sem segredo
+topic: Nomes e funções
+> Zig tem poucas peças e nenhuma escondida: o que o programa faz está escrito nele. A série começa pelas duas menores, o nome e a função.
+
+:::scene 230 Função é máquina
+pipe in 0,108 185,108
+pipe out 295,108 480,108
+cube machine 240 106 number * 2 | double
+tag -input 0 0 5
+tag -output 0 0 10 :blue
+step Entra um número | `double(5)` entrega o 5 para a função.
+  input >> in
+  . machine = 5 * 2
+step Sai outro | `return` diz qual é a resposta. A função termina ali.
+  machine = number * 2
+  output >> out
+:::
+<<<
+:::code double;add
+:::
+---
+:::run
+double(5)
+add(3, 4)
+add(double(5), 1)
+:::
+>>>
+:::read
+fn double | Cria uma função com esse nome.
+number: i32 | O parâmetro e o tipo dele. `i32` é número inteiro de 32 bits.
+) i32 { | O tipo da resposta vem depois dos parênteses.
+return | Entrega a resposta e sai da função.
+; | Todo comando termina com ponto e vírgula.
+:::
+Zig não tem uma janela para digitar e ver o resultado. Nesta série, cada linha dos quadros escuros foi posta dentro de um programa, compilada e executada. O texto azul é o valor que ela deu.
+
+## const e var
+:::scene 240 Uma caixa fechada e uma aberta
+cube c 130 110 12 | price :dark
+cube v 350 110 0 | counter
+text -no 130 30 não muda :red
+text -yes 350 30 pode mudar :green
+step `const` fecha a caixa | O valor entra uma vez. Depois disso, ninguém troca.
+  c :blue
+  . show no
+step `var` deixa aberta | O mesmo lugar da memória recebe um valor novo.
+  show yes
+  . v = 1 :blue
+step E de novo | `counter += 1` lê, soma e guarda no mesmo lugar.
+  v = 2
+:::
+<<<
+:::code price;countTwice
+:::
+---
+:::run
+countTwice()
+!price = 13;
+:::
+>>>
+A regra é usar `const` sempre. Troque por `var` só quando o valor precisa mudar. O compilador cobra: um `var` que nunca muda é erro.
+:::run
+!var size: i32 = 3;
+ size
+:::
+
+## Formas de criar
+:::ways
+Valor com nome | Fora das funções, vale no arquivo inteiro. A ordem não importa. | price
+Valor local | Vale só dentro das chaves onde nasceu. | total | total(price, 3)
+Função que não responde nada | `void` no lugar do tipo da resposta. | greet | greet("Bia")
+Nome com tipo escrito | Sem o tipo, o compilador descobre. Com ele, quem decide é você. | minimum_age | minimum_age
+:::
+
+## O compilador não deixa sobra
+Nome que ninguém usa quase sempre é engano, então não compila. Resposta ignorada também não.
+:::run
+!const unused = 3;
+!double(5);
+:::
+Quando a sobra é de propósito, diga isso com `_`:
+:::run
+_ = double(5);
+:::
+
+## Imprimir
+:::run
+std.debug.print("{d} e {s}\n", .{ 42, "texto" });
+std.debug.print("{any}\n", .{true});
+:::
+:::read
+@import("std") | Traz a biblioteca padrão, que vem junto com o Zig.
+{d} | Aqui entra um número.
+{s} | Aqui entra um texto.
+{any} | Aqui entra qualquer coisa, do jeito que der.
+\n | Pula para a linha de baixo.
+.{ 42, "texto" } | A lista do que preenche os buracos, na ordem.
+:::
+
+## Por baixo dos panos: do texto ao programa
+:::scene 250 Só entra o que alguém usa
+tag text 62 110 main :dark
+cube zig 190 108 zig | compilador
+cube exe 395 108 1010 | programa :ghost
+tag -used 190 229 double :green
+text -skip 385 229 add fica fora :red
+arrow a 96,110 128,110
+arrow -b 250,110 334,110
+step Começa em `main` | O compilador lê o arquivo e parte da função `main`. É por ela que o programa começa.
+  text :blue
+step Segue as chamadas | `main` chama `double`, então `double` entra. `add` não foi chamada por ninguém.
+  show used
+  . show skip
+step Gera código de máquina | O resultado é um arquivo que o processador executa direto. Nada roda por trás: nem máquina virtual, nem coletor de lixo.
+  show b
+  . exe :blue
+:::
+Isso tem um lado que surpreende: erro dentro de uma função que ninguém chama pode passar sem aviso. Os testes do episódio 28 resolvem.

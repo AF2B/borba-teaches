@@ -20,6 +20,17 @@
     {:line line, :input (subs text 1), :must-fail? true}
     {:line line, :input text, :must-fail? false}))
 
+(defn dedent
+  "Takes out the spaces that only say that a line continues the one above.
+  - text: a command of one or more lines"
+  [text]
+  (let [[line & others] (str/split-lines text)
+        filled          (remove str/blank? others)
+        margin          (if (seq filled)
+                          (apply min (map #(count (re-find #"^ *" %)) filled))
+                          0)]
+    (str/join "\n" (cons line (map #(subs % (min margin (count %))) others)))))
+
 (defn- commands
   "A line that starts with a space or a bar continues the command above it."
   [lines]
@@ -36,12 +47,15 @@
       {:code code, :meaning meaning}
       (problem "expected 'code | meaning': " text))))
 
-(defn- way [[line text]]
+(defn- way
+  "A row of the table of forms. In the example, ⏎ starts another line."
+  [[line text]]
   (let [[title usage declaration example :as row] (fields text)]
     (if (<= 2 (count row) 4)
       (cond-> {:name title, :usage usage}
         (not (contains? #{nil "-"} declaration)) (assoc :declaration declaration)
-        example (assoc :example (command line example)))
+        example (assoc :example
+                       (command line (str/replace example " ⏎ " "\n "))))
       (problem "expected 'name | use | declaration | example': " text))))
 
 (defn- special-block [header body]

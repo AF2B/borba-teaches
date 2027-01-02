@@ -16,11 +16,12 @@
   [language extension]
   (for [folder (sort (.list (io/file (name language))))
         :when  (re-find #"^\d" folder)
-        :let   [path (str (name language) "/" folder)]]
+        :let   [path   (str (name language) "/" folder)
+                number (re-find #"^\d+" folder)]]
     {:language language
-     :number   (parse-long (re-find #"^\d+" folder))
+     :number   (parse-long number)
      :folder   path
-     :file     (first (filter #(str/ends-with? % extension)
+     :file     (first (filter #(str/ends-with? % (str number extension))
                               (.list (io/file path))))
      :lesson   (lesson/parse (slurp (str path "/lesson.txt")))}))
 
@@ -32,7 +33,7 @@
                      "(https://af2b.github.io/borba-teaches/#lean-07)")))
 
 (deftest every-folder-has-its-signpost-up-to-date
-  (doseq [[language extension] {:clojure ".clj", :lean ".lean"}
+  (doseq [[language extension] {:clojure ".clj", :lean ".lean", :zig ".zig"}
           :let                 [found (episodes language extension)]]
     (is (= episodes-of-each-language (count found)))
     (doseq [{:keys [folder] :as episode} found

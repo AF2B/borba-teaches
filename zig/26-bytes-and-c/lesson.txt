@@ -1,0 +1,171 @@
+# O lugar de cada byte
+topic: Bytes e C
+> Quase sempre, a posição dos campos na memória não é assunto seu. Ela passa a ser quando os bytes vêm de um arquivo, da rede ou de um programa em C.
+
+:::scene 330 Os buracos de uma struct
+text t1 120 50 struct
+tag l1 88 95 b b b b :blue
+tag l2 170 95 a :dark
+tag l3 220 95 c :dark
+tag l4 280 95 vago :ghost
+text t2 120 180 extern struct
+tag f1 46 225 a :dark
+tag f2 110 225 vago :ghost
+tag f3 206 225 b b b b :blue
+tag f4 288 225 c :dark
+tag f5 352 225 vago :ghost
+text -s1 420 95 8 bytes
+text -s2 199 275 12 bytes
+step Os mesmos três campos | Um `u8`, um `u32`, outro `u8`. São 6 bytes de dados.
+step O `u32` quer um endereço múltiplo de 4 | O processador lê assim. Isso se chama alinhamento, e às vezes deixa bytes vagos.
+  l1 :green
+  f3 :green
+step Zig escolhe a ordem | Ele pode pôr o maior na frente e juntar os pequenos.
+  show s1
+step `extern struct` obedece à ordem escrita | É a mesma arrumação de C. Ocupa mais, mas os dois lados concordam.
+  show s2
+:::
+<<<
+:::code Loose;Fixed
+:::
+---
+:::run
+.{ @sizeOf(Loose), @sizeOf(Fixed) }
+.{ @alignOf(u8), @alignOf(u32) }
+.{ @offsetOf(Fixed, "a"), @offsetOf(Fixed, "b"), @offsetOf(Fixed, "c") }
+:::
+>>>
+
+## Três arrumações
+:::ways
+struct | A ordem é de Zig, e pode mudar entre versões. Use em tudo que fica dentro do programa. | Loose | @sizeOf(Loose)
+extern struct | A de C. Use para conversar com C. | Fixed | @sizeOf(Fixed)
+packed struct | Bit a bit, sem buracos, dentro de um número. | Permissions | @sizeOf(Permissions)
+:::
+
+## Bits com nome
+:::scene 230 Um byte, oito respostas
+tag b7 70 80 0 :ghost
+tag b6 118 80 0 :ghost
+tag b5 166 80 0 :ghost
+tag b4 214 80 0 :ghost
+tag b3 262 80 0 :ghost
+tag b2 310 80 0 :dark
+tag b1 358 80 0 :dark
+tag b0 406 80 0 :dark
+text n2 300 140 run
+text n1 358 140 write
+text n0 420 140 read
+text v 240 195 valor: 0
+step O primeiro campo é o bit da direita | `read` vale 1, `write` vale 2, `run` vale 4.
+step `.read = true` | Só aquele bit muda.
+  . b0 = 1 :blue
+  . v = valor: 1
+step `.run = true` | 1 mais 4.
+  . b2 = 1 :blue
+  . v = valor: 5
+:::
+<<<
+:::code Permissions
+:::
+---
+:::run
+const some: Permissions = .{ .read = true, .run = true };
+ @backingInt(some)
+@as(Permissions, @fromBackingInt(3))
+!const Wrong = packed struct(u8) { read: bool };
+ @sizeOf(Wrong)
+:::
+>>>
+
+## Ver um valor como bytes
+:::run
+std.mem.asBytes(&@as(u32, 0x01020304))
+@as(u32, @bitCast(@as(f32, 1.0)))
+:::
+:::read
+std.mem.asBytes(&valor) | A mesma memória, vista byte a byte. Nada é copiado.
+04, 03, 02, 01 | O menor pedaço vem primeiro na maioria dos computadores de hoje. Chama-se *little endian*.
+@bitCast | Os mesmos bits com outro tipo. Diferente de converter: aqui o número muda.
+:::
+
+## Ler um formato de arquivo
+Quem inventou o arquivo decidiu a ordem dos bytes. Por isso o código a escreve por extenso, e funciona em qualquer computador:
+<<<
+:::code Header
+:::
+---
+:::run
+Header.read(&.{ 0x03, 0x20, 0x02, 0x58 })
+:::
+>>>
+`0x0320` é 800 e `0x0258` é 600. `*const [4]u8` exige exatamente quatro bytes: um arquivo curto precisa ser recusado antes.
+
+## Ponteiro sem tamanho
+:::scene 240 Um texto de C
+tag p 75 90 [*:0] :dark
+tag a 205 90 c :white
+tag b 255 90 a :white
+tag c 305 90 s :white
+tag d 355 90 a :white
+tag z 405 90 0 :ghost
+arrow go 115,90 180,90
+text n 240 185 length: 0
+step C guarda só o começo | O tamanho não vai junto. O fim é marcado por um zero.
+step Anda até o zero | Para saber o tamanho, é preciso contar.
+  . a :blue
+  . b :blue
+  . c :blue
+  . d :blue
+  . n = length: 4
+step Achou o zero | Se ele faltasse, a leitura seguiria pela memória dos outros.
+  z :red
+:::
+<<<
+:::code lengthOf
+:::
+---
+:::run
+lengthOf("casa")
+std.mem.span(@as([*:0]const u8, "casa"))
+:::
+>>>
+:::read
+[*]T | Muitos itens, sem dizer quantos. Aceita `p[i]` e `p + 1`, mas ninguém confere o limite.
+[*:0]T | O mesmo, com um zero no fim.
+[*c]T | O ponteiro de C: um ou muitos, talvez nulo. Só aparece em código traduzido.
+std.mem.span(p) | Conta até o zero e devolve uma slice. Faça isso logo na entrada.
+:::
+
+## Chamar C
+<<<
+:::file triple.c
+:::
+:::file calling_c.zig
+:::
+---
+:::run
+$ zig run calling_c.zig triple.c -lc
+:::
+:::read
+extern fn | “Esta função existe em outro lugar.” Você promete os tipos.
+c_int | O `int` de C nesta máquina.
+triple.c | O próprio `zig` compila arquivos de C.
+-lc | Junta a biblioteca do sistema, onde está `strlen`.
+export fn | O caminho contrário: uma função de Zig que C pode chamar.
+:::
+>>>
+Uma biblioteca grande tem centenas de funções. Para elas existe o pacote `translate-c`, que lê o arquivo `.h` e escreve as declarações. Ele entra pelo `build.zig`, assunto do episódio 29.
+
+## Várias contas de uma vez
+<<<
+:::code addFour
+:::
+---
+:::run
+addFour(.{ 1, 2, 3, 4 }, .{ 10, 20, 30, 40 })
+@reduce(.Add, @as(@Vector(4, i32), .{ 1, 2, 3, 4 }))
+@as(@Vector(4, i32), @splat(7))
+:::
+>>>
+`@Vector` pede ao processador que opere em todos os lados ao mesmo tempo, quando ele souber. Só use depois de medir que um laço comum não basta.

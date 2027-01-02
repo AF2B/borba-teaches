@@ -1,0 +1,129 @@
+# O que acontece quando não cabe
+topic: Inteiros
+> Um inteiro tem um número fixo de bits, então tem um maior valor. Zig não finge que esse limite não existe: pergunta o que você quer fazer quando chegar lá.
+
+:::scene 270 250 + 10 num `u8`
+cube box 110 120 250 | u8
+tag -stop 360 50 para tudo :red
+tag -wrap 360 120 4 :blue
+tag -full 360 190 255 :green
+text -one 240 50 a + b
+text -two 240 120 a +% b
+text -three 240 190 a +| b
+step Um `u8` vai até 255 | São 8 bits, todos ocupados em 255. Não há lugar para 260.
+step `+` para o programa | Soma que não cabe é defeito. No modo debug, o programa para e mostra a linha.
+  show one
+  . show stop
+step `+%` dá a volta | Depois de 255 vem 0. Serve para hash e contador circular.
+  show two
+  . show wrap
+step `+|` fica no máximo | Encosta no 255 e não passa. Serve para volume e brilho.
+  show three
+  . show full
+:::
+<<<
+:::code add;addWrapping;addSaturating
+:::
+---
+:::run
+add(250, 5)
+!add(250, 10)
+addWrapping(250, 10)
+addSaturating(250, 10)
+:::
+>>>
+Os mesmos três existem para subtrair e multiplicar: `-%`, `-|`, `*%`, `*|`.
+
+## Quando quem chama precisa saber
+:::code addChecked
+:::
+:::run
+addChecked(250, 5)
+addChecked(250, 10)
+@addWithOverflow(@as(u8, 250), 10)
+:::
+:::read
+error{Overflow}!u8 | A resposta é um `u8` ou um erro. Episódio 15.
+@addWithOverflow | Devolve o resultado com a volta e um bit que diz se passou.
+:::
+Use esse jeito com número que vem de fora. O `+` comum é para conta que você sabe que cabe.
+
+## Dividir
+Com números sem sinal, `/` corta a parte que sobra. Com sinal, existem dois cortes possíveis, e Zig pede que você escolha.
+<<<
+:::code divides;halve
+:::
+---
+:::run
+7 / 2
+7 % 2
+divides(3, 12)
+!const n: i32 = halve(-14);
+ n / 2
+:::
+>>>
+:::scene 230 Para onde arredondar -3,5
+arrow -down 202,120 146,120
+arrow -up 278,120 334,120
+tag m4 120 120 -4 :ghost
+tag m3 360 120 -3 :ghost
+tag v 240 120 -3.5 :dark
+text -f 120 60 @divFloor
+text -t 360 60 @divTrunc
+text -zero 360 185 lado do zero
+step -7 dividido por 2 | O resultado exato fica entre dois inteiros.
+step `@divTrunc` corta | Joga fora o que vem depois da vírgula. Anda na direção do zero.
+  show t zero up
+  . m3 :blue
+step `@divFloor` desce | Vai sempre para o menor. É o que se usa com posição e calendário.
+  m3 :ghost
+  . show f down
+  . m4 :blue
+:::
+:::run
+@divTrunc(-7, 2)
+@divFloor(-7, 2)
+@divCeil(-7, 2)
+@rem(-7, 2)
+@mod(-7, 2)
+:::
+`@rem` acompanha o `@divTrunc`, e `@mod` acompanha o `@divFloor`. Dividir por zero para o programa, como a soma que não cabe.
+
+## Formas de escrever
+:::ways
+Com separador | O `_` não muda nada. Serve para ler melhor. | population | population
+Binário | Começa com `0b`. | red_mask | red_mask
+Hexadecimal | Começa com `0x`. Cada letra vale 4 bits. | letter_a | letter_a
+Octal | Começa com `0o`. Aparece em permissão de arquivo. | - | 0o755
+Limites de um tipo | Não decore: pergunte. | - | std.math.maxInt(i32)
+Maior, menor, distância do zero | Já vêm na linguagem. | - | .{ @max(3, 9), @min(3, 9), @abs(-9) }
+:::
+
+## Mexer nos bits
+:::scene 250 `&` deixa passar só onde há 1
+text la 70 60 valor
+text lb 70 115 filtro
+text lc 70 190 sai
+tag a 260 60 1011 0110 :dark
+tag b 260 115 1110 0000 :dark
+tag -c 260 190 1010 0000 :blue
+step Duas linhas de bits | Cada coluna é resolvida sozinha.
+step 1 com 1 dá 1 | Todo o resto dá 0. O filtro apagou os cinco da direita.
+  show c
+:::
+:::run
+@as(u8, 0b1011_0110) & red_mask
+@as(u8, 0b0001) | 0b1000
+@as(u8, 0b0011) ^ 0b0001
+~@as(u8, 0)
+@as(u8, 1) << 3
+@as(u8, 200) >> 1
+@popCount(@as(u8, 0b1011))
+:::
+:::read
+& | 1 quando os dois são 1.
+^ | 1 quando são diferentes.
+~ | Inverte todos.
+<< e >> | Andam para a esquerda e para a direita. `1 << 3` é 2 elevado a 3.
+@popCount | Conta quantos bits estão em 1.
+:::

@@ -1,0 +1,97 @@
+# Passar o que fazer
+topic: Funções como valores
+> Uma função também tem endereço. Passando esse endereço, quem recebe decide *quando* fazer, e quem chama decide *o que*. Com ele e um ponteiro, montam-se as interfaces de Zig.
+
+:::scene 260 A regra vem de fora
+cube a 240 120 rule | applyAll
+tag r1 75 60 double :dark
+tag r2 75 180 negate :dark
+arrow -x 128,68 180,95
+arrow -y 128,172 180,145
+tag -o1 405 90 2 4 6 :blue
+tag -o2 405 165 -1 -2 -3 :green
+step `applyAll` sabe percorrer | Só não sabe o que fazer com cada número.
+step Recebe `double` | `rule(number)` chama a função que veio.
+  show x
+  . show o1
+step Recebe `negate` | O mesmo laço, outro resultado.
+  hide x
+  show y
+  . show o2
+:::
+<<<
+:::code applyAll;double;negate
+:::
+---
+:::run
+var numbers = [_]i32{ 1, 2, 3 };
+ applyAll(&numbers, double);
+ numbers
+var numbers = [_]i32{ 1, 2, 3 };
+ applyAll(&numbers, negate);
+ numbers
+!var numbers = [_]i32{ 1, 2, 3 };
+ applyAll(&numbers, isShorter);
+:::
+>>>
+:::read
+*const fn (i32) i32 | O endereço de uma função que recebe um `i32` e devolve outro. Pode ser escolhida enquanto o programa roda.
+double, sem parênteses | A função em si. Com parênteses, seria a chamada.
+:::
+
+## Formas de passar uma função
+:::ways
+Por endereço | Escolhida ao rodar. Uma chamada indireta por uso. | applyAll
+Na compilação | O compilador conhece a função e pode embuti-la. É o que `std.mem.sort` faz. | isShorter | var words = [_][]const u8{ "abacate", "uva", "manga" }; ⏎ std.mem.sort([]const u8, &words, {}, isShorter); ⏎ words
+Escrita na hora | Não há função sem nome. Ponha uma dentro de uma struct. | - | const rule = struct { ⏎     fn plusOne(number: i32) i32 { ⏎         return number + 1; ⏎     } ⏎ }.plusOne; ⏎ var numbers = [_]i32{ 1, 2 }; ⏎ applyAll(&numbers, rule); ⏎ numbers
+:::
+Uma função de Zig não enxerga as variáveis de quem a criou. Se ela precisa de algo, receba como parâmetro: é o papel daquele `{}` no `sort`, o contexto.
+
+## Uma interface feita à mão
+Às vezes a função precisa de dados próprios. Então andam dois endereços juntos: o dos dados e o do que fazer com eles.
+:::scene 310 Dois endereços, qualquer tipo
+frame l 30 60 170 180 Logger
+tag c 115 115 context :blue
+tag f 115 190 logFn :green
+tag d 375 90 count = 0 :dark
+tag k 375 215 self.count += 1 :dark
+arrow a 168,112 312,95
+arrow b 155,193 272,208
+step `Logger` tem dois campos | Nenhum deles diz de que tipo são os dados.
+step `logger.log("oi")` | Chama a função do segundo campo e entrega o primeiro.
+  f :blue
+  . k :blue
+step A função sabe o tipo | Ela foi escrita para `Counter`. Converte o endereço de volta e usa.
+  . d = count = 1 :blue
+step Outro tipo, a mesma porta | `work` não muda quando surge um `Prefixer`.
+  d = prefix :green
+  k = std.debug.print :green
+:::
+<<<
+:::code Logger;Counter
+:::
+---
+:::code work
+:::
+:::run
+var counter: Counter = .{};
+ work(counter.logger());
+ counter.count
+var prefixer: Prefixer = .{ .prefix = "app" };
+ work(prefixer.logger());
+:::
+>>>
+:::read
+*anyopaque | Endereço de algo cujo tipo não se conhece. Não dá para ler por ele.
+@ptrCast | “Trate como endereço de outro tipo.” Você garante que é.
+@alignCast | “Este endereço serve para esse tipo.” Conferido no modo debug.
+&counter precisa durar | O `Logger` guarda um endereço. O dono tem de viver mais que ele.
+:::
+Você já usou duas dessas: `std.mem.Allocator` e `std.Io` são exatamente um ponteiro e uma tabela de funções.
+
+## Qual escolher
+:::read
+Union marcada | Você conhece todos os casos. O compilador cobra cada um. É a primeira opção.
+anytype ou comptime T | O tipo é conhecido na compilação, e você quer o máximo de velocidade.
+Interface à mão | Os casos vêm de fora, ou são escolhidos ao rodar. Custa uma chamada indireta.
+:::

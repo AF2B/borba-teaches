@@ -1,0 +1,100 @@
+# Uma lista fechada de possibilidades
+topic: Enums
+> Um pedido está em rascunho, pago, enviado ou cancelado. Não existe um quinto caso. Um `enum` escreve isso no tipo, e o compilador passa a cobrar que você trate todos.
+
+:::scene 290 Faltou um caso
+tag s 90 145 status :dark
+cube sw 230 143 4 casos | switch
+tag a 400 40 .draft :ghost
+tag b 400 105 .paid :ghost
+tag c 400 170 .shipped :ghost
+tag -d 400 235 .cancelled :red
+text -no 130 255 não compila :red
+step Três casos tratados | O `switch` cobre rascunho, pago e enviado.
+  a :green
+  b :green
+  c :green
+step Alguém cria `cancelled` | O tipo agora tem um quarto valor.
+  show d
+step O compilador aponta cada lugar | Todo `switch` sem o caso novo vira erro. Você não precisa lembrar onde eles estão.
+  . show no
+step Com `else` seria pior | O caso novo cairia nele em silêncio. Em enum seu, não use `else`.
+  no = passa calado :red
+:::
+<<<
+:::code Status
+:::
+---
+:::run
+Status.paid
+Status.paid.label()
+Status.shipped.isOpen()
+!const status: Status = .paid;
+ const text = switch (status) {
+     .draft, .paid => "aberto",
+     .shipped => "fechado",
+ };
+ text
+:::
+>>>
+:::read
+.paid | O tipo já é conhecido, então basta o ponto e o nome.
+.draft, .paid => true | Um caso pode juntar vários valores.
+fn isOpen(self: Status) | Enum também guarda funções.
+:::
+
+## Formas de usar
+:::ways
+Lista simples | O compilador escolhe os números: 0, 1, 2... | Light | next(.red)
+Com número escolhido | Quando ele vem de fora, como um código de resposta. | HttpCode | @backingInt(HttpCode.not_found)
+De número para enum | O contrário de `@backingInt`. | - | @as(Light, @fromBackingInt(2))
+De enum para texto | O nome escrito no código. | - | @tagName(Status.paid)
+De texto para enum | Devolve `null` se não existe. | parseStatus | .{ parseStatus("paid"), parseStatus("pago") }
+Todos os valores | Para percorrer, como num teste. | - | std.meta.tags(Light)
+:::
+
+## Um enum aberto
+O `_` em `HttpCode` diz que existem outros números além dos que têm nome. Serve para dados de fora, que você não controla.
+:::run
+@as(HttpCode, @fromBackingInt(404)) == .not_found
+@backingInt(@as(HttpCode, @fromBackingInt(503)))
+!var number: u2 = 2;
+ number += 1;
+ @as(Light, @fromBackingInt(number))
+:::
+Sem o `_`, um número sem nome para o programa, no modo debug.
+
+## Por baixo dos panos: é só um número
+:::scene 220 O menor inteiro que serve
+tag a 90 60 .green :dark
+tag b 240 60 .yellow :dark
+tag c 390 60 .red :dark
+tag -x 90 150 0 :blue
+tag -y 240 150 1 :blue
+tag -z 390 150 2 :blue
+arrow -p 90,82 90,128
+arrow -q 240,82 240,128
+arrow -r 390,82 390,128
+step Três nomes no código | Ler `.yellow` é melhor do que adivinhar o que é 1.
+step Três números na memória | Os nomes não existem no programa pronto, a não ser que você use `@tagName`. Um byte basta.
+  show p q r
+  . show x y z
+:::
+:::run
+@sizeOf(Light)
+@bitSizeOf(Light)
+@typeInfo(Light).@"enum".tag_type
+:::
+Por isso `switch` num enum é rápido, e comparar dois valores é comparar dois números pequenos.
+
+## Uma máquina de estados
+`continue :state` escolhe o próximo estado e volta ao `switch`. Cada caso diz para onde vai, e nenhum caminho fica escondido.
+<<<
+:::code State;countWords
+:::
+---
+:::run
+countWords("  um dois  três ")
+countWords("")
+:::
+>>>

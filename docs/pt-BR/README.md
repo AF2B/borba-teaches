@@ -1,12 +1,13 @@
 # borba-teaches
 
-Clojure do zero e Lean 4 do zero: duas séries de 30 episódios animados. Todo exemplo foi executado de verdade.
+Clojure, Lean 4 e Zig do zero: três séries de 30 episódios animados. Todo exemplo foi executado de verdade.
 
 [![Site](https://github.com/AF2B/borba-teaches/actions/workflows/site.yml/badge.svg?branch=main)](https://github.com/AF2B/borba-teaches/actions/workflows/site.yml)
 [![Clojure 1.12.6](https://img.shields.io/badge/Clojure-1.12.6-0074D9?logo=clojure&logoColor=white)](https://clojure.org)
 [![Lean 4.37.1](https://img.shields.io/badge/Lean-4.37.1-0074D9)](https://lean-lang.org)
+[![Zig 0.17.1](https://img.shields.io/badge/Zig-0.17.1-0074D9?logo=zig&logoColor=white)](https://ziglang.org)
 [![Java 25](https://img.shields.io/badge/Java-25-0074D9?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/25/)
-[![60 episódios](https://img.shields.io/badge/epis%C3%B3dios-60-0074D9)](#episódios-de-clojure)
+[![90 episódios](https://img.shields.io/badge/epis%C3%B3dios-90-0074D9)](#episódios-de-clojure)
 [![Lições em português](https://img.shields.io/badge/li%C3%A7%C3%B5es-pt--BR-0074D9)](#o-que-cada-episódio-tem)
 
 [English](../../README.md) | **Português (Brasil)**
@@ -14,7 +15,7 @@ Clojure do zero e Lean 4 do zero: duas séries de 30 episódios animados. Todo e
 > [!IMPORTANT]
 > **Para aprender, abra o site: <https://af2b.github.io/borba-teaches/>**
 >
-> As pastas `clojure/` e `lean/` guardam aquilo de que o site é feito. O `lesson.txt` é escrito para o gerador: no site, ele é uma página animada.
+> As pastas `clojure/`, `lean/` e `zig/` guardam aquilo de que o site é feito. O `lesson.txt` é escrito para o gerador: no site, ele é uma página animada.
 
 As lições e o site são em português. O código e a documentação dele são em inglês.
 
@@ -27,17 +28,18 @@ As lições e o site são em português. O código e a documentação dele são 
 - [Conferências](#conferências)
 - [Episódios de Clojure](#episódios-de-clojure)
 - [Episódios de Lean](#episódios-de-lean)
+- [Episódios de Zig](#episódios-de-zig)
 - [Contato](#contato)
 
 ## Início rápido
 
-Você precisa de Java 25, da CLI do Clojure, de Lean 4.37.1 (pelo `elan`) e de `cljfmt` e `clj-kondo` no PATH. As versões das bibliotecas estão fixadas em cada `deps.edn`. Rode os comandos na raiz do repositório.
+Você precisa de Java 25, da CLI do Clojure, de Lean 4.37.1 (pelo `elan`) e de Zig 0.17.1. O `make check` também usa `cljfmt`, `clj-kondo` e `zlint`, no PATH. As versões das bibliotecas estão fixadas em cada `deps.edn`. Rode os comandos na raiz do repositório.
 
 ```bash
 make run
 ```
 
-Monta o site e serve em <http://127.0.0.1:8930>. Rode `make` para ver todos os alvos.
+Monta o site e serve em <http://127.0.0.1:8930>. A primeira montagem leva alguns minutos, porque o Zig compila a própria biblioteca. Rode `make` para ver todos os alvos.
 
 Um episódio também roda sozinho:
 
@@ -47,6 +49,10 @@ cd clojure && clojure -M -m episode01
 
 ```bash
 cd lean/01-names-and-functions && lean Episode01.lean
+```
+
+```bash
+cd zig/01-names-and-functions && zig run episode01.zig
 ```
 
 ## O que cada episódio tem
@@ -62,6 +68,7 @@ cd lean/01-names-and-functions && lean Episode01.lean
 ```
 clojure/NN-assunto/   episodeNN.clj, lesson.txt e um link para a página
 lean/NN-assunto/      EpisodeNN.lean, lesson.txt e um link para a página
+zig/NN-assunto/       episodeNN.zig, lesson.txt e um link para a página
 generator/            lê as lições, roda os exemplos, confere os desenhos, escreve a página
 assets/               a página em volta dos episódios, o estilo, o player e o roadmap
 docs/pt-BR/           esta página
@@ -72,7 +79,7 @@ site/                 o resultado, um arquivo HTML (fora do git)
 
 O `lesson.txt` é a fonte de uma página, não a página: a versão animada está no site. O `make build` também escreve, a partir dele, o `README.md` da pasta de cada episódio. Ele é Markdown com blocos que começam com `:::`, uma notação deste repositório que só o `generator/` lê. `:::scene` descreve um desenho, passo a passo.
 
-O código nunca mora na lição: `:::code nome` copia uma declaração do arquivo de código, e `:::run` envia comandos para uma sessão real da linguagem. A montagem é interrompida quando
+O código nunca mora na lição: `:::code nome` copia uma declaração do arquivo de código, e `:::run` envia comandos para uma sessão real da linguagem. Zig não tem sessão, então os comandos viram um programa. A montagem é interrompida quando
 
 - um exemplo falha, ou um exemplo marcado com `!` não falha;
 - uma declaração não existe;
@@ -84,7 +91,7 @@ O código nunca mora na lição: `:::code nome` copia uma declaração do arquiv
 make check
 ```
 
-Roda o formatador, o lint, os testes, o compilador de Lean com avisos como erro e a montagem do site. Um episódio de Clojure que gera aviso de reflexão interrompe a montagem. Uma prova de Lean com `sorry` falha, exceto onde a lição mostra uma de propósito.
+Roda os formatadores, os lints, os testes, o compilador de Lean com avisos como erro e a montagem do site. Um episódio de Clojure que gera aviso de reflexão interrompe a montagem. Uma prova de Lean com `sorry` falha, exceto onde a lição mostra uma de propósito.
 
 Cada push na `main` roda os testes e a montagem no GitHub Actions e atualiza o site.
 
@@ -157,6 +164,41 @@ Cada push na `main` roda os testes e a montagem no GitHub Actions e atualiza o s
 | 28 | [Provar um programa](https://af2b.github.io/borba-teaches/#lean-28) | O programa e a prova de que ele está certo |
 | 29 | [Confiança e limites](https://af2b.github.io/borba-teaches/#lean-29) | Em que você confia quando Lean aceita |
 | 30 | [Projeto final](https://af2b.github.io/borba-teaches/#lean-30) | Ordenar, com garantia de ponta a ponta |
+
+## Episódios de Zig
+
+| # | Assunto | Título |
+|---|---|---|
+| 01 | [Nomes e funções](https://af2b.github.io/borba-teaches/#zig-01) | Um programa pequeno e sem segredo |
+| 02 | [Valores e tipos](https://af2b.github.io/borba-teaches/#zig-02) | O tipo se resolve antes de rodar |
+| 03 | [Inteiros](https://af2b.github.io/borba-teaches/#zig-03) | O que acontece quando não cabe |
+| 04 | [Conversões e vírgula](https://af2b.github.io/borba-teaches/#zig-04) | Converter é uma decisão escrita |
+| 05 | [Decisões](https://af2b.github.io/borba-teaches/#zig-05) | Escolher e responder |
+| 06 | [Laços](https://af2b.github.io/borba-teaches/#zig-06) | Repetir e saber parar |
+| 07 | [Arrays](https://af2b.github.io/borba-teaches/#zig-07) | Caixas lado a lado |
+| 08 | [Ponteiros](https://af2b.github.io/borba-teaches/#zig-08) | O endereço de um valor |
+| 09 | [Slices](https://af2b.github.io/borba-teaches/#zig-09) | Uma janela para a memória |
+| 10 | [Texto](https://af2b.github.io/borba-teaches/#zig-10) | Texto é uma fila de bytes |
+| 11 | [Structs](https://af2b.github.io/borba-teaches/#zig-11) | Vários valores, um nome |
+| 12 | [Enums](https://af2b.github.io/borba-teaches/#zig-12) | Uma lista fechada de possibilidades |
+| 13 | [Unions marcadas](https://af2b.github.io/borba-teaches/#zig-13) | Um valor com várias formas |
+| 14 | [Opcionais](https://af2b.github.io/borba-teaches/#zig-14) | Pode não ter nada aí |
+| 15 | [Erros](https://af2b.github.io/borba-teaches/#zig-15) | Falhar faz parte da resposta |
+| 16 | [defer e errdefer](https://af2b.github.io/borba-teaches/#zig-16) | Arrumar a bagunça no lugar certo |
+| 17 | [Pilha e heap](https://af2b.github.io/borba-teaches/#zig-17) | Quem guarda e quem devolve |
+| 18 | [Allocators](https://af2b.github.io/borba-teaches/#zig-18) | Quem chama decide de onde vem |
+| 19 | [ArrayList](https://af2b.github.io/borba-teaches/#zig-19) | Um array que cresce |
+| 20 | [Mapas](https://af2b.github.io/borba-teaches/#zig-20) | Achar pela chave |
+| 21 | [Imprimir e ler](https://af2b.github.io/borba-teaches/#zig-21) | Escrever sem saber onde |
+| 22 | [Arquivos e argumentos](https://af2b.github.io/borba-teaches/#zig-22) | Falar com o resto do computador |
+| 23 | [comptime](https://af2b.github.io/borba-teaches/#zig-23) | Rodar antes de rodar |
+| 24 | [Genéricos](https://af2b.github.io/borba-teaches/#zig-24) | Um tipo como argumento |
+| 25 | [Funções como valores](https://af2b.github.io/borba-teaches/#zig-25) | Passar o que fazer |
+| 26 | [Bytes e C](https://af2b.github.io/borba-teaches/#zig-26) | O lugar de cada byte |
+| 27 | [Concorrência](https://af2b.github.io/borba-teaches/#zig-27) | Não ficar parado esperando |
+| 28 | [Testes](https://af2b.github.io/borba-teaches/#zig-28) | Um programa que confere o outro |
+| 29 | [Módulos e build](https://af2b.github.io/borba-teaches/#zig-29) | Mais de um arquivo |
+| 30 | [Projeto final](https://af2b.github.io/borba-teaches/#zig-30) | Um relatório de verdade |
 
 ## Contato
 
