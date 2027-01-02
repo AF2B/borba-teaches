@@ -3,10 +3,12 @@
   and writes one HTML file and the README.md of each episode. With folders as
   arguments, it only checks those."
   (:require
+   [clojure.edn :as edn]
    [clojure.java.io :as io]
    [clojure.string :as str]
    [series.lesson :as lesson]
    [series.page :as page]
+   [series.roadmap :as roadmap]
    [series.signpost :as signpost]
    [series.snippet :as snippet]
    [series.transcript :as transcript])
@@ -132,10 +134,13 @@
 
 (defn- write-site [episodes]
   (let [asset #(slurp (str "assets/" %))
-        html  (page/site {:shell   (asset "shell.html")
-                          :style   (asset "style.css")
-                          :player  (asset "player.js")
-                          :roadmap (asset "roadmap.html")}
+        html  (page/site {:shell    (asset "shell.html")
+                          :style    (asset "style.css")
+                          :player   (asset "player.js")
+                          :showcase (page/showcase episodes)
+                          :roadmap  (roadmap/pages
+                                     (edn/read-string (asset "roadmap.edn"))
+                                     episodes)}
                          episodes)]
     (io/make-parents "site/index.html")
     (spit "site/index.html" html)
@@ -149,7 +154,7 @@
   "Builds the site, or only checks some episodes.
   - wanted: folders such as lean/01-names-and-functions. None means all"
   [& wanted]
-  (let [every    (mapcat episode-folders [:clojure :lean :zig])
+  (let [every    (mapcat episode-folders [:zig :lean :clojure])
         folders  (if wanted
                    (filter (comp (set wanted) :folder) every)
                    every)

@@ -1,12 +1,12 @@
 (ns series.page-test
   "Checks what every page must have, and that text never becomes HTML."
   (:require
-   [clojure.java.io :as io]
    [clojure.string :as str]
    [clojure.test :refer [deftest is testing]]
    [clojure.test.check.clojure-test :refer [defspec]]
    [clojure.test.check.generators :as gen]
    [clojure.test.check.properties :as prop]
+   [series.lesson :as lesson]
    [series.page :as page]))
 
 (set! *warn-on-reflection* true)
@@ -19,10 +19,16 @@
 (def ^:private contacts
   ["https://github.com/AF2B"
    "https://gitlab.com/andre.borbaaf2b"
+   "https://codeberg.org/Borba"
    "mailto:andre.borbaaf2b@gmail.com"])
 
 (defn- empty-site [shell]
-  (page/site {:shell shell, :style "", :player "", :roadmap ""} []))
+  (page/site {:shell    shell
+              :style    ""
+              :player   ""
+              :showcase ""
+              :roadmap  ""}
+             []))
 
 (defn- shell []
   (slurp "assets/shell.html"))
@@ -35,11 +41,11 @@
       first))
 
 (deftest logo-comes-first-in-the-header
-  (let [renamed (str/replace (shell) "Clojure, Lean e Zig do zero" "Another title")
+  (let [renamed (str/replace (shell) "Zig, Lean e Clojure do zero" "Another title")
         header  (between "<header>" "</header>" (empty-site renamed))]
     (is (str/starts-with? (str/trim header) logo))))
 
-(deftest footer-has-the-three-contacts
+(deftest footer-has-every-contact
   (let [footer (between "<footer>" "</footer>" (empty-site (shell)))]
     (doseq [contact contacts]
       (is (str/includes? footer contact)))))
@@ -47,34 +53,18 @@
 (deftest every-mark-of-the-shell-is-filled
   (is (not (str/includes? (empty-site (shell)) "{{"))))
 
-(defn- blank-episode [language number]
-  {:language     language
-   :number       number
-   :file         "episode.zig"
-   :source       ""
-   :files        {}
-   :printed      ""
-   :declarations {}
-   :answers      {}
-   :lesson       {:title "T", :topic "T", :lede "L", :blocks []}})
+(deftest header-offers-zig-first-then-lean-then-clojure
+  (let [header (between "<header>" "</header>" (empty-site (shell)))]
+    (is (= ["home" "zig" "lean" "clojure" "roadmap"]
+           (map second (re-seq #"href=\"#([a-z]+)\"" header))))))
 
-(deftest every-episode-is-on-the-home-page
-  (let [episodes (for [[language path] {:clojure "clojure"
-                                        :lean    "lean"
-                                        :zig     "zig"}
-                       folder          (.list (io/file path))
-                       :let            [number (re-find #"^\d+" folder)]
-                       :when           number]
-                   (blank-episode language (parse-long number)))
-        home     (between "<template id=\"home\">"
-                          "</template>"
-                          (page/site {:shell   (shell)
-                                      :style   ""
-                                      :player  ""
-                                      :roadmap ""}
-                                     episodes))]
-    (is (= (count episodes)
-           (count (re-seq #"<li><a href" home))))))
+(deftest home-page-has-its-drawing
+  (let [text (slurp "zig/49-key-value-store/lesson.txt")]
+    (is (str/includes? (page/showcase [{:language :zig
+                                        :number   49
+                                        :lesson   (lesson/parse text)}])
+                       "<svg"))
+    (is (thrown? clojure.lang.ExceptionInfo (page/showcase [])))))
 
 (deftest inline-marks
   (testing "code is not read as emphasis"

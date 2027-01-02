@@ -8,10 +8,11 @@
 
 (set! *warn-on-reflection* true)
 
-(def ^:private language-name
-  {:clojure "Clojure"
+(def language-name
+  "How each language is written."
+  {:zig     "Zig"
    :lean    "Lean"
-   :zig     "Zig"})
+   :clojure "Clojure"})
 
 (def ^:private error-lines
   "An error message can be long; the first lines say what is wrong."
@@ -207,7 +208,16 @@
   [{:keys [language number]}]
   (format "%s-%02d" (name language) number))
 
-(defn- entry [{:keys [number lesson] :as episode}]
+(defn after-anchor
+  "The address of what comes after the episodes of a language.
+  - language: :zig, :lean or :clojure"
+  [language]
+  (str (name language) "-next"))
+
+(defn entry
+  "An episode as an item of a list, with a link to its page.
+  - episode: a map with :language, :number and :lesson"
+  [{:keys [number lesson] :as episode}]
   (str "<li><a href=\"#" (anchor episode) "\"><span>" (format "%02d" number)
        "</span><strong>" (escape (:topic lesson)) "</strong>"
        (inline (:title lesson)) "</a></li>\n"))
@@ -251,8 +261,10 @@
         [address label text]
         (cond
           other         [(anchor other) label (:topic (:lesson other))]
-          (pos? offset) ["roadmap" "Depois daqui" "Roadmap"]
-          :else         ["roadmap" "Começo" "Mapa da série"])]
+          (pos? offset) [(after-anchor language) "Depois daqui" "Próximos passos"]
+          :else         [(name language)
+                         "Começo"
+                         (str "Roadmap de " (language-name language))])]
     (str "<a href=\"#" address "\"><span>" label "</span>" (escape text)
          "</a>")))
 
@@ -274,33 +286,38 @@
          "</div></nav>\n"
          "</template>\n")))
 
-(def ^:private parts
-  "Each list of episodes of the home page: its mark in the shell, its language,
-  and its first and last episodes."
-  {:clojure    [:clojure 1 30]
-   :lean       [:lean 1 30]
-   :zig        [:zig 1 30]
-   :structures [:zig 31 35]
-   :network    [:zig 36 40]
-   :speed      [:zig 41 44]
-   :trust      [:zig 45 49]})
+(def ^:private showcase-place
+  "The drawing that plays on the home page: an episode and the title it has."
+  {:language :zig, :number 49, :title "Só se escreve no fim"})
 
-(defn- entries [episodes [wanted from to]]
-  (str/join (for [{:keys [language number] :as episode} episodes
-                  :when (and (= wanted language) (<= from number to))]
-              (entry episode))))
+(defn showcase
+  "The drawing of the home page. It throws when no episode has it.
+  - episodes: maps with :language, :number and :lesson"
+  [episodes]
+  (let [{:keys [title]} showcase-place
+        scene           (->> episodes
+                             (filter #(= (select-keys showcase-place
+                                                      [:language :number])
+                                         (select-keys % [:language :number])))
+                             (mapcat (comp :blocks :lesson))
+                             (keep :scene)
+                             (filter #(= title (:title %)))
+                             first)]
+    (when-not scene
+      (throw (ex-info "the drawing of the home page does not exist"
+                      showcase-place)))
+    (drawing scene)))
 
 (defn site
   "The whole site, as one document that needs no other file.
-  - assets: a map with :shell, :style, :player and :roadmap. The shell has a mark
-    such as {{style}} where each other part goes
+  - assets: a map with :shell, :style, :player, :showcase and :roadmap. The shell
+    has a mark such as {{style}} where each other part goes
   - episodes: maps with :language, :number, :file, :source, :files, :printed,
     :lesson, :declarations by name and :answers by line"
   [{:keys [shell] :as assets} episodes]
-  (let [content (-> (update-vals parts #(entries episodes %))
-                    (merge (select-keys assets [:style :player :roadmap]))
-                    (assoc :episodes
-                           (str/join (map #(page episodes %) episodes))))]
+  (let [content (assoc (select-keys assets [:style :player :showcase :roadmap])
+                       :episodes
+                       (str/join (map #(page episodes %) episodes)))]
     ;; One pass over the shell: a mark inside a lesson stays as it was written.
     (str/replace shell
                  #"\{\{([a-z]+)\}\}"

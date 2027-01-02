@@ -11,7 +11,7 @@ let playing = !quiet, players = [], last = 0;
 
 const smooth = v => v * v * (3 - 2 * v);
 const LETTER = 12, SMALLEST_TAG = 40, TAG_MARGIN = 20;
-// The same rule as tagWidth in Scene.hs, which checks the drawings.
+// The same rule as tagWidth in scene.clj, which checks the drawings.
 const tagWidth = text => Math.max(SMALLEST_TAG, [...text].length * LETTER + TAG_MARGIN);
 
 const makePlayer = svg => {
@@ -120,13 +120,15 @@ const copy = async (button, source) => {
   setTimeout(() => { button.textContent = before; }, COPY_MESSAGE_MS);
 };
 
-// ---- Pages: the address after # names an episode or a part of the home ----
+// ---- Pages: the address after # names a page, or a part of one ----
 const view = document.getElementById('view'), siteTitle = document.title;
 let shown = '';
 const open = () => {
   const wanted = location.hash.slice(1) || 'home';
-  const page = document.querySelector(`template[id="${CSS.escape(wanted)}"]`);
-  const id = page ? wanted : 'home';
+  const named = `[id="${CSS.escape(wanted)}"]`, pages = [...document.querySelectorAll('template')];
+  // An address may also name a part of a page, such as zig-next.
+  const page = pages.find(one => one.id === wanted) || pages.find(one => one.content.querySelector(named));
+  const id = page?.id ?? 'home';
   if (id !== shown) {
     shown = id;
     watcher.disconnect();
@@ -137,7 +139,7 @@ const open = () => {
     labelToggles();
     document.title = page?.dataset.title ? `${page.dataset.title} | ${siteTitle}` : siteTitle;
   }
-  const part = page ? null : view.querySelector(`[id="${CSS.escape(wanted)}"]`);
+  const part = id === wanted ? null : view.querySelector(named);
   if (part) part.scrollIntoView(); else scrollTo(0, 0);
 };
 addEventListener('hashchange', open);
