@@ -1,8 +1,8 @@
-# Uma fila que dá a volta
-topic: Fila circular
-> Numa fila, quem chegou primeiro sai primeiro. Fazer isso com uma lista comum custa caro: cada saída puxa todo mundo. A fila circular não move ninguém. Ela só anda com o começo.
+# A queue that goes around
+topic: Ring buffer
+> In a queue, whoever came first leaves first. Doing this with a plain list is expensive: each exit pulls everyone along. The ring buffer moves nobody. It only walks with the start.
 
-:::scene 300 O fim encontra o começo
+:::scene 300 The end meets the start
 text l 70 60 places
 tag p0 90 110 a :dark
 tag p1 180 110 b :dark
@@ -16,17 +16,17 @@ tag f 90 205 first :blue
 arrow a0 90,186 90,160
 arrow -a1 180,186 180,160
 text n 240 265 len 3
-step Três na fila, quatro lugares | `first` diz onde está o mais antigo. `len` diz quantos há.
-step Sai um | O valor é lido, e `first` anda. Nada muda de lugar.
+step Three in the queue, four places | `first` says where the oldest one is. `len` says how many there are.
+step One leaves | The value is read, and `first` walks. Nothing changes place.
   hide a0
   . p0 = - :ghost
   . f @ 180 205
   . show a1
   . n = len 2
-step Entra um | Vai para `first + len`, o lugar 3.
+step One comes in | It goes to `first + len`, place 3.
   p3 = d :dark
   . n = len 3
-step Entra outro, e dá a volta | O lugar seria o 4, que não existe. O resto de 4 por 4 é 0, e ele está livre.
+step Another comes in, and wraps around | The place would be 4, which does not exist. The remainder of 4 by 4 is 0, and that one is free.
   p0 = e :blue
   . n = len 4
 :::
@@ -48,13 +48,13 @@ var queue: Ring(u32, 2) = .empty;
 :::
 >>>
 :::read
-Ring(u32, 3) | O tamanho faz parte do tipo. A fila inteira cabe na pilha e nunca pede memória.
-(first + len) % capacity | O lugar do próximo. O resto da divisão faz a volta.
-pushAssumeCapacity | Para quem já sabe que cabe. Se a promessa for falsa, o programa para no modo debug.
-error{Full}!void | Uma fila com limite precisa dizer quando não cabe. Quem chama decide o que fazer.
+Ring(u32, 3) | The size is part of the type. The whole queue fits on the stack and never asks for memory.
+(first + len) % capacity | The place of the next one. The remainder of the division does the wrapping.
+pushAssumeCapacity | For whoever already knows that it fits. If the promise is false, the program stops in debug mode.
+error{Full}!void | A queue with a limit has to say when something does not fit. The caller decides what to do.
 :::
 
-## Quanto custa com uma lista
+## What it costs with a list
 <<<
 :::code copiesToDrain
 :::
@@ -65,19 +65,19 @@ copiesToDrain(gpa, 1000)
 copiesToDrain(gpa, 2000)
 :::
 >>>
-O dobro de itens, o quádruplo de cópias. Na fila circular, esvaziar mil itens não copia ninguém: só lê cada um uma vez.
+Twice the items, four times the copies. In the ring buffer, emptying a thousand items copies nobody: it only reads each one once.
 
-## Encheu. E agora?
-Essa é a decisão mais importante de uma fila. Não existe resposta boa para todos os casos.
+## It is full. Now what?
+This is the most important decision about a queue. No answer is good for every case.
 :::ways
-Recusar | Quem chama fica sabendo e tenta depois. Bom para pedidos de fora. | - | var queue: Ring(u32, 1) = .empty; ⏎ try queue.push(7); ⏎ queue.push(3)
-Largar o mais antigo | Só interessa o que é recente, como as últimas mensagens de um registro. | - | var queue: Ring(u32, 2) = .empty; ⏎ for ([_]u32{ 7, 3, 9 }) |number| queue.pushOver(number); ⏎ queue.pop()
-Esperar | Quem produz dorme até abrir lugar. Precisa de mais de uma tarefa: episódio 37.
-Crescer | `std.Deque` pede um espaço maior. Se ninguém tirar, a memória acaba. | - | var queue: std.Deque(u32) = .empty; ⏎ defer queue.deinit(gpa); ⏎ try queue.pushBack(gpa, 7); ⏎ try queue.pushBack(gpa, 3); ⏎ try queue.pushFront(gpa, 9); ⏎ queue.popFront()
+Refuse | The caller finds out and tries later. Good for requests from outside. | - | var queue: Ring(u32, 1) = .empty; ⏎ try queue.push(7); ⏎ queue.push(3)
+Drop the oldest | Only what is recent matters, such as the last messages of a log. | - | var queue: Ring(u32, 2) = .empty; ⏎ for ([_]u32{ 7, 3, 9 }) |number| queue.pushOver(number); ⏎ queue.pop()
+Wait | The producer sleeps until there is room. It needs more than one task: episode 37.
+Grow | `std.Deque` asks for a larger space. If nobody takes anything out, memory runs out. | - | var queue: std.Deque(u32) = .empty; ⏎ defer queue.deinit(gpa); ⏎ try queue.pushBack(gpa, 7); ⏎ try queue.pushBack(gpa, 3); ⏎ try queue.pushFront(gpa, 9); ⏎ queue.popFront()
 :::
 
-## O mais perto primeiro
-:::scene 290 Uma onda no labirinto
+## The closest one first
+:::scene 290 A wave in the maze
 tag a 90 70 0 :blue
 tag b 180 70 - :ghost
 tag w 270 70 # :dark
@@ -86,18 +86,18 @@ tag w2 180 130 # :dark
 tag d 90 190 - :ghost
 tag e 180 190 - :ghost
 tag g 270 190 E :green
-text q 240 250 fila: 0
-step Começa por um lugar | Zero passos. Ele entra na fila.
-step Seus vizinhos entram | Todos a um passo.
+text q 240 250 queue: 0
+step It starts at one place | Zero steps. It goes into the queue.
+step Its neighbors go in | All one step away.
   b = 1 :blue
   c = 1 :blue
-  . q = fila: 1 1
-step Depois os vizinhos deles | A fila garante: ninguém a dois passos é visto antes de alguém a um.
+  . q = queue: 1 1
+step Then their neighbors | The queue guarantees it: nobody two steps away is seen before someone one step away.
   d = 2 :blue
-  . q = fila: 2
-step E assim por diante | Quando a saída aparece, o caminho até ela é o mais curto.
+  . q = queue: 2
+step And so on | When the exit shows up, the path to it is the shortest one.
   e = 3 :blue
-  . q = fila: 3
+  . q = queue: 3
   . g = 4 :green
 :::
 <<<
@@ -121,16 +121,16 @@ fewestSteps(.{
 :::
 >>>
 :::read
-seen | Quem já entrou não entra de novo. Sem isso, o programa andaria em círculos.
--% | Zero menos um dá a volta e vira um número enorme, que não cabe no mapa. Uma comparação só cuida dos dois lados.
-null | A fila acabou e a saída não apareceu. Não há caminho.
+seen | Who already went in does not go in again. Without this, the program would walk in circles.
+-% | Zero minus one wraps around and becomes a huge number, which does not fit in the map. A single comparison takes care of both sides.
+null | The queue is over and the exit did not show up. There is no path.
 :::
-Trocando a fila por uma pilha, o programa ainda acharia a saída, mas não pelo caminho mais curto.
+With a stack in the place of the queue, the program would still find the exit, but not by the shortest path.
 
-## Conferir a volta
+## Checking the wraparound
 :::code "the oldest item leaves first, also after the end of the array"
 :::
 :::run
 $ zig test episode31.zig
 :::
-O erro clássico aqui só aparece depois que o começo passa do fim do array. Por isso o teste dá várias voltas.
+The classic mistake here shows up only after the start goes past the end of the array. That is why the test goes around several times.

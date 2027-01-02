@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# O que acontece quando não cabe
+# What happens when it does not fit
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-03)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-03)
 
-Um inteiro tem um número fixo de bits, então tem um maior valor. Zig não finge que esse limite não existe: pergunta o que você quer fazer quando chegar lá.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-03)
 
-`episode03.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+An integer has a fixed number of bits, so it has a largest value. Zig does not pretend that this limit is not there: it asks what you want to do when you reach it.
+
+`episode03.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Lista para provar, array para rodar
+# Lists to prove, arrays to run
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-05)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-05)
 
-A lista tem a forma mais simples possível, ótima para demonstrar. O array é um bloco de memória, ótimo para o processador. Lean tem os dois, e você escolhe pelo uso.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-05)
 
-`Episode05.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A list has the simplest shape possible, great for proving. An array is a block of memory, great for the processor. Lean has both, and you choose by the use.
+
+`Episode05.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

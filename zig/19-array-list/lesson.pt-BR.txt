@@ -1,0 +1,106 @@
+# Um array que cresce
+topic: ArrayList
+> Um array tem tamanho fixo. Quando a quantidade só se descobre no caminho, `std.ArrayList` pede memória aos poucos e muda de lugar quando enche.
+
+:::scene 300 Encheu, mudou
+text l1 65 70 antes
+tag a1 160 70 7 :dark
+tag a2 230 70 3 :dark
+tag -a3 300 70 9 :blue
+text -l2 65 190 depois
+tag -b1 160 190 7 :dark
+tag -b2 230 190 3 :dark
+tag -b3 300 190 9 :dark
+tag -b4 370 190 5 :blue
+tag -b5 440 190 ... :ghost
+arrow -go 230,92 230,168
+text n 240 260 len 2, capacity 3
+step Dois itens, lugar para três | `len` é quantos há. `capacity` é quantos cabem.
+step Cabe mais um | `append` escreve no lugar vago.
+  show a3
+  . n = len 3, capacity 3
+step Não cabe mais | A lista pede um espaço maior e copia tudo. O espaço velho é devolvido.
+  show l2 b1 b2 b3 go
+  . a1 :ghost
+  . a2 :ghost
+  . a3 :ghost
+step E segue | Como o espaço novo sempre tem folga, mudar é raro.
+  show b4 b5
+  . n = len 4, e sobra lugar
+:::
+<<<
+:::code evens
+:::
+---
+:::run
+const even = try evens(gpa, &.{ 1, 2, 3, 4 });
+ defer gpa.free(even);
+ even
+countMoves(gpa, 1000)
+countMoves(gpa, 1_000_000)
+:::
+>>>
+:::read
+std.ArrayList(u32) | Uma lista de `u32`. O tipo dos itens vai entre parênteses. Episódio 24.
+.empty | Começa sem pedir memória.
+append(allocator, number) | A lista não guarda o allocator: você o passa em cada operação que pode pedir ou devolver memória.
+toOwnedSlice | Entrega a memória como slice e esvazia a lista. Agora quem devolve é quem recebeu.
+:::
+Um milhão de itens, e a lista mudou de lugar poucas vezes. Cada mudança abre cerca de metade a mais de espaço, e mais um tanto fixo. O custo total continua proporcional à quantidade de itens.
+:::run
+var list: std.ArrayList(u32) = try .initCapacity(gpa, 3);
+ defer list.deinit(gpa);
+ try list.appendSlice(gpa, &.{ 7, 3, 9 });
+ const before = list.capacity;
+ try list.append(gpa, 5);
+ .{ before, list.capacity }
+:::
+
+## Você sabe o tamanho? Diga
+<<<
+:::code doubles
+:::
+---
+:::run
+const twice = try doubles(gpa, &.{ 1, 2, 3 });
+ defer gpa.free(twice);
+ twice
+:::
+>>>
+`appendAssumeCapacity` não pode falhar, porque o lugar já foi pedido. Se você prometeu errado, o programa para no modo debug.
+
+## O que fazer com ela
+Os itens estão em `items`, uma slice comum. Tudo do episódio 09 serve.
+:::ways
+Ler e percorrer | `for (list.items)`, `list.items[0]`. | - | var list: std.ArrayList(u8) = .empty; ⏎ defer list.deinit(gpa); ⏎ try list.appendSlice(gpa, &.{ 1, 2, 3 }); ⏎ list.items.len
+O último | `last` olha, `pop` tira. Os dois devolvem opcional. | - | var list: std.ArrayList(u8) = .empty; ⏎ list.pop()
+Tirar sem ordem | `swapRemove` põe o último no buraco. Não depende do tamanho. | - | var list: std.ArrayList(u8) = .empty; ⏎ defer list.deinit(gpa); ⏎ try list.appendSlice(gpa, &.{ 1, 2, 3, 4 }); ⏎ _ = list.swapRemove(0); ⏎ list.items
+Tirar com ordem | `orderedRemove` puxa todos os seguintes. Numa lista grande, custa caro. | - | var list: std.ArrayList(u8) = .empty; ⏎ defer list.deinit(gpa); ⏎ try list.appendSlice(gpa, &.{ 1, 2, 3, 4 }); ⏎ _ = list.orderedRemove(0); ⏎ list.items
+Montar texto | Uma lista de bytes, com `print` e `appendSlice`. | joinWords | const line = try joinWords(gpa, &.{ "bread", "café" }); ⏎ defer gpa.free(line); ⏎ line
+Recomeçar | `clearRetainingCapacity` esvazia e guarda o espaço, para usar de novo num laço.
+:::
+
+## O endereço que envelhece
+:::scene 260 Guardar o endereço de um item
+tag p 90 65 endereço :dark
+tag old 300 65 7 :dark
+tag -new 300 190 7 :blue
+arrow a 152,65 272,65
+arrow -b 300,87 300,168
+text -no 120 190 memória velha :red
+step Você guarda `&list.items[0]` | Ele aponta para o primeiro item.
+step A lista cresce | Os itens mudam para outro lugar.
+  show new b
+  . old = ? :ghost
+step O endereço ficou para trás | Ler por ele é usar memória devolvida.
+  p :red
+  . show no
+:::
+Depois de um `append`, pegue o endereço outra vez. Se precisa guardar uma posição, guarde o índice.
+
+## Parentes
+:::read
+std.Deque | Entra e sai pelas duas pontas. É a fila.
+std.PriorityQueue | Sai sempre o menor, ou o maior, pela regra que você der.
+std.MultiArrayList | Guarda cada campo de uma struct num array separado. Bom quando o laço lê um campo só.
+:::

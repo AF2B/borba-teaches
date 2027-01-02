@@ -18,7 +18,7 @@ fn reportSize(parent: Allocator, lines: usize) Allocator.Error!usize {
 
     var size: usize = 0;
     for (0..lines) |number| {
-        const line = try allocator.print("linha {d}", .{number});
+        const line = try allocator.print("line {d}", .{number});
         size += line.len;
     }
     return size;
@@ -45,12 +45,12 @@ pub fn main(init: std.process.Init) !void {
     defer gpa.free(loud);
     std.debug.print("{s}\n", .{loud});
 
-    std.debug.print("letras: {d}\n", .{try reportSize(gpa, 100)});
+    std.debug.print("letters: {d}\n", .{try reportSize(gpa, 100)});
 
     var memory: [64]u8 = undefined;
     std.debug.print("{s}\n", .{try shoutInside(&memory, &.{"davi"})});
 
-    const copies = try copyTwice(gpa, "oi");
+    const copies = try copyTwice(gpa, "hi");
     defer for (copies) |copy| gpa.free(copy);
     std.debug.print("{s} {s}\n", .{ copies[0], copies[1] });
 }

@@ -6,6 +6,6 @@ test "a wrong answer" {
 }
 
 test "a forgotten free" {
-    const copy = try std.testing.allocator.dupe(u8, "casa");
-    try std.testing.expectEqualStrings("casa", copy);
+    const copy = try std.testing.allocator.dupe(u8, "home");
+    try std.testing.expectEqualStrings("home", copy);
 }

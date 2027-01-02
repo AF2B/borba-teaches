@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Dormir até ser chamado
+# Sleep until called
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-37)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-37)
 
-O mutex resolve quem mexe primeiro. Faltam três perguntas: como esperar até que algo aconteça, como limitar quantos entram, e como duas tarefas acabam esperando uma pela outra para sempre.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-37)
 
-`episode37.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+The mutex settles who goes first. Three questions are left: how to wait until something happens, how to limit how many get in, and how two tasks end up waiting for each other forever.
+
+`episode37.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

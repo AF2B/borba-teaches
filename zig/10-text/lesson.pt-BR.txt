@@ -1,0 +1,110 @@
+# Texto é uma fila de bytes
+topic: Texto
+> Não existe um tipo especial para texto em Zig. Existe `[]const u8`, uma slice de bytes. Quase sempre eles formam letras em UTF-8, e é aí que mora a surpresa.
+
+:::scene 250 Uma letra pode ter dois bytes
+text lo 130 45 O
+text ll 200 45 l
+text la 305 45 á
+tag o 130 120 79 :dark
+tag l 200 120 108 :dark
+tag a1 275 120 195 :dark
+tag a2 345 120 161 :dark
+text -n 240 195 3 letras, 4 bytes
+step Três letras na tela | É o que a pessoa vê.
+step Quatro bytes na memória | `O` e `l` cabem em um. O `á` precisa de dois.
+  a1 :blue
+  a2 :blue
+step `len` conta bytes | Para contar letras, é preciso ler o UTF-8.
+  show n
+:::
+<<<
+:::code countLetters;showLetters
+:::
+---
+:::run
+"Olá".len
+countLetters("Olá")
+showLetters("Zé 🚀")
+"Olá"[2]
+:::
+>>>
+Até o que parece uma letra só pode ter várias partes, como um emoji com tom de pele. Para mostrar texto, trabalhe com ele inteiro. Para procurar e cortar por um caractere simples, os bytes bastam.
+
+## Formas de escrever
+:::ways
+Entre aspas | Mora dentro do programa, só para leitura. | greeting | greeting
+Com código | `\n` é linha nova, `\t` é tabulação, `\"` é aspas. | - | "a\tb".len
+Várias linhas | Cada uma começa com `\\`. Nada precisa de código especial. | poem | poem.len
+Um byte | Aspas simples. Vale o número dele. | - | 'z' - 'a'
+Juntar na compilação | Só com textos conhecidos. | - | "good " ++ "day"
+:::
+
+## Comparar
+:::run
+!const name: []const u8 = "ana";
+ name == "ana"
+std.mem.eql(u8, "ana", "ana")
+std.ascii.eqlIgnoreCase("ANA", "ana")
+std.mem.order(u8, "ana", "bia")
+:::
+`==` não serve, porque uma slice é um endereço e um tamanho. `std.mem.eql` compara os bytes. `switch` também não aceita texto: transforme antes num `enum`, no episódio 12.
+
+## Cortar e procurar
+<<<
+:::code sumList;userOf
+:::
+---
+:::run
+sumList("10, 20, 12")
+sumList("10, x")
+userOf("ana@example.com")
+userOf("no at sign")
+std.mem.find(u8, "banana", "nan")
+std.mem.startsWith(u8, "photo.png", "photo")
+:::
+>>>
+:::scene 240 Cortar não copia
+tag t 130 60 ana :dark
+tag u 186 60 @ :dark
+tag v 290 60 example.com :dark
+tag -p 120 185 endereço :blue
+tag -n 250 185 len = 3 :blue
+arrow -go 125,165 128,82
+step Um texto na memória | São 15 bytes em sequência.
+step `userOf` devolve uma janela | A resposta aponta para dentro do texto original. Nenhum byte foi copiado.
+  t :blue
+  . show p n go
+:::
+:::read
+splitScalar | Corta em cada vírgula. Entre duas vírgulas coladas, entrega um texto vazio.
+tokenizeScalar | Corta também, mas pula os vazios. Bom para espaços.
+trim | Tira do começo e do fim.
+parseInt(u32, number, 10) | De texto para número, na base 10. Devolve erro se não for número.
+:::
+
+## Montar texto
+Montar precisa de memória para o resultado. Aqui, quem chama empresta um espaço, o `buffer`.
+<<<
+:::code writeCode
+:::
+---
+:::run
+var buffer: [32]u8 = undefined;
+ writeCode(&buffer, "ZIG", 42)
+var buffer: [4]u8 = undefined;
+ writeCode(&buffer, "ZIG", 42)
+:::
+>>>
+Se não couber, a resposta é um erro, não um texto cortado. Para um resultado de tamanho desconhecido, use um allocator, no episódio 18.
+
+## Por baixo dos panos: o zero no fim
+:::run
+@TypeOf("Olá")
+@as([]const u8, "Olá").len
+:::
+:::read
+*const [4:0]u8 | Ponteiro para 4 bytes fixos, com um zero depois do último.
+:0 | O zero não conta no `len`. Ele existe porque funções em C só descobrem o fim do texto assim.
+[]const u8 | O tipo para usar nas suas funções. O texto entre aspas vira isso sozinho.
+:::

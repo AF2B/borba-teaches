@@ -1,8 +1,8 @@
-# Passar o que fazer
-topic: Funções como valores
-> Uma função também tem endereço. Passando esse endereço, quem recebe decide *quando* fazer, e quem chama decide *o que*. Com ele e um ponteiro, montam-se as interfaces de Zig.
+# Hand over what to do
+topic: Functions as values
+> A function has an address too. With that address, the receiver decides *when* to do it, and the caller decides *what*. With it and a pointer, you build the interfaces of Zig.
 
-:::scene 260 A regra vem de fora
+:::scene 260 The rule comes from outside
 cube a 240 120 rule | applyAll
 tag r1 75 60 double :dark
 tag r2 75 180 negate :dark
@@ -10,11 +10,11 @@ arrow -x 128,68 180,95
 arrow -y 128,172 180,145
 tag -o1 405 90 2 4 6 :blue
 tag -o2 405 165 -1 -2 -3 :green
-step `applyAll` sabe percorrer | Só não sabe o que fazer com cada número.
-step Recebe `double` | `rule(number)` chama a função que veio.
+step `applyAll` knows how to walk | It just does not know what to do with each number.
+step It receives `double` | `rule(number)` calls the function that came.
   show x
   . show o1
-step Recebe `negate` | O mesmo laço, outro resultado.
+step It receives `negate` | The same loop, another result.
   hide x
   show y
   . show o2
@@ -35,21 +35,21 @@ var numbers = [_]i32{ 1, 2, 3 };
 :::
 >>>
 :::read
-*const fn (i32) i32 | O endereço de uma função que recebe um `i32` e devolve outro. Pode ser escolhida enquanto o programa roda.
-double, sem parênteses | A função em si. Com parênteses, seria a chamada.
+*const fn (i32) i32 | The address of a function that receives an `i32` and returns another. It can be chosen while the program runs.
+double, without parentheses | The function itself. With parentheses, it would be the call.
 :::
 
-## Formas de passar uma função
+## Ways to pass a function
 :::ways
-Por endereço | Escolhida ao rodar. Uma chamada indireta por uso. | applyAll
-Na compilação | O compilador conhece a função e pode embuti-la. É o que `std.mem.sort` faz. | isShorter | var words = [_][]const u8{ "abacate", "uva", "manga" }; ⏎ std.mem.sort([]const u8, &words, {}, isShorter); ⏎ words
-Escrita na hora | Não há função sem nome. Ponha uma dentro de uma struct. | - | const rule = struct { ⏎     fn plusOne(number: i32) i32 { ⏎         return number + 1; ⏎     } ⏎ }.plusOne; ⏎ var numbers = [_]i32{ 1, 2 }; ⏎ applyAll(&numbers, rule); ⏎ numbers
+By address | Chosen while running. One indirect call for each use. | applyAll
+While compiling | The compiler knows the function and can build it in. This is what `std.mem.sort` does. | isShorter | var words = [_][]const u8{ "avocado", "fig", "mango" }; ⏎ std.mem.sort([]const u8, &words, {}, isShorter); ⏎ words
+Written on the spot | There are no functions without a name. Put one inside a struct. | - | const rule = struct { ⏎     fn plusOne(number: i32) i32 { ⏎         return number + 1; ⏎     } ⏎ }.plusOne; ⏎ var numbers = [_]i32{ 1, 2 }; ⏎ applyAll(&numbers, rule); ⏎ numbers
 :::
-Uma função de Zig não enxerga as variáveis de quem a criou. Se ela precisa de algo, receba como parâmetro: é o papel daquele `{}` no `sort`, o contexto.
+A Zig function does not see the variables of whoever created it. If it needs something, receive it as a parameter: that is the role of that `{}` in `sort`, the context.
 
-## Uma interface feita à mão
-Às vezes a função precisa de dados próprios. Então andam dois endereços juntos: o dos dados e o do que fazer com eles.
-:::scene 310 Dois endereços, qualquer tipo
+## An interface made by hand
+Sometimes the function needs data of its own. Then two addresses travel together: the one of the data and the one of what to do with it.
+:::scene 310 Two addresses, any type
 frame l 30 60 170 180 Logger
 tag c 115 115 context :blue
 tag f 115 190 logFn :green
@@ -57,13 +57,13 @@ tag d 375 90 count = 0 :dark
 tag k 375 215 self.count += 1 :dark
 arrow a 168,112 312,95
 arrow b 155,193 272,208
-step `Logger` tem dois campos | Nenhum deles diz de que tipo são os dados.
-step `logger.log("oi")` | Chama a função do segundo campo e entrega o primeiro.
+step `Logger` has two fields | Neither says what type the data has.
+step `logger.log("hi")` | It calls the function in the second field and hands it the first.
   f :blue
   . k :blue
-step A função sabe o tipo | Ela foi escrita para `Counter`. Converte o endereço de volta e usa.
+step The function knows the type | It was written for `Counter`. It converts the address back and uses it.
   . d = count = 1 :blue
-step Outro tipo, a mesma porta | `work` não muda quando surge um `Prefixer`.
+step Another type, the same door | `work` does not change when a `Prefixer` comes along.
   d = prefix :green
   k = std.debug.print :green
 :::
@@ -82,16 +82,16 @@ var prefixer: Prefixer = .{ .prefix = "app" };
 :::
 >>>
 :::read
-*anyopaque | Endereço de algo cujo tipo não se conhece. Não dá para ler por ele.
-@ptrCast | “Trate como endereço de outro tipo.” Você garante que é.
-@alignCast | “Este endereço serve para esse tipo.” Conferido no modo debug.
-&counter precisa durar | O `Logger` guarda um endereço. O dono tem de viver mais que ele.
+*anyopaque | Address of something whose type is not known. You cannot read through it.
+@ptrCast | “Treat it as the address of another type.” You guarantee that it is.
+@alignCast | “This address is good for that type.” Checked in debug mode.
+&counter must last | The `Logger` keeps an address. The owner has to live longer than it does.
 :::
-Você já usou duas dessas: `std.mem.Allocator` e `std.Io` são exatamente um ponteiro e uma tabela de funções.
+You have already used two of these: `std.mem.Allocator` and `std.Io` are exactly a pointer and a table of functions.
 
-## Qual escolher
+## Which one to choose
 :::read
-Union marcada | Você conhece todos os casos. O compilador cobra cada um. É a primeira opção.
-anytype ou comptime T | O tipo é conhecido na compilação, e você quer o máximo de velocidade.
-Interface à mão | Os casos vêm de fora, ou são escolhidos ao rodar. Custa uma chamada indireta.
+Tagged union | You know all the cases. The compiler checks each one. It is the first option.
+anytype or comptime T | The type is known while compiling, and you want the most speed.
+Interface by hand | The cases come from outside, or are chosen while running. It costs one indirect call.
 :::

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Saber a hora de desistir
+# Know when to give up
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-38)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-38)
 
-Na rede, o pior caso não é o erro. É o silêncio. Um programa que espera sem limite vai parando aos poucos, até que todas as tarefas estejam esperando por alguém que não vai responder. Toda espera precisa de um fim.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-38)
 
-`episode38.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+On the network, the worst case is not the error. It is the silence. A program that waits without a limit stops little by little, until all its tasks are waiting for someone who will not answer. Every wait needs an end.
+
+`episode38.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

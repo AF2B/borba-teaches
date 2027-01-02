@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Caixas lado a lado
+# Boxes side by side
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-07)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-07)
 
-Um array é uma fila de valores do mesmo tipo, colados na memória, com o tamanho decidido na compilação. É a base de quase tudo que vem depois.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-07)
 
-`episode07.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+An array is a row of values of the same type, side by side in memory, with a length decided while compiling. It is the base of almost everything that comes next.
+
+`episode07.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -53,13 +53,13 @@ pub fn main(init: std.process.Init) !void {
 
     const numbers = try squares(gpa, 5);
     defer gpa.free(numbers);
-    std.debug.print("quadrados: {any}\n", .{numbers});
+    std.debug.print("squares: {any}\n", .{numbers});
 
     const point = try createPoint(gpa, 3, 4);
     defer gpa.destroy(point);
-    std.debug.print("ponto: {d}, {d}\n", .{ point.x, point.y });
+    std.debug.print("point: {d}, {d}\n", .{ point.x, point.y });
 
-    std.debug.print("soma: {d}\n", .{try sumOfSquares(gpa, 10)});
-    std.debug.print("esquecidos: {d}\n", .{try countLeaks(true)});
-    std.debug.print("visitas: {d}\n", .{visit()});
+    std.debug.print("sum: {d}\n", .{try sumOfSquares(gpa, 10)});
+    std.debug.print("forgotten: {d}\n", .{try countLeaks(true)});
+    std.debug.print("visits: {d}\n", .{visit()});
 }

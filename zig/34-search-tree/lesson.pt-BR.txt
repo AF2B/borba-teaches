@@ -1,0 +1,148 @@
+# Menor à esquerda, maior à direita
+topic: Árvore de busca
+> O mapa acha uma chave na hora, mas não sabe quem vem antes ou depois dela. A árvore de busca mantém tudo em ordem enquanto itens entram e saem, e por isso responde perguntas como "quem está entre 25 e 65?".
+
+:::scene 320 Procurar o 40
+tag q 60 60 40 :blue
+tag a 260 60 50 :dark
+tag b 170 140 30 :dark
+tag c 350 140 70 :dark
+tag d 110 220 20 :dark
+tag e 230 220 40 :dark
+tag f 300 220 60 :dark
+arrow ab 236,80 192,121
+arrow ac 284,80 328,121
+arrow bd 156,160 126,201
+arrow be 184,160 216,201
+arrow cf 340,160 314,201
+text n 240 290 40 é menor que 50
+step Começa pela raiz | Menor vai para a esquerda, maior para a direita.
+  . a :blue
+step Metade ficou para trás | O lado direito inteiro é maior que 50. Ninguém precisa olhar.
+  c :ghost
+  f :ghost
+  . b :blue
+  . n = 40 é maior que 30
+step Achou em três passos | Uma pergunta por andar.
+  d :ghost
+  . e :green
+  . n = achou
+:::
+<<<
+:::code link;contains;insert
+:::
+---
+:::run
+var tree: Tree = .{};
+ defer tree.deinit(gpa);
+ for ([_]u32{ 50, 30, 70, 20, 40, 60 }) |key| try tree.insert(gpa, key);
+ .{ tree.contains(40), tree.contains(45) }
+:::
+:::read
+?*Node | Um filho que pode não existir.
+*?*Node | O endereço desse campo. `link` não devolve o nó, e sim *onde está escrito* o endereço do nó. Quem recebe pode trocar a ligação, e a raiz não precisa de tratamento à parte.
+:::
+>>>
+
+## Tirar um do meio
+:::scene 320 O herdeiro
+tag a 240 60 50 :red
+tag b 150 140 30 :dark
+tag c 330 140 70 :dark
+tag d 90 220 20 :dark
+tag e 210 220 40 :dark
+tag f 280 220 60 :dark
+arrow ab 216,80 172,121
+arrow ac 264,80 308,121
+arrow bd 136,160 106,201
+arrow be 164,160 196,201
+arrow cf 320,160 294,201
+text n 240 290 tirar o 50
+step 50 tem dois filhos | Quem pode ficar no lugar dele? Precisa ser maior que tudo à esquerda e menor que tudo à direita.
+step O menor da direita serve | Desça uma vez para a direita e depois sempre para a esquerda.
+  f :blue
+  . n = 60 é o herdeiro
+step Ele muda de lugar | Ninguém mais se mexe, e a ordem continua valendo.
+  hide f cf
+  . a = 60 :green
+  . n = a ordem continua
+:::
+<<<
+:::code remove;takeSmallest
+:::
+---
+:::run
+var tree: Tree = .{};
+ defer tree.deinit(gpa);
+ for ([_]u32{ 50, 30, 70, 20, 40, 60 }) |key| try tree.insert(gpa, key);
+ _ = tree.remove(gpa, 50);
+ tree.root.?.key
+:::
+Com um filho só, ou nenhum, é mais fácil: o filho, se houver, sobe para o lugar do pai.
+>>>
+
+## Um intervalo, já em ordem
+<<<
+:::code collect
+:::
+---
+:::run
+var tree: Tree = .{};
+ defer tree.deinit(gpa);
+ for ([_]u32{ 50, 30, 70, 20, 40, 60 }) |key| try tree.insert(gpa, key);
+ var found: std.ArrayList(u32) = .empty;
+ defer found.deinit(gpa);
+ try collect(tree.root, gpa, .{ .from = 25, .to = 65 }, &found);
+ found.items
+:::
+>>>
+Primeiro a esquerda, depois o próprio nó, depois a direita. Essa ordem de visita devolve tudo do menor ao maior. Os dois `if` evitam entrar em partes que estão fora do intervalo.
+
+## Quando a árvore vira uma lista
+:::scene 300 Entraram em ordem
+tag a 80 50 1 :dark
+tag b 150 110 2 :dark
+tag c 220 170 3 :dark
+tag -d 290 230 4 :red
+arrow ab 102,68 130,92
+arrow bc 172,128 200,152
+arrow -cd 242,188 270,212
+text n 350 70 1 2 3 4
+step Cada um é maior que o anterior | Todos vão para a direita.
+step Não há mais metade para descartar | Procurar o último passa por todos.
+  show d cd
+  . n = 4 itens, 4 andares
+:::
+<<<
+:::code height;heightWith
+:::
+---
+:::run
+heightWith(gpa, .shuffled)
+heightWith(gpa, .ascending)
+:::
+>>>
+Mil números sorteados cabem em poucos andares. Os mesmos mil, em ordem, fazem mil andares. E entrar em ordem é o caso mais comum: datas, números de pedido, nomes de uma lista já arrumada.
+A solução é uma árvore que se equilibra sozinha. A da biblioteca se chama `std.Treap`: cada nó ganha um número sorteado, e a árvore se arruma como se eles tivessem entrado naquela ordem sorteada.
+<<<
+:::code Balanced;heightOfBalanced
+:::
+---
+:::run
+heightOfBalanced() < 50
+:::
+>>>
+Quem guarda os nós é você. A biblioteca só cuida das ligações. O próximo episódio mostra por que isso é bom.
+
+## Conferir
+:::run
+$ zig test episode34.zig
+:::
+
+## Precisa mesmo de uma árvore?
+:::ways
+Os dados não mudam | Um array ordenado e busca binária. Menos memória, e mais rápido. | findSorted | findSorted(&.{ 20, 30, 40, 50 }, 40)
+Só acha pela chave | Um mapa.
+Muda, e a ordem importa | Uma árvore equilibrada.
+Não cabe na memória | Árvore B: cada nó tem centenas de chaves, do tamanho de um bloco do disco, e a árvore tem três ou quatro andares. É a que a maioria dos bancos de dados usa.
+:::

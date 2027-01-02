@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Mais rápido, com a mesma resposta
+# Faster, with the same answer
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-44)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-44)
 
-Dez milhões de linhas, cada uma com uma cidade e uma temperatura. Queremos a menor, a maior e a média de cada cidade. Começamos pelo jeito simples e melhoramos em passos, sempre com um número antes e outro depois.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-44)
 
-`episode44.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Ten million lines, each one with a city and a temperature. We want the lowest, the highest and the average of each city. We start with the simple way and improve in steps, always with a number before and another after.
+
+`episode44.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

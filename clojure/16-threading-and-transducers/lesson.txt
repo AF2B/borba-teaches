@@ -1,34 +1,34 @@
-# O cano entre as funções
-topic: Encadear passos
-> Chamadas dentro de chamadas se leem de dentro para fora. As setas `->` e `->>` colocam os passos na ordem em que acontecem, um por linha.
+# The pipe between functions
+topic: Connecting steps
+> Calls inside calls are read from the inside out. The arrows `->` and `->>` put the steps in the order in which they happen, one per line.
 
 :::scene 250 `long-words`
 pipe line 0,110 480,110
 cube a 110 108 split
 cube b 240 108 filter
 cube c 370 108 count
-tag v 110 220 texto :dark
-step Entra um texto | `"strong black coffee now"` chega ao primeiro passo.
-step `split` separa | Saem quatro palavras.
+tag v 110 220 text :dark
+step A text goes in | `"strong black coffee now"` arrives at the first step.
+step `split` separates | Four words come out.
   a :blue
   . v @ 240 220
-  . v = 4 palavras
-step `filter` escolhe | Ficam as que têm mais de 4 letras: três.
+  . v = 4 words
+step `filter` chooses | The ones with more than 4 letters stay: three.
   a :white
   b :blue
   . v @ 370 220
-  . v = 3 palavras
-step `count` conta | Sai o número 3.
+  . v = 3 words
+step `count` counts | The number 3 comes out.
   b :white
   c :blue
   . v = 3 :green
 :::
 <<<
-Com a seta:
+With the arrow:
 :::code long-words
 :::
 ---
-Sem a seta:
+Without the arrow:
 :::code long-words-inside-out
 :::
 >>>
@@ -37,11 +37,11 @@ Sem a seta:
 (long-words-inside-out "strong black coffee now")
 :::
 
-## Duas setas, dois lugares
-A diferença é *onde* o resultado entra no próximo passo.
+## Two arrows, two places
+The difference is *where* the result goes into the next step.
 :::read
--> | Entra como *primeiro* argumento. Para mapas e textos: `assoc`, `update`, `str/replace`.
-->> | Entra como *último* argumento. Para sequências: `map`, `filter`, `reduce`.
+-> | It goes in as the *first* argument. For maps and texts: `assoc`, `update`, `str/replace`.
+->> | It goes in as the *last* argument. For sequences: `map`, `filter`, `reduce`.
 :::
 <<<
 :::code ship
@@ -54,18 +54,18 @@ A diferença é *onde* o resultado entra no próximo passo.
 [(-> 5 (- 3) (* 2)) (->> 5 (- 3) (* 2))]
 :::
 >>>
-`macroexpand-1` mostra o que o compilador recebe: a seta some, e sobram chamadas comuns. Não há custo quando o programa roda. E o lugar importa: um deu 4, o outro deu -4.
+`macroexpand-1` shows what the compiler receives: the arrow is gone, and ordinary calls are left. There is no cost when the program runs. And the place matters: one gave 4, the other gave -4.
 
-## Outras setas
+## Other arrows
 :::ways
-Só se a condição valer | `cond->` pula os passos que não se aplicam. | close-order | (close-order {:total 1000, :coupon 200})
-Parar no `nil` | `some->` não chama o próximo passo se o valor faltar. Episódio 18. | - | (some-> {:a {:b 1}} :a :b inc)
-Escolher o lugar | `as->` dá um nome ao valor que passa. | - | (as-> [1 2 3] items (map inc items) (vec items) (conj items 0))
+Only if the condition holds | `cond->` skips the steps that do not apply. | close-order | (close-order {:total 1000, :coupon 200})
+Stop at `nil` | `some->` does not call the next step if the value is missing. Episode 18. | - | (some-> {:a {:b 1}} :a :b inc)
+Choose the place | `as->` gives a name to the value that goes through. | - | (as-> [1 2 3] items (map inc items) (vec items) (conj items 0))
 :::
 
-## Criar uma função ligando outras
+## Creating a function by connecting others
 <<<
-`comp` junta funções. A da direita roda primeiro, como na matemática.
+`comp` joins functions. The one on the right runs first, as in mathematics.
 :::code clean
 :::
 ---
@@ -75,32 +75,32 @@ Escolher o lugar | `as->` dá um nome ao valor que passa. | - | (as-> [1 2 3] it
 ((juxt min max) 3 9 4)
 :::
 >>>
-`juxt` chama várias funções com os mesmos argumentos e junta as respostas num vetor. Use seta quando você já tem o valor, e `comp` quando quer uma função para usar depois.
+`juxt` calls several functions with the same arguments and gathers the answers in a vector. Use an arrow when you already have the value, and `comp` when you want a function to use later.
 
-## Transducer: o passo sem a coleção
-Cada `map` ou `filter` da seta cria uma sequência no meio do caminho. Chamados *sem a coleção*, eles viram receitas, e `comp` junta tudo numa caminhada só.
-:::scene 290 Duas caminhadas viram uma
-text a 240 25 passo a passo
-tag v 50 75 dados :dark
+## Transducer: the step without the collection
+Each `map` or `filter` in the arrow creates a sequence in the middle of the way. Called *without the collection*, they become recipes, and `comp` joins everything in a single walk.
+:::scene 290 Two walks become one
+text a 240 25 step by step
+tag v 50 75 data :dark
 tag m 175 75 map :dark
-tag s 292 75 meio :red
+tag s 292 75 mid :red
 tag f 420 75 filter :dark
 arrow x 90,75 146,75
 arrow y 204,75 256,75
 arrow z 328,75 372,75
-text b 240 160 com transducer
-tag v2 70 215 dados :dark
+text b 240 160 with a transducer
+tag v2 70 215 data :dark
 tag one 290 215 map + filter :blue
 arrow w 110,215 206,215
-step Com a seta | Entre um passo e outro nasce uma sequência que só existe para o próximo passo consumir.
-step Com transducer | Cada item atravessa todos os passos antes do próximo começar. Nada no meio.
+step With the arrow | Between one step and the next, a sequence is born that exists only for the next step to consume.
+step With a transducer | Each item goes through all the steps before the next one starts. There is nothing in the middle.
   s :ghost
   one :green
 :::
 <<<
 :::code small-even-triples
 :::
-Com transducer, leia o `comp` *de cima para baixo*: o item passa primeiro pelo `map`.
+With a transducer, read the `comp` *from top to bottom*: the item goes through the `map` first.
 ---
 :::run
 (into [] small-even-triples (range))
@@ -108,9 +108,9 @@ Com transducer, leia o `comp` *de cima para baixo*: o item passa primeiro pelo `
 (transduce small-even-triples + 0 (range))
 :::
 >>>
-A mesma receita serviu para montar um vetor, uma sequência e uma soma. E funcionou com uma origem sem fim, porque `take` avisa quando basta.
+The same recipe built a vector, a sequence and a sum. And it worked with an endless source, because `take` says when it is enough.
 :::read
-Medido | Três passos e uma soma em um milhão de números: 19 ms com sequências, 8 ms com transducer.
-Quando usar | Coleção grande, ou receita usada em vários lugares. No resto, a seta é mais fácil de ler.
+Measured | Three steps and a sum over a million numbers: 19 ms with sequences, 8 ms with a transducer.
+When to use it | A large collection, or a recipe used in several places. For the rest, the arrow is easier to read.
 :::
-Medida feita com Clojure 1.12.6 e Java 25 num i5-12400F.
+Measured with Clojure 1.12.6 and Java 25 on an i5-12400F.

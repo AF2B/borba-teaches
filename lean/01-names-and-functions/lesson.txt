@@ -1,17 +1,17 @@
-# Uma linguagem para programar e provar
-topic: Nomes e funções
-> Em Lean você escreve programas e também demonstrações sobre eles, no mesmo arquivo. A primeira metade da série é programar. A segunda é provar. Tudo começa com `def`.
+# One language to program and to prove
+topic: Names and functions
+> In Lean you write programs and also proofs about them, in the same file. The first half of the series is programming. The second is proving. It all starts with `def`.
 
-:::scene 230 Função é máquina, como em Clojure
+:::scene 230 A function is a machine
 pipe in 0,108 185,108
 pipe out 295,108 480,108
 cube machine 240 106 n * 2 | double
 tag -input 0 0 5
 tag -output 0 0 10 :blue
-step Entra um número natural | `double 5` entrega o 5 para a função.
+step A natural number goes in | `double 5` hands the 5 to the function.
   input >> in
   . machine = 5 * 2
-step Sai outro | A mesma entrada dá sempre a mesma saída. Nada fora da função muda.
+step Another comes out | The same input always gives the same output. Nothing outside the function changes.
   machine = n * 2
   output >> out
 :::
@@ -27,70 +27,70 @@ step Sai outro | A mesma entrada dá sempre a mesma saída. Nada fora da funçã
 :::
 >>>
 :::read
-def double | Dá nome a uma definição.
-(n : Nat) | O parâmetro e o tipo dele. `Nat` é número natural: 0, 1, 2...
-: Nat | O tipo da resposta.
-:= n * 2 | A definição. Em Lean é `:=`, porque o `=` fica reservado para *afirmar* igualdade.
-#eval | Calcula e mostra. É um comando para você, não faz parte do programa.
-#check | Mostra o tipo.
+def double | Gives a name to a definition.
+(n : Nat) | The parameter and its type. `Nat` is a natural number: 0, 1, 2...
+: Nat | The type of the answer.
+:= n * 2 | The definition. In Lean it is `:=`, because `=` is reserved for *stating* that two things are equal.
+#eval | Computes and shows. It is a command for you, and not part of the program.
+#check | Shows the type.
 :::
 
-## O que muda em relação a Clojure
+## What looks strange at first
 :::read
-O tipo vem junto do parâmetro | `(n : Nat)`. Em Clojure, o tipo só aparece quando o programa roda.
-Ordem importa | Só dá para usar o que já foi definido acima.
-Os parênteses agrupam | A chamada é `double 5`. Em Clojure, `(double 5)`.
-Toda função precisa terminar | É a garantia que permite provar coisas. Episódio 08.
+The type comes with the parameter | `(n : Nat)`. It is checked before the program runs.
+Order matters | You can use only what was defined above.
+Parentheses only group | The call is `double 5`, without parentheses. They only hold a sum together: `double (2 + 3)`.
+Every function must end | This is the guarantee that lets you prove things. Episode 08.
 :::
-:::scene 220 Estrito: primeiro o argumento
+:::scene 220 Strict: the argument first
 tag call 130 60 double (2 + 3) :dark
 tag -step 130 150 double 5 :blue
 tag -done 370 150 10 :green
 arrow -a 130,80 130,130
 arrow -b 200,150 342,150
-text note 370 60 nada calculado
-step A chamada tem uma conta dentro | Lean é *estrito*, como Clojure: resolve de dentro para fora.
-step Lean calcula o argumento | A soma acontece antes de a função começar.
+text note 370 60 nothing done yet
+step The call has a sum inside | Lean is *strict*: it solves from the inside out.
+step Lean computes the argument | The sum happens before the function starts.
   show a step
-  . note = soma pronta
-step E só então chama | Não há promessa guardada na memória. O custo aparece onde você escreveu.
+  . note = sum done
+step And only then it calls | No promise is kept in memory. The cost shows up where you wrote it.
   show b
   . show done
 :::
 
-## Formas de criar
+## Ways to create them
 :::ways
-Valor com nome | O tipo depois dos dois pontos. | price
-Nome local | `let` vale só dentro da definição. | total | #eval total
-Função | Parâmetros entre parênteses. | add
-Função sem nome | O `fn` do Clojure se chama `fun`. | - | #eval (fun n => n * 2 + 1) 5
-Um ponto no lugar do parâmetro | `·` marca onde o argumento entra. | - | #eval [1, 2, 3].map (· * 2)
-Só uma parte dos argumentos | Sobra uma função, à espera do resto. | addThree | #eval addThree 4
-Juntar duas | O `∘` é o `comp` do Clojure. Digite `\comp`. | addThenDouble | #eval addThenDouble 4
+Named value | The type after the colon. | price
+Local name | `let` works only inside the definition. | total | #eval total
+Function | Parameters in parentheses. | add
+Function without a name | It starts with `fun`. | - | #eval (fun n => n * 2 + 1) 5
+A dot in the place of the parameter | `·` marks where the argument goes in. | - | #eval [1, 2, 3].map (· * 2)
+Only some of the arguments | What is left is a function, waiting for the rest. | addThree | #eval addThree 4
+Joining two | `f ∘ g` applies `g` and then `f`. Type `\comp`. | addThenDouble | #eval addThenDouble 4
 :::
-Símbolos como `→` se digitam no editor com barra e nome: `\to`, `\comp`, `\forall`.
+You type symbols like `→` in the editor with a backslash and a name: `\to`, `\comp`, `\forall`.
 
-## Por baixo dos panos: três leitores
-:::scene 250 Do texto à garantia
+## Under the hood: three readers
+:::scene 250 From text to guarantee
 tag text 55 110 def ... :dark
-cube elab 175 110 | elaborador
-cube kernel 305 110 | núcleo
-tag -ok 425 45 aceito :green
-tag -c 418 175 código C :blue
+cube elab 175 110 | elaborator
+cube kernel 305 110 | kernel
+tag -ok 425 45 valid :green
+tag -c 418 175 C code :blue
 arrow a 108,110 118,110
 arrow b 232,110 248,110
 arrow -d 362,95 400,66
 arrow -e 362,130 400,155
-step O elaborador completa | Descobre tipos que você não escreveu e monta o termo completo.
+step The elaborator completes it | It finds the types that you did not write and builds the complete term.
   text :blue
-step O núcleo confere | Um programa pequeno verifica cada termo. É nele que se confia, também nas provas.
+step The kernel checks it | A small program verifies each term. It is the one you trust, in proofs too.
   show d
   . show ok
-step O compilador gera código | Para rodar de verdade, a definição vira C e depois um executável.
+step The compiler writes code | To really run, the definition becomes C and then a program.
   show e
   . show c
 :::
-Definir o mesmo nome duas vezes é erro. Em Clojure, a segunda definição tomaria o lugar da primeira:
+Defining the same name twice is an error:
 :::run
 !def price : Nat := 12
 :::

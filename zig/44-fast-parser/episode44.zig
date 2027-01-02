@@ -212,7 +212,7 @@ pub fn inventText(allocator: Allocator, lines: usize) Allocator.Error![]u8 {
 fn showReport(report: Report, writer: *Io.Writer) Io.Writer.Error!void {
     for (report.keys(), report.values()) |city, stats| {
         const mean = @as(f64, @floatFromInt(stats.sum)) / @as(f64, @floatFromInt(stats.count));
-        try writer.print("{s}: {d} medidas, média {d:.1}\n", .{ city, stats.count, mean / 10 });
+        try writer.print("{s}: {d} readings, average {d:.1}\n", .{ city, stats.count, mean / 10 });
     }
 }
 

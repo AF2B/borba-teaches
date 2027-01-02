@@ -1,10 +1,10 @@
-# Mais rápido, com a mesma resposta
-topic: Um leitor veloz
-> Dez milhões de linhas, cada uma com uma cidade e uma temperatura. Queremos a menor, a maior e a média de cada cidade. Começamos pelo jeito simples e melhoramos em passos, sempre com um número antes e outro depois.
+# Faster, with the same answer
+topic: A fast reader
+> Ten million lines, each one with a city and a temperature. We want the lowest, the highest and the average of each city. We start with the simple way and improve in steps, always with a number before and another after.
 
-:::scene 290 Cada linha vira um número na conta
+:::scene 290 Each line becomes a number in the sum
 tag t 110 60 natal;-1.5 :dark
-cube r 110 180 linha | ler
+cube r 110 180 line | read
 tag -c 250 130 natal :blue
 tag -n 250 230 -15 :blue
 frame m 340 60 120 190 report
@@ -13,15 +13,15 @@ tag -s2 400 190 natal :green
 arrow a 110,80 110,116
 arrow -b 184,154 212,144
 arrow -d 184,206 222,216
-step Uma linha de texto | O nome, um ponto e vírgula, e um número com uma casa.
-step Duas partes | O número vira décimos inteiros: -1.5 é -15. Somar inteiros não perde nada.
+step A line of text | The name, a semicolon, and a number with one decimal digit.
+step Two parts | The number becomes whole tenths: -1.5 is -15. Adding integers loses nothing.
   show b d
   . show c n
-step A conta daquela cidade | Menor, maior, soma e quantidade. A média só se calcula no fim.
+step The record of that city | Lowest, highest, sum and count. The average is computed only at the end.
   . show s2
 :::
 
-## Primeiro, o simples
+## First, the simple way
 <<<
 :::code Stats;Report;readSimple;readWith;tenthsByLibrary
 :::
@@ -33,14 +33,14 @@ var report = try readSimple(gpa, "recife;27.4\nnatal;29.0\nrecife;25.1\n");
 readSimple(gpa, "recife\n")
 :::
 :::read
-report | Aponta para os nomes dentro do texto, sem copiar nada. O texto precisa viver mais que ele.
-getOrPut | Uma busca só, para achar ou criar.
-comptime tenthsOf | A função que lê o número entra na compilação. Assim os dois primeiros leitores dividem o mesmo código.
+report | Points to the names inside the text, without copying anything. The text has to live longer than it does.
+getOrPut | A single search, to find or to create.
+comptime tenthsOf | The function that reads the number comes in while compiling. This way the first two readers share the same code.
 :::
-376 ms para 136 MB de texto. São 37 nanossegundos por linha, e já é rápido. O simples bem feito costuma ser.
+376 ms for 136 MB of text. That is 37 nanoseconds per line, and it is already fast. Simple code done well usually is.
 >>>
 
-## Um palpite razoável, e quase errado
+## A reasonable guess, and almost wrong
 <<<
 :::code readDigits;tenthsByHand
 :::
@@ -50,31 +50,31 @@ tenthsByHand("-1.5")
 tenthsByHand("27.4")
 tenthsByHand("1,5")
 :::
-`parseFloat` aceita qualquer número, em muitos formatos. O nosso arquivo só tem um. Ler na mão deveria ganhar muito.
-Ganhou pouco: 352 ms. O palpite fazia sentido, e a causa era outra.
+`parseFloat` accepts any number, in many formats. Our file has only one. Reading it by hand should gain a lot.
+It gained little: 352 ms. The guess made sense, and the cause was another one.
 >>>
 
-## Perguntar para quem sabe
-:::scene 300 O processador aposta
-tag q 130 60 um ou dois? :dark
+## Asking the one who knows
+:::scene 300 The processor bets
+tag q 130 60 one or two? :dark
 tag a 130 150 um :blue
-tag b 130 230 dois :blue
-tag -g 340 150 aposta: um :ghost
-tag -r 340 230 era dois :red
-text n 360 60 um desvio
-step Um `if` no meio do caminho | O processador não espera a resposta. Ele aposta num lado e segue adiante.
-  n = uma aposta
-step Se acertar, não custou nada | Com um padrão, ele acerta quase sempre.
+tag b 130 230 two :blue
+tag -g 340 150 bet: one :ghost
+tag -r 340 230 it was two :red
+text n 360 60 a branch
+step An `if` in the middle of the path | The processor does not wait for the answer. It bets on one side and goes ahead.
+  n = a bet
+step If it is right, it cost nothing | With a pattern, it is right almost always.
   show g
   . a :green
-step Se errar, joga tudo fora | E recomeça pelo outro lado. Com dados sorteados, ele erra muito.
+step If it is wrong, it throws everything away | And starts over on the other side. With random data, it is wrong a lot.
   show r
   . b :red
   . a :ghost
 :::
-No Linux, `perf record ./programa` anota onde o tempo passa, e `perf report` mostra. Com `perf record -e branch-misses`, ele anota onde as apostas falharam. Quase metade estava no laço que separa a linha e lê o número. O sinal existe ou não, e os dígitos são um ou dois: cada pergunta dessas é uma aposta.
+On Linux, `perf record ./program` notes where the time goes, and `perf report` shows it. With `perf record -e branch-misses`, it notes where the bets failed. Almost half of them were in the loop that splits the line and reads the number. The sign is there or not, and the digits are one or two: each of these questions is a bet.
 
-## Trocar a pergunta por uma conta
+## Changing the question for a calculation
 <<<
 :::code numberAt;valueOf
 :::
@@ -85,28 +85,28 @@ numberAt("27.4\nrecife")
 numberAt("1,5")
 :::
 :::read
-@intFromBool | Sim vale 1, não vale 0. O sinal e a quantidade de dígitos viram números.
-tens * two_digits | Com um dígito só, a dezena é multiplicada por zero.
-size | O tamanho sai da mesma conta. Ninguém precisa procurar o fim da linha.
-if (wrong) | Ainda é uma aposta, mas o arquivo quase nunca está errado, e ela quase sempre acerta.
+@intFromBool | Yes is worth 1, no is worth 0. The sign and the number of digits become numbers.
+tens * two_digits | With only one digit, the tens are multiplied by zero.
+size | The length comes out of the same calculation. Nobody has to look for the end of the line.
+if (wrong) | It is still a bet, but the file is almost never wrong, so the bet is almost always right.
 :::
-253 ms. A diferença entre a primeira versão e esta, em cinco voltas, foi de 28 milhões de apostas erradas a menos.
+253 ms. The difference between the first version and this one, in five rounds, was 28 million fewer wrong bets.
 >>>
 
-## Dividir o texto
-:::scene 280 Cortar no fim de uma linha
+## Splitting the text
+:::scene 280 Cutting at the end of a line
 pipe p 40,110 440,110
-text l 130 60 texto
-tag -c 232 110 corte :red
-tag -a 120 200 parte 1 :blue
-tag -b 340 200 parte 2 :green
-text -n 240 255 duas threads, nenhuma linha partida
-step Cortar no meio pode partir uma linha | Uma cidade de um lado, a temperatura do outro.
+text l 130 60 text
+tag -c 232 110 cut :red
+tag -a 120 200 part 1 :blue
+tag -b 340 200 part 2 :green
+text -n 240 255 two threads, no broken line
+step Cutting in the middle can break a line | A city on one side, the temperature on the other.
   show c
-step Ande até o próximo fim de linha | O corte vai para lá. Cada linha fica inteira numa parte só.
+step Walk to the next end of line | The cut goes there. Each line stays whole in a single part.
   c @ 290 110
   . c :green
-step Cada thread faz o seu relatório | No fim, os relatórios são somados.
+step Each thread makes its own report | At the end, the reports are added up.
   hide c
   . show a b n
 :::
@@ -120,19 +120,19 @@ var report = try readTogether(gpa, io, "recife;27.4\nnatal;29.0\nrecife;25.1\n")
  defer report.deinit(gpa);
  report.get("recife").?
 :::
-46 ms com seis threads, num processador de seis núcleos: cinco vezes e meia mais rápido que uma.
+46 ms with six threads, on a processor with six cores: five and a half times faster than one.
 >>>
 
-## O caminho inteiro
+## The whole way
 :::read
 readSimple | 376 ms
 readDigits | 352 ms
 readSteady | 253 ms
 readTogether | 46 ms
 :::
-Medido num Intel i5-12400F, com `zig run -O ReleaseFast bench.zig`. Oito vezes, no total. Mais da metade do ganho veio de usar os núcleos que estavam parados, e isso só foi fácil porque nenhuma parte dependia da outra.
+Measured on an Intel i5-12400F, with `zig run -O ReleaseFast bench.zig`. Eight times, in total. More than half of the gain came from using the cores that were idle, and that was easy only because no part depended on another.
 
-## A resposta nunca mudou
+## The answer never changed
 <<<
 :::code "both readers agree on every number that the file can have";"the four versions give the same report"
 :::
@@ -141,10 +141,10 @@ Medido num Intel i5-12400F, com `zig run -O ReleaseFast bench.zig`. Oito vezes, 
 $ zig test episode44.zig
 :::
 >>>
-Só existem 1999 temperaturas possíveis nesse formato, então o teste confere todas. Quando o conjunto é pequeno, não escolha exemplos: teste tudo.
+There are only 1999 possible temperatures in this format, so the test checks them all. When the set is small, do not choose examples: test everything.
 
-## Valeu a pena?
+## Was it worth it?
 :::ways
-Um relatório por dia | Não. Fique com a primeira versão: 20 linhas que qualquer um entende.
-Mil vezes por hora | Sim. E deixe a versão simples no projeto, como gabarito do teste.
+One report a day | No. Keep the first version: 20 lines that anyone understands.
+A thousand times an hour | Yes. And leave the simple version in the project, as the answer sheet for the test.
 :::

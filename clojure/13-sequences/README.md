@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Uma interface para percorrer tudo
+# One interface to walk through everything
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-13)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-13)
 
-Vetor, lista, mapa, conjunto, texto, arquivo: todos viram uma *sequência*, com um primeiro e um resto. Por isso as mesmas funções servem para todos.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-13)
 
-`episode13.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Vector, list, map, set, text, file: they all become a *sequence*, with a first and a rest. That is why the same functions work for all of them.
+
+`episode13.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

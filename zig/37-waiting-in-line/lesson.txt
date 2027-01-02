@@ -1,32 +1,32 @@
-# Dormir até ser chamado
-topic: Esperar a vez
-> O mutex resolve quem mexe primeiro. Faltam três perguntas: como esperar até que algo aconteça, como limitar quantos entram, e como duas tarefas acabam esperando uma pela outra para sempre.
+# Sleep until called
+topic: Waiting in line
+> The mutex settles who goes first. Three questions are left: how to wait until something happens, how to limit how many get in, and how two tasks end up waiting for each other forever.
 
-:::scene 300 A fila está cheia
+:::scene 300 The queue is full
 tag p 75 110 put :dark
 frame q 170 65 140 90 Channel
 tag a 205 115 1 :blue
 tag b 265 115 2 :blue
 tag c 410 110 take :dark
-text n 240 200 2 lugares, 2 ocupados
-text -z 75 155 dorme
+text n 240 200 2 places, 2 taken
+text -z 75 155 sleeps
 arrow i 110,110 164,110
 arrow o 316,110 372,110
-step Não há lugar | Ficar olhando sem parar gastaria um núcleo inteiro para nada.
+step There is no room | Looking without a pause would spend a whole core for nothing.
   . p :red
-step Ele dorme | `wait` solta o mutex enquanto dorme. Senão, ninguém conseguiria tirar nada.
+step It sleeps | `wait` releases the mutex while it sleeps. Otherwise, nobody could take anything out.
   show z
   . p :ghost
-step Alguém tira um e avisa | `signal` acorda um dos que dormem.
+step Someone takes one and says so | `signal` wakes one of the sleepers.
   hide a
   c :green
   . n = signal
-step Acorda e confere de novo | O mutex volta a ser dele. Se ainda houver lugar, põe o seu.
+step It wakes up and checks again | The mutex is its own again. If there is still room, it puts its item.
   hide z
   p :dark
   . a = 3
   . show a
-  . n = 3 entrou
+  . n = 3 went in
 :::
 <<<
 :::code Channel
@@ -36,33 +36,33 @@ step Acorda e confere de novo | O mutex volta a ser dele. Se ainda houver lugar,
 sumThrough(io, 100)
 :::
 :::read
-while, e não if | Entre o aviso e o acordar, outra tarefa pode ter tomado o lugar. Por isso a pergunta se repete.
-not_full e not_empty | Uma condição para cada motivo de dormir. Cada um acorda quem interessa.
-signal, broadcast | Acorda um, ou acorda todos.
-defer unlock | O mutex é solto em qualquer saída, também se a espera for cancelada.
+while, and not if | Between the signal and the waking, another task may have taken the place. That is why the question is repeated.
+not_full and not_empty | One condition for each reason to sleep. Each one wakes whoever is interested.
+signal, broadcast | Wakes one, or wakes all.
+defer unlock | The mutex is released on any way out, also if the wait is canceled.
 :::
 >>>
-Esta é a fila circular do episódio 31, com alguém para esperar. `Io.Queue`, do episódio 27, é a versão pronta.
+This is the ring buffer of episode 31, with a way to wait. `Io.Queue`, from episode 27, is the ready version.
 
-## Esperar em círculo
-:::scene 320 Cada um com o que o outro quer
+## Waiting in a circle
+:::scene 320 Each one holds what the other wants
 tag a 90 70 A :blue
 tag l 390 70 left :ghost
 tag b 390 250 B :green
 tag r 90 250 right :ghost
-text n 240 160 sentidos opostos
+text n 240 160 opposite ways
 arrow -al 116,70 348,70
 arrow -br 364,250 136,250
 arrow -ar 90,92 90,228
 arrow -bl 390,228 390,92
-step A leva da esquerda, e tranca `left` | Falta trancar `right`.
+step A takes from the left, and locks `left` | It still has to lock `right`.
   show al
   . l :blue
-step B leva da direita, e tranca `right` | Falta trancar `left`.
+step B takes from the right, and locks `right` | It still has to lock `left`.
   show br
   . r :green
-step Agora ninguém anda | A espera por `right`, e B espera por `left`. Nenhum solta o que tem.
-  n = um círculo
+step Now nobody moves | A waits for `right`, and B waits for `left`. Neither lets go of what it has.
+  n = a circle
   . show ar bl
   . a :red
   . b :red
@@ -79,14 +79,14 @@ var left: Shelf = .{ .boxes = 1 };
  .{ answer, left.boxes, right.boxes }
 :::
 :::read
-deadlock | O nome dessa espera em círculo. Nada falha e nada termina.
-@intFromPtr(from) < @intFromPtr(to) | Uma ordem qualquer, desde que igual para todos. Quem tranca sempre na mesma ordem não forma círculo.
-assert(from != to) | Trancar duas vezes o mesmo mutex é esperar por si mesmo.
+deadlock | The name of this wait in a circle. Nothing fails and nothing ends.
+@intFromPtr(from) < @intFromPtr(to) | Any order, as long as it is the same for everyone. Whoever always locks in the same order makes no circle.
+assert(from != to) | Locking the same mutex twice is waiting for yourself.
 :::
 >>>
-Duas regras evitam quase todos os casos: uma ordem fixa para trancar, e nunca esperar por rede ou disco com um mutex trancado.
+Two rules avoid almost every case: a fixed order for locking, and never waiting for network or disk with a locked mutex.
 
-## Só alguns por vez
+## Only a few at a time
 <<<
 :::code Meter;mostInside
 :::
@@ -96,9 +96,9 @@ try mostInside(io, 12, 3) <= 3
 mostInside(io, 12, 1)
 :::
 >>>
-`Io.Semaphore` é uma caixa de senhas. `wait` pega uma, `post` devolve. Com três senhas, doze tarefas passam, mas nunca mais de três juntas. Serve para não abrir mil conexões de uma vez. Com uma senha só, vira um mutex.
+`Io.Semaphore` is a box of tickets. `wait` takes one, `post` gives it back. With three tickets, twelve tasks get through, but never more than three together. It is good for not opening a thousand connections at once. With a single ticket, it becomes a mutex.
 
-## Conferir
+## Checking
 <<<
 :::code "no box is lost, and nobody gets stuck";"the queue loses nothing"
 :::
@@ -107,11 +107,11 @@ mostInside(io, 12, 1)
 $ zig test episode37.zig
 :::
 >>>
-As caixas mudam de lugar milhares de vezes, e o total continua 100. Se houvesse deadlock, o teste nunca terminaria.
+The boxes change place thousands of times, and the total is still 100. If there were a deadlock, the test would never end.
 
-## Parentes
+## Relatives
 :::read
-Io.Event | Uma bandeira. Quem chega antes dorme, e quem chega depois passa direto.
-Io.RwLock | Muitos leem ao mesmo tempo, e só um escreve. Só compensa quando a leitura é demorada e a escrita é rara.
-tryLock | Tenta, e responde na hora se conseguiu.
+Io.Event | A flag. Whoever arrives before it sleeps, and whoever arrives after it goes straight through.
+Io.RwLock | Many read at the same time, and only one writes. It pays off only when reading takes long and writing is rare.
+tryLock | Tries, and answers at once whether it got it.
 :::

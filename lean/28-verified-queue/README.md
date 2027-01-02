@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# O programa e a prova de que ele está certo
+# The program and the proof that it is right
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-28)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-28)
 
-Uma fila rápida usa duas listas, e é fácil errar nela. Aqui, a versão rápida é comparada com uma versão óbvia, e Lean garante que as duas sempre concordam.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-28)
 
-`Episode28.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A fast queue uses two lists, and it is easy to get it wrong. Here, the fast version is compared with an obvious version, and Lean guarantees that the two always agree.
+
+`Episode28.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

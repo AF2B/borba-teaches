@@ -1,42 +1,42 @@
-# Um programa inteiro, com tudo o que você aprendeu
-topic: Projeto final
-> Ler um arquivo de pedidos, recusar as linhas ruins com motivo, somar por cliente e conferir que nenhum centavo sumiu.
+# A whole program, with everything you learned
+topic: Final project
+> Read a file of orders, refuse the bad lines with a reason, add by customer and check that no cent disappeared.
 
-:::scene 300 O caminho de um pedido
-frame edge 10 45 460 235 borda: -main
-frame core 95 85 290 170 núcleo puro
+:::scene 300 The path of an order
+frame edge 10 45 460 235 edge: -main
+frame core 95 85 278 170 pure core
 tag file 52 170 csv :dark
-tag parse 135 170 ler :dark
-tag sum 212 170 somar :dark
-tag write 318 170 mostrar :dark
-tag out 428 170 tela :dark
+tag parse 135 170 read :dark
+tag sum 212 170 add :dark
+tag write 316 170 show :dark
+tag out 424 170 text :dark
 arrow -bad 135,190 135,222
-text -no 150 238 recusas :red
-step O arquivo chega cru | `-main` abre o arquivo e entrega as linhas. É a única função que toca o mundo.
+text -no 150 238 refusals :red
+step The file arrives raw | `-main` opens the file and hands over the lines. It is the only function that touches the world.
   file :blue
-step Cada linha é conferida | Vira um pedido, ou uma recusa com o número da linha e o motivo.
+step Each line is checked | It becomes an order, or a refusal with the line number and the reason.
   file :dark
   parse :blue
   . show no bad
-step Os pedidos bons são somados | Um mapa de cliente para total. O dinheiro é inteiro, em centavos.
+step The good orders are added | A map from customer to total. Money is an integer, in cents.
   parse :dark
   sum :blue
-step O relatório sai como texto | Só no fim a borda imprime. Todo o miolo pode ser testado sem arquivo.
+step The report comes out as text | Only at the end does the edge print. The whole inside can be tested without a file.
   sum :dark
   write :blue
   . out :blue
 :::
 
-## A forma dos dados primeiro
-Antes das funções, decida com que dados elas conversam.
+## The shape of the data first
+Before the functions, decide which data they talk with.
 :::read
-{:customer "ana", :cents 1250} | Um pedido.
-{:ok pedido} | A linha foi aceita.
-{:error {:line 3, :reason :no-customer}} | A linha foi recusada, e por quê.
-{:orders [...], :refusals [...]} | O arquivo inteiro, separado.
+{:customer "ana", :cents 1250} | One order.
+{:ok order} | The line was accepted.
+{:error {:line 3, :reason :no-customer}} | The line was refused, and why.
+{:orders [...], :refusals [...]} | The whole file, separated.
 :::
 
-## Ler sem perder nada
+## Reading without losing anything
 <<<
 :::code parse-order;parse-all
 :::
@@ -51,9 +51,9 @@ Antes das funções, decida com que dados elas conversam.
 (parse-order 7 "bia, 99999999999999999999")
 :::
 >>>
-Repare que não existe “linha ignorada”. O que não vira pedido aparece no relatório, com o motivo. E o número grande demais é recusado, porque `parse-long` devolve `nil` quando o valor não cabe.
+Notice that there is no “ignored line”. What does not become an order shows up in the report, with the reason. And the number that is too large is refused, because `parse-long` returns `nil` when the value does not fit.
 
-## A regra cabe numa linha
+## The rule fits in one line
 <<<
 :::code totals
 :::
@@ -61,10 +61,10 @@ Repare que não existe “linha ignorada”. O que não vira pedido aparece no r
 :::code report;explain
 :::
 >>>
-O `sorted-map` deixa os clientes sempre na mesma ordem. Um relatório que muda de ordem a cada vez não pode ser comparado com o de ontem.
+The `sorted-map` leaves the customers always in the same order. A report that changes its order each time cannot be compared with the one from yesterday.
 
-## Conferir a regra, não o exemplo
-:::scene 240 Conservação: as partes somam o todo
+## Checking the rule, not the example
+:::scene 240 Conservation: the parts add up to the whole
 tag a 60 60 ana 1250 :dark
 tag b 60 110 bia 300 :dark
 tag c 60 160 ana 990 :dark
@@ -76,13 +76,13 @@ text -eq 205 215 = :green
 arrow -p 124,75 172,82
 arrow -q 118,115 176,136
 arrow -s 118,155 172,100
-step Os pedidos entram | Somando direto, dá 2540 centavos.
+step The orders go in | Adding directly gives 2540 cents.
   show l
-step Os totais por cliente | Agrupados e somados, precisam dar o mesmo.
+step The totals by customer | Grouped and added, they have to give the same.
   show p q s
   . show x y
   . show r
-step Vale para qualquer lista | Se um agrupamento perder ou repetir um pedido, os dois lados ficam diferentes.
+step It holds for any list | If a grouping loses or repeats an order, the two sides become different.
   show eq
 :::
 <<<
@@ -94,16 +94,16 @@ step Vale para qualquer lista | Se um agrupamento perder ou repetir um pedido, o
 (every? conserves-money? small-cases)
 :::
 >>>
-São todas as listas de até três pedidos, com dois clientes e três valores: 259 casos. É um teste *exaustivo* nesse tamanho, não uma prova para todos os tamanhos. A série de Lean mostra como provar.
+These are all the lists of up to three orders, with two customers and three values: 259 cases. It is an *exhaustive* test at this size, not a proof for all sizes. The Lean series shows how to prove.
 
-## O que você já sabe fazer
+## What you already know how to do
 :::read
-Modelar | Mapas, vetores, conjuntos, keywords, spec na entrada.
-Transformar | `map`, `filter`, `reduce`, setas, transducers.
-Tratar falha | `nil` para ausência, mapa de erro com motivo, exceção na borda.
-Abrir para casos novos | Multimétodos e protocolos.
-Lidar com o tempo | Atom, future, transação.
-Falar com o mundo | Efeitos na borda, núcleo puro, Java quando precisar.
-Organizar | Namespaces, `deps.edn`, testes de exemplo e de propriedade.
+Model | Maps, vectors, sets, keywords, spec at the entrance.
+Transform | `map`, `filter`, `reduce`, arrows, transducers.
+Handle failure | `nil` for absence, an error map with a reason, an exception at the edge.
+Open to new cases | Multimethods and protocols.
+Deal with time | Atom, future, transaction.
+Talk to the world | Effects at the edge, a pure core, Java when you need it.
+Organize | Namespaces, `deps.edn`, tests by example and by property.
 :::
-O próximo passo está no [roadmap](#roadmap).
+The next step is in the [roadmap](#roadmap).

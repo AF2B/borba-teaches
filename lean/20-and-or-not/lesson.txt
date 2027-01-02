@@ -1,28 +1,28 @@
-# Montar e desmontar afirmações
-topic: E, ou, não
-> Cada palavra da lógica tem dois lados: como *provar* e como *usar*. Decorar essa tabela pequena resolve boa parte das provas do dia a dia.
+# Build statements and take them apart
+topic: And, or, not
+> Each word of logic has two sides: how to *prove* it and how to *use* it. Learning this small table by heart solves a good part of everyday proofs.
 
 :::read
-p ∧ q | *Provar*: `constructor`, e prova cada lado. *Usar*: `h.1` e `h.2`. Digite `\and`.
-p ∨ q | *Provar*: escolha um lado, `Or.inl` ou `Or.inr`. *Usar*: `cases`, e responda para os dois. Digite `\or`.
-¬p | *Provar*: suponha `p` e chegue a um absurdo. *Usar*: dê a ela uma prova de `p`. Digite `\not`.
-p ↔ q | *Provar*: as duas direções. *Usar*: `h.mp` e `h.mpr`. Digite `\iff`.
+p ∧ q | *Prove*: `constructor`, and prove each side. *Use*: `h.1` and `h.2`. Type `\and`.
+p ∨ q | *Prove*: choose a side, `Or.inl` or `Or.inr`. *Use*: `cases`, and answer for both. Type `\or`.
+¬p | *Prove*: suppose `p` and get to something absurd. *Use*: give it a proof of `p`. Type `\not`.
+p ↔ q | *Prove*: both directions. *Use*: `h.mp` and `h.mpr`. Type `\iff`.
 :::
 
-## E: as duas partes
+## And: both parts
 :::scene 260 `swap_and`
-frame have 20 60 200 100 tenho
+frame have 20 60 200 100 I have
 text h 120 115 p ∧ q
-frame -g1 260 30 200 80 falta 1
+frame -g1 260 30 200 80 missing 1
 text -t1 360 80 q
-frame -g2 260 140 200 80 falta 2
+frame -g2 260 140 200 80 missing 2
 text -t2 360 190 p
 text g 360 115 q ∧ p
-step Uma prova de `p ∧ q` | Ela traz as duas provas juntas.
-step `constructor` divide o objetivo | Agora são duas metas, e cada uma tem o seu bloco, marcado com `·`.
+step A proof of `p ∧ q` | It brings both proofs together.
+step `constructor` splits the goal | Now there are two goals, and each one has its own block, marked with `·`.
   hide g
   . show g1 t1 g2 t2
-step Cada uma sai de um lado | `both.2` prova `q`. `both.1` prova `p`.
+step Each one comes from one side | `both.2` proves `q`. `both.1` proves `p`.
   t1 = both.2 :green
   . t2 = both.1 :green
 :::
@@ -39,7 +39,7 @@ example (p q : Prop) (both : p ∧ q) : q ∧ p := by
 :::
 >>>
 
-## Ou: um dos lados, sem saber qual
+## Or: one of the sides, without knowing which
 :::scene 260 `swap_or`
 tag h 85 120 p ∨ q :dark
 tag -a 220 60 hp : p :blue
@@ -50,11 +50,11 @@ arrow -x 115,100 166,72
 arrow -y 115,140 166,168
 arrow -z 274,60 310,60
 arrow -w 274,180 310,180
-step Alguém garante um dos dois | Mas não diz qual. Você precisa estar pronto para ambos.
-step `cases` abre os casos | Em cada um, você ganha o fato correspondente.
+step Someone guarantees one of the two | But does not say which. You need to be ready for both.
+step `cases` opens the cases | In each one, you gain the matching fact.
   show x y
   . show a b
-step Responda nos dois | Se veio `p`, prove o lado direito de `q ∨ p`. Se veio `q`, o esquerdo.
+step Answer in both | If `p` came, prove the right side of `q ∨ p`. If `q` came, the left one.
   show z w
   . show c d
 :::
@@ -71,10 +71,10 @@ example : 2 = 3 ∨ 2 < 3 := by
   | inl hp => exact hp
 :::
 >>>
-É o `match` sobre um tipo de dois construtores. Por isso faltar um caso é erro.
+It is the `match` on a type with two constructors. That is why a missing case is an error.
 
-## Não: chegar ao absurdo
-`¬p` é uma abreviação de `p → False`. E `False` é o tipo sem nenhum valor. Provar `¬p` é mostrar que `p` levaria ao impossível.
+## Not: getting to the absurd
+`¬p` is short for `p → False`. And `False` is the type without any value. Proving `¬p` is showing that `p` would lead to the impossible.
 <<<
 :::code contrapositive;no_contradiction
 :::
@@ -84,10 +84,10 @@ example : ¬(2 = 3) := by decide
 example (p : Prop) (h : False) : p := h.elim
 example (p q : Prop) (hp : p) (no : ¬p) : q := absurd hp no
 :::
-De um absurdo sai qualquer coisa. Por isso um sistema com *uma* contradição não serve para nada: tudo teria prova.
+From something absurd, anything follows. That is why a system with *one* contradiction is good for nothing: everything would have a proof.
 >>>
 
-## Se e somente se
+## If and only if
 <<<
 :::code and_comm_iff
 :::
@@ -101,8 +101,8 @@ example (a : Nat) : a = 0 ↔ a < 1 := by
 :::
 >>>
 
-## Todo enunciado é verdadeiro ou falso?
-Na lógica clássica, sim. Mas saber que um dos dois vale não diz *qual*. Lean registra quando você usa essa regra.
+## Is every statement true or false?
+In classical logic, yes. But knowing that one of the two holds does not say *which*. Lean records it when you use this rule.
 <<<
 :::code double_negation
 :::
@@ -113,15 +113,15 @@ Na lógica clássica, sim. Mas saber que um dos dois vale não diz *qual*. Lean 
 :::
 >>>
 :::scene 200 `by_cases hp : p`
-tag q 85 100 p vale? :dark
+tag q 85 100 p holds? :dark
 tag a 260 50 hp : p :green
 tag b 260 150 hp : ¬p :red
-text c 400 50 pronto
-text -d 400 150 absurdo
+text c 400 50 done
+text -d 400 150 absurd
 arrow x 147,85 202,62
 arrow y 147,115 194,138
-step Dois casos | Ou `p` vale, ou não vale. Você trata os dois.
-step No segundo, há contradição | Tenho `¬p` e tenho `¬¬p`. Os dois juntos são impossíveis, então esse caso não acontece.
+step Two cases | Either `p` holds, or it does not. You handle both.
+step In the second one, there is a contradiction | I have `¬p` and I have `¬¬p`. The two together are impossible, so this case does not happen.
   show d
 :::
-`by_cases` usa a regra clássica quando `p` é qualquer afirmação. É aceito em matemática e em verificação de programas. A lista de axiomas só deixa à vista em que você se apoiou, como o episódio 29 explica.
+`by_cases` uses the classical rule when `p` is any statement. It is accepted in mathematics and in program verification. The list of axioms only keeps in sight what you relied on, as episode 29 explains.

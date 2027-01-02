@@ -1,0 +1,112 @@
+# Uma janela para a memória
+topic: Slices
+> Uma slice não guarda itens: guarda o endereço do primeiro e quantos são. Com ela, a mesma função serve para qualquer tamanho, e ninguém copia nada.
+
+:::scene 270 `scores[1..4]`
+tag a 100 70 7 :dark
+tag b 170 70 3 :dark
+tag c 240 70 9 :dark
+tag d 310 70 5 :dark
+tag e 380 70 8 :dark
+frame -w 140 42 200 56
+tag -ptr 170 200 endereço :blue
+tag -len 310 200 len = 3 :blue
+arrow -go 170,180 170,102
+step Cinco números na memória | O array `scores` é dono deles.
+step Uma janela sobre três | Começa no índice 1 e para antes do 4.
+  show w
+step A slice são dois números | O endereço do primeiro item e o tamanho. Nada foi copiado.
+  show ptr len
+  . show go
+:::
+<<<
+:::code sum;middle
+:::
+---
+:::run
+sum(&scores)
+scores[1..4]
+sum(scores[1..4])
+middle(&scores)
+@sizeOf([]const u32)
+:::
+>>>
+:::read
+[]const u32 | Slice para ler. É o tipo certo para receber uma lista.
+[]u32 | Slice que também escreve.
+&scores | O endereço do array vira slice sozinho: o tamanho já é conhecido.
+numbers.len | Quantos itens. Aqui o tamanho só se sabe ao rodar.
+:::
+
+## Formas de recortar
+:::ways
+Do início ao fim | O início entra, o fim não. | - | scores[1..3]
+Do índice em diante | Sem o fim, vai até o último. | - | scores[3..]
+Os primeiros | Começa em 0. | firstHalf | firstHalf(&scores)
+A partir de um ponto, tantos itens | Dois recortes em seguida: pula 2, pega 2. | - | scores[2..][0..2]
+Vazia | Tamanho zero é válido. | - | sum(&.{})
+Uma lista escrita na hora | `&.{ ... }` cria e já entrega. | - | sum(&.{ 1, 2, 3 })
+:::
+
+## Fora da janela
+O índice é conferido com o tamanho da slice, não com o do array que está atrás.
+:::run
+!middle(&scores)[3]
+!var limit: usize = 9;
+ limit += 1;
+ sum(scores[0..limit])
+:::
+
+## Duas janelas, a mesma memória
+:::scene 250 Escrever numa aparece na outra
+tag a 100 125 0 :dark
+tag b 170 125 0 :dark
+tag c 240 125 0 :dark
+tag d 310 125 0 :dark
+tag e 380 125 0 :dark
+frame w 140 97 130 56
+text wl 205 190 seats[1..3]
+text all 240 50 seats
+step Um array e uma slice dele | A janela cobre os itens 1 e 2.
+  w :blue
+step `fill` escreve pela janela | Ela tem o endereço dos itens originais.
+  b = 9 :blue
+  c = 9 :blue
+step O array mudou | Não existe outra cópia. O que a slice escreve, o dono vê.
+  all :blue
+:::
+<<<
+:::code fill
+:::
+---
+:::run
+var seats: [5]u32 = @splat(0);
+ fill(seats[1..3], 9);
+ seats
+!fill(&scores, 9);
+:::
+>>>
+Cuidado com a outra face disso: a slice só vale enquanto o dono existir, como todo endereço.
+
+## O que já vem pronto
+A biblioteca trabalha com slices. O primeiro argumento costuma ser o tipo dos itens.
+:::run
+std.mem.findScalar(u32, &scores, 9)
+std.mem.max(u32, &scores)
+std.mem.startsWith(u32, &scores, &.{ 7, 3 })
+var ordered = scores;
+ std.mem.sort(u32, &ordered, {}, std.sort.asc(u32));
+ ordered
+var ordered = scores;
+ std.mem.reverse(u32, &ordered);
+ ordered
+var target: [3]u32 = undefined;
+ @memcpy(&target, scores[0..3]);
+ target
+:::
+:::read
+findScalar | O índice do primeiro que for igual, ou `null`.
+std.sort.asc(u32) | A regra de ordem: do menor para o maior. `desc` é o contrário.
+{} | O valor do tipo `void`. Aqui quer dizer “sem nada extra para a regra de ordem”.
+@memcpy | Copia de uma slice para outra do mesmo tamanho.
+:::

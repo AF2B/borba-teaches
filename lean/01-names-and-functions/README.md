@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Uma linguagem para programar e provar
+# One language to program and to prove
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-01)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-01)
 
-Em Lean você escreve programas e também demonstrações sobre eles, no mesmo arquivo. A primeira metade da série é programar. A segunda é provar. Tudo começa com `def`.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-01)
 
-`Episode01.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+In Lean you write programs and also proofs about them, in the same file. The first half of the series is programming. The second is proving. It all starts with `def`.
+
+`Episode01.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

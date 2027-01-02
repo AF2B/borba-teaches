@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Texto é um bloco de bytes com regras
+# Text is a block of bytes with rules
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-06)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-06)
 
-Em Lean, `String` é compacto: os bytes ficam lado a lado, em UTF-8. Para olhar letra por letra, converta para lista.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-06)
 
-`Episode06.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+In Lean, `String` is compact: the bytes are side by side, in UTF-8. To look letter by letter, convert it to a list.
+
+`Episode06.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

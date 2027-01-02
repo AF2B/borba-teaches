@@ -1,8 +1,8 @@
-# Texto é uma fila de bytes
-topic: Texto
-> Não existe um tipo especial para texto em Zig. Existe `[]const u8`, uma slice de bytes. Quase sempre eles formam letras em UTF-8, e é aí que mora a surpresa.
+# Text is a row of bytes
+topic: Text
+> There is no special type for text in Zig. There is `[]const u8`, a slice of bytes. They almost always form letters in UTF-8, and that is where the surprise is.
 
-:::scene 250 Uma letra pode ter dois bytes
+:::scene 250 One letter can have two bytes
 text lo 130 45 O
 text ll 200 45 l
 text la 305 45 á
@@ -10,12 +10,12 @@ tag o 130 120 79 :dark
 tag l 200 120 108 :dark
 tag a1 275 120 195 :dark
 tag a2 345 120 161 :dark
-text -n 240 195 3 letras, 4 bytes
-step Três letras na tela | É o que a pessoa vê.
-step Quatro bytes na memória | `O` e `l` cabem em um. O `á` precisa de dois.
+text -n 240 195 3 letters, 4 bytes
+step Three letters on the screen | It is what a person sees: `Olá`, which is “hi” in Portuguese.
+step Four bytes in memory | `O` and `l` fit in one. The `á` needs two.
   a1 :blue
   a2 :blue
-step `len` conta bytes | Para contar letras, é preciso ler o UTF-8.
+step `len` counts bytes | To count letters, you have to read the UTF-8.
   show n
 :::
 <<<
@@ -29,18 +29,18 @@ showLetters("Zé 🚀")
 "Olá"[2]
 :::
 >>>
-Até o que parece uma letra só pode ter várias partes, como um emoji com tom de pele. Para mostrar texto, trabalhe com ele inteiro. Para procurar e cortar por um caractere simples, os bytes bastam.
+Even what looks like a single letter can have several parts, such as an emoji with a skin tone. To show text, work with all of it. To search and cut at a simple character, bytes are enough.
 
-## Formas de escrever
+## Ways to write it
 :::ways
-Entre aspas | Mora dentro do programa, só para leitura. | greeting | greeting
-Com código | `\n` é linha nova, `\t` é tabulação, `\"` é aspas. | - | "a\tb".len
-Várias linhas | Cada uma começa com `\\`. Nada precisa de código especial. | poem | poem.len
-Um byte | Aspas simples. Vale o número dele. | - | 'z' - 'a'
-Juntar na compilação | Só com textos conhecidos. | - | "bom " ++ "dia"
+In quotes | It lives inside the program, for reading only. | greeting | greeting
+With codes | `\n` is a new line, `\t` is a tab, `\"` is a quote. | - | "a\tb".len
+Several lines | Each one starts with `\\`. Nothing needs a special code. | poem | poem.len
+One byte | Single quotes. It is worth its number. | - | 'z' - 'a'
+Joining while compiling | Only with known texts. | - | "good " ++ "day"
 :::
 
-## Comparar
+## Comparing
 :::run
 !const name: []const u8 = "ana";
  name == "ana"
@@ -48,9 +48,9 @@ std.mem.eql(u8, "ana", "ana")
 std.ascii.eqlIgnoreCase("ANA", "ana")
 std.mem.order(u8, "ana", "bia")
 :::
-`==` não serve, porque uma slice é um endereço e um tamanho. `std.mem.eql` compara os bytes. `switch` também não aceita texto: transforme antes num `enum`, no episódio 12.
+`==` does not work, because a slice is an address and a length. `std.mem.eql` compares the bytes. `switch` does not accept text either: turn it into an `enum` first, in episode 12.
 
-## Cortar e procurar
+## Cutting and searching
 <<<
 :::code sumList;userOf
 :::
@@ -59,32 +59,32 @@ std.mem.order(u8, "ana", "bia")
 sumList("10, 20, 12")
 sumList("10, x")
 userOf("ana@example.com")
-userOf("sem arroba")
+userOf("no at sign")
 std.mem.find(u8, "banana", "nan")
-std.mem.startsWith(u8, "foto.png", "foto")
+std.mem.startsWith(u8, "photo.png", "photo")
 :::
 >>>
-:::scene 240 Cortar não copia
+:::scene 240 Cutting does not copy
 tag t 130 60 ana :dark
 tag u 186 60 @ :dark
 tag v 290 60 example.com :dark
-tag -p 120 185 endereço :blue
+tag -p 120 185 address :blue
 tag -n 250 185 len = 3 :blue
 arrow -go 125,165 128,82
-step Um texto na memória | São 15 bytes em sequência.
-step `userOf` devolve uma janela | A resposta aponta para dentro do texto original. Nenhum byte foi copiado.
+step A text in memory | It is 15 bytes in a row.
+step `userOf` returns a window | The answer points inside the original text. No byte was copied.
   t :blue
   . show p n go
 :::
 :::read
-splitScalar | Corta em cada vírgula. Entre duas vírgulas coladas, entrega um texto vazio.
-tokenizeScalar | Corta também, mas pula os vazios. Bom para espaços.
-trim | Tira do começo e do fim.
-parseInt(u32, number, 10) | De texto para número, na base 10. Devolve erro se não for número.
+splitScalar | Cuts at each comma. Between two commas in a row, it gives an empty text.
+tokenizeScalar | Cuts too, but skips the empty ones. Good for spaces.
+trim | Removes from the start and the end.
+parseInt(u32, number, 10) | From text to number, in base 10. Returns an error if it is not a number.
 :::
 
-## Montar texto
-Montar precisa de memória para o resultado. Aqui, quem chama empresta um espaço, o `buffer`.
+## Building text
+Building needs memory for the result. Here the caller lends some space, the `buffer`.
 <<<
 :::code writeCode
 :::
@@ -96,15 +96,15 @@ var buffer: [4]u8 = undefined;
  writeCode(&buffer, "ZIG", 42)
 :::
 >>>
-Se não couber, a resposta é um erro, não um texto cortado. Para um resultado de tamanho desconhecido, use um allocator, no episódio 18.
+If it does not fit, the answer is an error, not a text cut short. For a result of unknown length, use an allocator, in episode 18.
 
-## Por baixo dos panos: o zero no fim
+## Under the hood: the zero at the end
 :::run
 @TypeOf("Olá")
 @as([]const u8, "Olá").len
 :::
 :::read
-*const [4:0]u8 | Ponteiro para 4 bytes fixos, com um zero depois do último.
-:0 | O zero não conta no `len`. Ele existe porque funções em C só descobrem o fim do texto assim.
-[]const u8 | O tipo para usar nas suas funções. O texto entre aspas vira isso sozinho.
+*const [4:0]u8 | Pointer to 4 fixed bytes, with a zero after the last one.
+:0 | The zero does not count in `len`. It is there because functions in C find the end of the text only this way.
+[]const u8 | The type to use in your functions. Text in quotes becomes this by itself.
 :::

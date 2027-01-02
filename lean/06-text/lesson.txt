@@ -1,9 +1,9 @@
-# Texto é um bloco de bytes com regras
-topic: Texto
-> Em Lean, `String` é compacto: os bytes ficam lado a lado, em UTF-8. Para olhar letra por letra, converta para lista.
+# Text is a block of bytes with rules
+topic: Text
+> In Lean, `String` is compact: the bytes are side by side, in UTF-8. To look letter by letter, convert it to a list.
 
-:::scene 250 `"café"` tem 4 letras e 5 bytes
-frame block 60 70 360 60 na memória
+:::scene 250 `"café"` has 4 letters and 5 bytes
+frame block 60 70 360 60 in memory
 tag a 100 100 c :blue
 tag b 170 100 a :blue
 tag c 240 100 f :blue
@@ -11,11 +11,11 @@ tag d 310 100 C3 :green
 tag e 380 100 A9 :green
 text n 240 180 "café"
 text -m 240 220 length 4, utf8ByteSize 5
-step Letras simples ocupam 1 byte | `c`, `a` e `f` cabem em um byte cada.
-step O `é` ocupa 2 | Os bytes C3 e A9, juntos, são uma letra só.
+step Simple letters take 1 byte | `c`, `a` and `f` fit in one byte each.
+step The `é` takes 2 | The bytes C3 and A9, together, are a single letter.
   d :red
   e :red
-step Por isso há duas contagens | `length` conta letras e precisa percorrer o texto. `utf8ByteSize` responde na hora.
+step That is why there are two counts | `length` counts letters and has to walk over the text. `utf8ByteSize` answers at once.
   show m
 :::
 :::run
@@ -24,9 +24,9 @@ step Por isso há duas contagens | `length` conta letras e precisa percorrer o t
 #eval "café".toList
 #eval String.ofList ['o', 'k']
 :::
-Não existe acesso por índice com número: a terceira letra não tem lugar fixo.
+There is no access by a numeric index: the third letter has no fixed place.
 
-## Montar texto
+## Building text
 <<<
 :::code greeting;path
 :::
@@ -38,18 +38,18 @@ Não existe acesso por índice com número: a terceira letra não tem lugar fixo
 #eval toString 42 ++ "!"
 :::
 >>>
-Dentro de `s!"..."`, o que está entre chaves é código. Vale qualquer tipo que saiba virar texto, pela classe `ToString`.
+Inside `s!"..."`, what is between braces is code. Any type that knows how to become text works, through the class `ToString`.
 
-## Desmontar texto
+## Taking text apart
 :::ways
-Separar | Devolve uma lista com os pedaços. | - | #eval "a,b,c".splitOn ","
-Trocar cada letra | `map` recebe uma função de `Char` para `Char`. | shout | #eval shout "hello"
-Perguntar sobre todas | Combine com `isEmpty`: num texto vazio, `all` responde `true`. | isCode | #eval isCode ""
-Começo e fim | Respondem `Bool`. | - | #eval "readme.md".endsWith ".md"
-Ler um número | `Option`, porque pode não ser número. | - | #eval ("42".toNat?, "4x".toNat?)
+Split | Returns a list with the pieces. | - | #eval "a,b,c".splitOn ","
+Change each letter | `map` receives a function from `Char` to `Char`. | shout | #eval shout "hello"
+Ask about all of them | Combine it with `isEmpty`: for an empty text, `all` answers `true`. | isCode | #eval isCode ""
+Start and end | They answer `Bool`. | - | #eval "readme.md".endsWith ".md"
+Read a number | `Option`, because it may not be a number. | - | #eval ("42".toNat?, "4x".toNat?)
 :::
 
-## `Char` é um número com regra
+## `Char` is a number with a rule
 :::run
 #eval 'A'.toNat
 #eval Char.ofNat 97
@@ -57,15 +57,15 @@ Ler um número | `Option`, porque pode não ser número. | - | #eval ("42".toNat
 #eval 'z' > 'a'
 #print Char
 :::
-O tipo `Char` guarda um número de 32 bits *e uma prova* de que ele é um caractere válido. A prova é apagada ao compilar, como no episódio 04.
+The type `Char` holds a 32-bit number *and a proof* that it is a valid character. The proof is erased when compiling, as in episode 04.
 
-:::scene 200 O que há dentro de um `Char`
+:::scene 200 What is inside a `Char`
 frame ch 60 50 360 100 Char
 tag v 150 100 97 :blue
-tag p 303 100 prova: é válido :green
+tag p 303 100 proof: valid :green
 text t 240 175 'a'
-step Um número | 97 é o código da letra `a` na tabela Unicode.
-step E uma garantia | Sem a prova, não se constrói o valor. Um `Char` inválido não existe.
+step A number | 97 is the code of the letter `a` in the Unicode table.
+step And a guarantee | Without the proof, you cannot build the value. An invalid `Char` does not exist.
   p :blue
   v :white
 :::

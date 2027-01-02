@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Converter é uma decisão escrita
+# Converting is a decision you write down
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-04)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-04)
 
-Passar de um tipo para outro pode perder informação. Quando não há perda, Zig converte sozinho. Quando pode haver, exige que você escreva qual perda aceita.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-04)
 
-`episode04.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Going from one type to another can lose information. When nothing is lost, Zig converts by itself. When something may be lost, it makes you write which loss you accept.
+
+`episode04.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

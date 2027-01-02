@@ -1,0 +1,132 @@
+# Sai quem ninguém procura
+topic: Lista ligada e cache LRU
+> Um cache guarda respostas que custaram caro, para não fazer a conta de novo. Como a memória acaba, ele precisa escolher quem sai. A regra mais usada é tirar o item que está há mais tempo sem ser pedido. Fechamos o bloco juntando duas estruturas que, sozinhas, não dariam conta.
+
+:::scene 300 Quem foi lido vai para a frente
+text l 90 50 mais novo
+text r 385 50 mais velho
+tag a 90 110 9 :dark
+tag b 240 110 3 :dark
+tag c 390 110 7 :dark
+arrow ab 114,110 214,110
+arrow bc 264,110 364,110
+text n 240 190 capacidade 3
+tag -x 240 250 5 :blue
+step Três respostas guardadas | A ordem é de uso, não de tamanho.
+step Alguém pede o 7 | Ele estava no fim. Vai para a frente, e os outros recuam.
+  a = 7 :green
+  b = 9
+  c = 3
+  . n = get(7) = 70
+step Chega o 5, e não há lugar | Sai o último, que é o 3. Ninguém o pede há mais tempo.
+  show x
+  . c :red
+  . n = put(5, 50)
+step O lugar dele é reaproveitado | Nenhuma memória nova foi pedida.
+  hide x
+  . a = 5 :blue
+  . b = 7 :dark
+  . c = 9 :dark
+:::
+
+## Por que duas estruturas
+:::scene 300 O mapa aponta para dentro da lista
+frame m 30 40 130 220 by_key
+tag k7 95 100 7 :blue
+tag k9 95 160 9 :blue
+tag k3 95 220 3 :blue
+tag e7 340 100 7 70 :dark
+tag e9 340 160 9 90 :dark
+tag e3 340 220 3 30 :dark
+arrow g7 120,100 290,100
+arrow g9 120,160 290,160
+arrow g3 120,220 290,220
+arrow n1 340,120 340,142
+arrow n2 340,180 340,202
+step O mapa acha | Da chave para o item, sem percorrer nada. Mas um mapa não tem ordem.
+  . g9 :blue
+  . e9 :blue
+step A lista ordena | Tirar um do meio e pôr na frente só troca alguns endereços. Mas ela não sabe achar.
+  . e9 @ 340 100
+  . e7 @ 340 160
+step Juntos | O mapa leva direto ao item, e a lista o muda de lugar. Nada disso depende da quantidade de itens.
+  . e9 :green
+:::
+<<<
+:::code get;touch;put
+:::
+---
+:::run
+var cache: Cache = try .init(gpa, 3);
+ defer cache.deinit(gpa);
+ for ([_]u32{ 7, 3, 9 }) |key| cache.put(key, key * 10);
+ _ = cache.get(7);
+ cache.put(5, 50);
+ var found: [3]u32 = undefined;
+ .{ cache.keys(&found), cache.get(3) }
+:::
+>>>
+
+## A ligação mora dentro do item
+<<<
+:::code Entry;entryOf
+:::
+---
+:::read
+node | Os dois endereços, do vizinho de antes e do de depois, ficam num campo do próprio item. Isso se chama lista intrusiva.
+@fieldParentPtr("node", node) | A lista só conhece o campo. Como o compilador sabe onde o campo fica, ele volta ao começo do item com uma subtração.
+@alignCast | Promete que o endereço serve para um `Entry`, e confere no modo debug.
+:::
+>>>
+Na lista comum, cada item pede uma caixa à parte para as ligações. Aqui não há pedido nenhum: o item já nasce com lugar para elas. Um item pode até estar em duas listas, com dois campos.
+
+## Toda a memória no começo
+<<<
+:::code init;vacant
+:::
+---
+:::run
+var counting: std.testing.FailingAllocator = .init(gpa, .{});
+ var cache: Cache = try .init(counting.allocator(), 100);
+ defer cache.deinit(counting.allocator());
+ const before = counting.allocations;
+ for (0..10_000) |key| cache.put(@intCast(key), 0);
+ .{ before, counting.allocations }
+:::
+>>>
+Depois do `init`, `put` não pode falhar, e por isso nem devolve erro. Os endereços também nunca mudam, o que é obrigatório aqui: as ligações apontam para dentro de `entries`.
+
+## O mapa certo para quem troca muito
+<<<
+:::file churn.zig
+:::
+---
+Um cache cheio tira uma chave a cada uma que põe. Aqui, 25 mil chaves ficam guardadas, e cada volta troca todas.
+:::read
+std.AutoHashMap | 1ª volta: 4 ms. 2ª: 57 ms. 3ª: 600 ms. 4ª: 2300 ms.
+std.array_hash_map.Auto | 0,8 ms em todas as voltas.
+:::
+Medido num Intel i5-12400F, com `zig run -O ReleaseFast churn.zig`. O primeiro deixa uma marca em cada lugar que esvazia, e as buscas passam por todas. O segundo não deixa marcas, e por isso está no nosso cache.
+>>>
+Os dois dão as mesmas respostas, e nenhum teste comum mostraria a diferença. Só a medida mostra.
+
+## Conferir contra uma versão simples
+<<<
+:::code Model
+:::
+---
+:::code "it answers like the simple cache"
+:::
+:::run
+$ zig test episode35.zig
+:::
+>>>
+`Model` percorre tudo a cada pedido. É lento e fácil de conferir com os olhos. Se os dois concordam em dez mil operações, a versão rápida merece confiança.
+
+## Quando não usar lista ligada
+:::ways
+Percorrer tudo | Cada item pode estar longe do anterior na memória. Um array é bem mais rápido: episódio 42.
+Achar o décimo | Só andando dez vezes.
+Tirar do meio, já tendo o item | É para isso que ela serve. Cache, fila que aceita desistência, lista de tarefas de um sistema.
+:::
+E um cache nem sempre ajuda. Se quase nunca a resposta pedida está guardada, ele só gasta memória. Conte os acertos antes de decidir.

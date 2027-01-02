@@ -1,22 +1,22 @@
-# Dados com nome e com garantia
-topic: Estruturas
-> `structure` junta valores que andam juntos, como um record do Clojure. Mas um dos campos pode ser uma *prova*, e aí o valor errado não existe.
+# Data with a name and a guarantee
+topic: Structures
+> `structure` joins values that go together and gives each one a name. And one of the fields can be a *proof*: then the wrong value does not exist.
 
-:::scene 260 Copiar mudando um campo
+:::scene 260 Copying with one field changed
 frame a 20 60 190 160 coffee
 tag a1 115 100 "coffee" :dark
 tag a2 115 145 1250 :dark
 tag a3 115 190 true :dark
-frame -b 270 60 190 160 o novo
+frame -b 270 60 190 160 the new one
 tag -b1 365 100 "coffee" :dark
 tag -b2 365 145 990 :blue
 tag -b3 365 190 true :dark
 arrow -go 214,145 266,145
-step Um valor com três campos | Cada campo tem nome e tipo.
-step `with` faz uma cópia | Os campos não citados são os mesmos.
+step A value with three fields | Each field has a name and a type.
+step `with` makes a copy | The fields that are not mentioned are the same.
   show go b
   . show b1 b2 b3
-step O original continua igual | `coffee` ainda custa 1250.
+step The original is still the same | `coffee` still costs 1250.
   a :green
 :::
 <<<
@@ -31,14 +31,14 @@ step O original continua igual | `coffee` ainda custa 1250.
 :::
 >>>
 :::read
-inStock : Bool := true | Um valor padrão. Pode ser omitido ao criar.
-deriving Repr, BEq | Lean escreve sozinho como mostrar e como comparar com `==`.
-{ product with ... } | Cópia com alguns campos trocados.
-def Product.withPrice | Uma função dentro do nome do tipo. Por isso dá para chamar com ponto.
+inStock : Bool := true | A default value. You can leave it out when you create one.
+deriving Repr, BEq | Lean writes by itself how to show it and how to compare it with `==`.
+{ product with ... } | A copy with some fields changed.
+def Product.withPrice | A function inside the name of the type. That is why you can call it with a dot.
 :::
 
-## Um campo que é uma prova
-Um percentual vai de 0 a 100. Em vez de confiar, o tipo exige.
+## A field that is a proof
+A percentage goes from 0 to 100. Instead of trusting, the type demands it.
 <<<
 :::code Percent;half
 :::
@@ -47,20 +47,20 @@ Um percentual vai de 0 a 100. Em vez de confiar, o tipo exige.
 #eval half.value
 !def tooMuch : Percent := { value := 150, valid := by decide }
 :::
-`by decide` manda Lean decidir sozinho se a afirmação vale. Para 50, vale. Para 150, ele recusa.
+`by decide` tells Lean to decide by itself whether the statement holds. For 50, it does. For 150, it refuses.
 >>>
-:::scene 240 A porta de entrada
+:::scene 240 The entrance door
 tag in1 60 80 50 :blue
 tag in2 60 170 150 :blue
 cube gate 210 125 ≤ 100 ? | of?
 frame ok 330 45 130 70 Percent
 tag -v 395 85 50 :green
 tag -no 395 185 none :red
-step Um número vem de fora | Ninguém sabe se ele serve.
-step Cabe: vira `Percent` | O teste do `if h :` entrega a prova, e ela entra no valor.
+step A number comes from outside | Nobody knows whether it is good.
+step It fits: it becomes a `Percent` | The test of `if h :` gives the proof, and it goes into the value.
   in1 :white
   . show v
-step Não cabe: não vira nada | Sem prova, não há como montar o valor. Quem recebe um `Percent` não precisa conferir de novo.
+step It does not fit: it becomes nothing | Without a proof, there is no way to build the value. Whoever receives a `Percent` does not need to check again.
   in2 :white
   . show no
 :::
@@ -73,19 +73,19 @@ step Não cabe: não vira nada | Sem prova, não há como montar o valor. Quem r
 #eval (Percent.of? 150).isNone
 :::
 >>>
-Em Clojure, a mesma garantia depende de alguém chamar a conferência. Aqui ela está no próprio tipo.
+In many languages, the same guarantee depends on someone calling the check. Here it is in the type itself.
 
-## Formas de criar e usar
+## Ways to create and use one
 :::ways
-Com nomes | A ordem não importa. | - | #eval ({ price := 300, name := "tea" } : Product)
-Com colchetes angulares | Pela ordem dos campos. Digite `\<` e `\>`. | - | #eval (⟨"tea", 300, false⟩ : Product)
-Pelo construtor | Toda estrutura tem um, chamado `mk`. | - | #eval (Product.mk "tea" 300 true).name
-Desmontar | `let` com a mesma forma. | - | #eval let ⟨name, price, _⟩ := coffee; s!"{name}: {price}"
-Estender | Tudo o que o outro tem, e mais. | Gift | #eval ({ toProduct := coffee, message := "enjoy" } : Gift).price
+With names | The order does not matter. | - | #eval ({ price := 300, name := "tea" } : Product)
+With angle brackets | By the order of the fields. Type `\<` and `\>`. | - | #eval (⟨"tea", 300, false⟩ : Product)
+With the constructor | Every structure has one, called `mk`. | - | #eval (Product.mk "tea" 300 true).name
+Take apart | `let` with the same shape. | - | #eval let ⟨name, price, _⟩ := coffee; s!"{name}: {price}"
+Extend | Everything that the other has, and more. | Gift | #eval ({ toProduct := coffee, message := "enjoy" } : Gift).price
 :::
 
-## Por baixo dos panos
-Uma estrutura é um tipo com um único construtor. As funções de acesso, como `Product.price`, nascem com ela. A prova dentro de `Percent` é apagada ao compilar: sobra só o número.
+## Under the hood
+A structure is a type with a single constructor. The access functions, such as `Product.price`, are born with it. The proof inside `Percent` is erased when compiling: only the number is left.
 :::run
 #check Product.price
 #check Percent.mk

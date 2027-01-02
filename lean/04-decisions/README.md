@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# A condição pode ser uma afirmação
+# A condition can be a statement
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-04)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-04)
 
-O `if` de Lean aceita `true` ou `false`, como toda linguagem. Mas aceita também uma *afirmação*, como `total ≥ 10000`, desde que exista um jeito de decidir se ela vale.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-04)
 
-`Episode04.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+The `if` of Lean accepts `true` or `false`, like in every language. But it also accepts a *statement*, such as `total ≥ 10000`, as long as there is a way to decide whether it holds.
+
+`Episode04.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Um programa que confere o outro
+# One program that checks another
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-28)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-28)
 
-`test` é uma palavra da linguagem. Os testes moram ao lado do código, e `zig test` roda todos. No programa de verdade, eles não existem.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-28)
 
-`episode28.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+`test` is a word of the language. The tests live next to the code, and `zig test` runs them all. In the real program, they do not exist.
+
+`episode28.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

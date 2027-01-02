@@ -1,18 +1,18 @@
-# Texto não muda, nasce outro
-topic: Texto
-> O texto do Clojure é o `String` do Java. Nenhuma função altera um texto: todas devolvem um novo. As ferramentas ficam em `clojure.string`.
+# Text never changes, a new one is born
+topic: Text
+> The text of Clojure is the `String` of Java. No function changes a text: they all return a new one. The tools are in `clojure.string`.
 
 :::scene 250 `(slug "  Strong Coffee ")`
 tag a 240 40 "  Strong Coffee " :dark
 tag -b 240 95 "Strong Coffee" :dark
 tag -c 240 150 "strong coffee" :dark
 tag -d 240 205 "strong-coffee" :blue
-step O texto chega com sobras | Espaços nas pontas, maiúsculas, espaço no meio.
-step `trim` corta as pontas | Nasce um texto novo. O original continua igual.
+step The text arrives with leftovers | Spaces at the ends, capital letters, a space in the middle.
+step `trim` cuts the ends | A new text is born. The original is still the same.
   show b
-step `lower-case` troca as letras | Mais um texto novo.
+step `lower-case` changes the letters | One more new text.
   show c
-step `replace` troca os espaços | `\s+` quer dizer “um ou mais espaços”. O resultado serve de endereço.
+step `replace` changes the spaces | `\s+` means “one or more spaces”. The result works as an address.
   show d
 :::
 <<<
@@ -26,27 +26,27 @@ step `replace` troca os espaços | `\s+` quer dizer “um ou mais espaços”. O
 (str/includes? "black coffee" "cof")
 :::
 >>>
-O `->` passa o resultado de uma linha para a próxima. Ele tem um episódio só dele, o 16.
+The `->` passes the result of one line to the next. It has an episode of its own, number 16.
 
-## Trazer as ferramentas
-O começo do arquivo diz de onde vêm as funções e que apelido usar:
+## Bringing in the tools
+The start of the file says where the functions come from and which nickname to use:
 :::read
-(:require [clojure.string :as str]) | Dentro do `ns`. Daqui em diante, `str/trim` é o `trim` de lá.
-(str "a" 1) | Junta tudo num texto. É outra coisa: uma função do núcleo, sem barra.
+(:require [clojure.string :as str]) | Inside the `ns`. From here on, `str/trim` is the `trim` from there.
+(str "a" 1) | Joins everything in one text. It is something else: a function of the core, without a slash.
 :::
 
-## Montar um texto
+## Building a text
 :::ways
-Juntar valores | `str` aceita qualquer tipo, e `nil` vira nada. | - | (str "total: " 12 nil "!")
-Juntar com separador | Uma linha de CSV, por exemplo. | csv-line | (csv-line ["ana" 1250])
-Com molde | `%d` é inteiro, `%02d` completa com zero, `%s` é texto. | price-label | (price-label 1205)
-Um pedaço | Do começo ao fim, sem incluir o fim. | - | (subs "coffee" 0 3)
-Letra por letra | O texto vira uma sequência de caracteres. | - | (seq "abc")
-De volta | `apply` entrega cada letra como argumento. | - | (apply str (reverse "abc"))
+Join values | `str` accepts any type, and `nil` becomes nothing. | - | (str "total: " 12 nil "!")
+Join with a separator | A line of CSV, for example. | csv-line | (csv-line ["ana" 1250])
+With a template | `%d` is an integer, `%02d` fills with zeros, `%s` is a text. | price-label | (price-label 1205)
+A piece | From start to end, without including the end. | - | (subs "coffee" 0 3)
+Letter by letter | The text becomes a sequence of characters. | - | (seq "abc")
+And back | `apply` hands over each letter as an argument. | - | (apply str (reverse "abc"))
 :::
 
-## Procurar com expressão regular
-Uma expressão regular é um molde de texto. Em Clojure, ela vai entre `#"` e `"`.
+## Searching with a regular expression
+A regular expression is a template for text. In Clojure, it goes between `#"` and `"`.
 <<<
 :::code order-code?
 :::
@@ -59,33 +59,33 @@ Uma expressão regular é um molde de texto. Em Clojure, ela vai entre `#"` e `"
 :::
 >>>
 :::read
-re-matches | O texto *inteiro* precisa caber no molde. É a certa para conferir entrada.
-re-find | O primeiro pedaço que cabe, em qualquer lugar.
-re-seq | Todos os pedaços.
+re-matches | The *whole* text has to fit the template. It is the right one for checking input.
+re-find | The first piece that fits, anywhere.
+re-seq | All the pieces.
 :::
 
-## Por baixo dos panos: o custo de juntar num laço
-Como o texto não muda, juntar dois copia os dois.
-:::scene 280 Juntar mil pedaços
+## Under the hood: what it costs to join in a loop
+Since a text does not change, joining two copies both.
+:::scene 280 Joining a thousand pieces
 tag a 110 60 a :dark
 tag b 110 110 ab :dark
 tag c 110 160 abc :dark
 tag d 110 210 abcd :dark
-text ta 110 255 copia tudo de novo
+text ta 110 255 copies all again
 frame box 300 90 130 90 join
 tag e 365 135 abcd :blue
-text tb 365 255 copia uma vez
-step Com `str` a cada passo | Cada texto novo copia tudo o que já havia. O trabalho cresce com o quadrado do tamanho.
-step Com `str/join` | As peças vão para um espaço que cresce, e o texto final é montado uma vez.
+text tb 365 255 copies once
+step With `str` at each step | Each new text copies everything that was already there. The work grows with the square of the length.
+step With `str/join` | The pieces go to a space that grows, and the final text is built once.
   box :white
   . e :green
-step A diferença, medida | 20 mil números juntos: 191 ms com `str` num laço, 0,4 ms com `str/join`.
+step The difference, measured | 20 thousand numbers joined: 191 ms with `str` in a loop, 0.4 ms with `str/join`.
   ta = 191 ms :red
-  tb = 0,4 ms :green
+  tb = 0.4 ms :green
 :::
-Medida feita com Clojure 1.12.6 e Java 25 num i5-12400F. O número muda de máquina para máquina. A diferença de tamanho, não.
+Measured with Clojure 1.12.6 and Java 25 on an i5-12400F. The number changes from machine to machine. The size of the difference does not.
 
-## `print` ou `pr`
+## `print` or `pr`
 <<<
 :::run
 (println "café" \a :paid)
@@ -94,9 +94,9 @@ Medida feita com Clojure 1.12.6 e Java 25 num i5-12400F. O número muda de máqu
 :::
 ---
 :::read
-println | Para pessoas: sem aspas.
-prn | Para programas: com aspas, do jeito que o Clojure lê de volta.
-pr-str | O mesmo que `pr`, mas devolve o texto.
+println | For people: without quotes.
+prn | For programs: with quotes, the way Clojure reads it back.
+pr-str | The same as `pr`, but returns the text.
 :::
 >>>
-O `nil` no fim é o valor que `println` devolve. O texto impresso é um efeito, não a resposta.
+The `nil` at the end is the value that `println` returns. The printed text is an effect, not the answer.

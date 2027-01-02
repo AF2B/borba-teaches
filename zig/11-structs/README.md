@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Vários valores, um nome
+# Many values, one name
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-11)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-11)
 
-Uma struct junta campos que andam sempre juntos, e dá um nome a essa junção. Ela também guarda as funções que trabalham com esses campos.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-11)
 
-`episode11.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A struct joins fields that always go together, and gives a name to the group. It also holds the functions that work with those fields.
+
+`episode11.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -17,7 +17,7 @@ pub fn main(init: std.process.Init) !void {
 
     const arguments = try init.minimal.args.toSlice(init.arena.allocator());
     const only = if (arguments.len > 1) arguments[1] else "";
-    inline for (.{ "simples", "digitos", "firme", "juntos" }, 0..) |name, version| {
+    inline for (.{ "simple", "digits", "steady", "together" }, 0..) |name, version| {
         if (only.len == 0 or std.mem.eql(u8, only, name)) {
             var best: i64 = std.math.maxInt(i64);
             for (0..rounds) |_| {

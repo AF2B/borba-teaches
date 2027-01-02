@@ -1,13 +1,13 @@
-# Tudo tem tipo, até o tipo
-topic: Tipos
-> Em Lean, valores têm tipo, tipos têm tipo, e afirmações matemáticas também são tipos. Entender essa escada agora deixa as provas naturais depois.
+# Everything has a type, even the type
+topic: Types
+> In Lean, values have types, types have types, and mathematical statements are types too. Understanding this ladder now makes proofs natural later.
 
-:::scene 290 A escada dos tipos
+:::scene 290 The ladder of types
 tag a 110 250 5
 tag b 110 175 Nat :dark
 tag c 110 100 Type :dark
 tag d 110 30 Type 1 :dark
-tag -p 340 250 uma prova :blue
+tag -p 340 250 a proof :blue
 tag -q 340 175 2 + 2 = 4 :blue
 tag -r 340 100 Prop :blue
 arrow x 110,230 110,195
@@ -16,13 +16,13 @@ arrow z 110,80 110,50
 arrow -u 340,230 340,195
 arrow -v 340,155 340,120
 arrow -w 304,100 148,100
-step O 5 é um `Nat` | Todo valor pertence a um tipo.
-step `Nat` é um `Type` | O próprio tipo é um valor que se pode usar, e o tipo dele é `Type`.
+step The 5 is a `Nat` | Every value belongs to a type.
+step `Nat` is a `Type` | The type itself is a value that you can use, and its type is `Type`.
   c :green
-step `Type` é um `Type 1` | A escada segue para cima. Se `Type` contivesse a si mesmo, daria para provar um absurdo.
+step `Type` is a `Type 1` | The ladder goes on up. If `Type` contained itself, you could prove something absurd.
   c :dark
   d :green
-step Do outro lado, as afirmações | `2 + 2 = 4` é um tipo, do andar `Prop`, que também é um `Type`. Uma prova é um valor desse tipo. Episódio 17.
+step On the other side, the statements | `2 + 2 = 4` is a type, from the floor `Prop`, which is also a `Type`. A proof is a value of that type. Episode 17.
   d :dark
   show q r v
   . show p u w
@@ -35,50 +35,50 @@ step Do outro lado, as afirmações | `2 + 2 = 4` é um tipo, do andar `Prop`, q
 #check Prop
 :::
 
-## Os tipos do dia a dia
+## The everyday types
 :::ways
-`Nat` | Natural, sem limite. O tipo padrão de um número. | stars | #eval stars
-`Int` | Inteiro com sinal, sem limite. | balance
-`Bool` | `true` ou `false`, com letra minúscula. | isPaid
-`Char` | Um caractere. | grade
-`String` | Um texto. | city
-`Float` | Aproximado, 64 bits. Quase não aparece em provas. | weight
+`Nat` | Natural number, without a limit. The default type of a number. | stars | #eval stars
+`Int` | Integer with a sign, without a limit. | balance
+`Bool` | `true` or `false`, in lower case. | isPaid
+`Char` | One character. | grade
+`String` | A text. | city
+`Float` | Approximate, 64 bits. It almost never shows up in proofs. | weight
 :::
 
-## O encaixe é conferido
-:::scene 230 `isLarge "oi"`
+## The fit is checked
+:::scene 230 `isLarge "hi"`
 pipe in 0,108 185,108
 pipe out 295,108 480,108
 cube machine 240 106 n > 100 | isLarge
 tag -number 0 0 250
 tag -answer 0 0 true :blue
 tag -word 80 50 "oi" :red
-text -no 95 165 não é Nat :red
-step Um `Nat` entra | A função pede `Nat`, recebe `Nat`.
+text -no 95 165 not a Nat :red
+step A `Nat` goes in | The function asks for a `Nat`, and gets a `Nat`.
   number >> in
-step Um `Bool` sai | O tipo prometido depois dos dois pontos.
+step A `Bool` comes out | The type promised after the colon.
   answer >> out
-step Um texto não | O erro aparece no editor, ao lado da linha.
+step A text does not go in | The error shows up in the editor, next to the line.
   show word
   . show no
 :::
 :::run
 #eval isLarge 250
-!#eval isLarge "oi"
+!#eval isLarge "hi"
 :::
 
-## Lean deduz, você confirma
-Dá para omitir muitos tipos. Um número sem tipo vira `Nat`. `(x : T)` diz qual você quer.
+## Lean works it out, you confirm
+You can leave out many types. A number without a type becomes a `Nat`. `(x : T)` says which one you want.
 :::run
 #check fun n => n + 1
 #check (5 : Int)
 #check isLarge
 #check @id
 :::
-Escreva o tipo dos parâmetros e da resposta em toda definição. Nas provas, o tipo *é* o enunciado.
+Write the type of the parameters and of the answer in every definition. In proofs, the type *is* the statement.
 
-## Não há conversão escondida que perca informação
-De `Nat` para `Int` Lean converte sozinho, porque todo natural é inteiro. A seta `↑` mostra onde. O caminho de volta você pede, e decide o que fazer com o negativo:
+## No hidden conversion loses information
+From `Nat` to `Int` Lean converts by itself, because every natural number is an integer. The arrow `↑` shows where. The way back you have to ask for, and you decide what to do with a negative number:
 :::run
 #check fun (n : Nat) (i : Int) => n + i
 #eval (-5 : Int).toNat

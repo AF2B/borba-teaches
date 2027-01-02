@@ -33,15 +33,15 @@ fn largest(numbers: []const u32) u32 {
 }
 
 pub fn main() void {
-    std.debug.print("soma: {d}\n", .{sum(&scores)});
-    std.debug.print("meio: {any}\n", .{middle(&scores)});
-    std.debug.print("maior: {d}\n", .{largest(&scores)});
+    std.debug.print("sum: {d}\n", .{sum(&scores)});
+    std.debug.print("middle: {any}\n", .{middle(&scores)});
+    std.debug.print("largest: {d}\n", .{largest(&scores)});
 
     var seats: [5]u32 = @splat(0);
     fill(seats[1..3], 9);
-    std.debug.print("lugares: {any}\n", .{seats});
+    std.debug.print("seats: {any}\n", .{seats});
 
     var ordered = scores;
     std.mem.sort(u32, &ordered, {}, std.sort.asc(u32));
-    std.debug.print("em ordem: {any}\n", .{ordered});
+    std.debug.print("in order: {any}\n", .{ordered});
 }

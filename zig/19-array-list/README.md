@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Um array que cresce
+# An array that grows
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-19)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-19)
 
-Um array tem tamanho fixo. Quando a quantidade só se descobre no caminho, `std.ArrayList` pede memória aos poucos e muda de lugar quando enche.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-19)
 
-`episode19.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+An array has a fixed length. When you find out the quantity only along the way, `std.ArrayList` asks for memory little by little and moves house when it is full.
+
+`episode19.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

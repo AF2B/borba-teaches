@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# O lugar de cada byte
+# The place of each byte
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-26)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-26)
 
-Quase sempre, a posição dos campos na memória não é assunto seu. Ela passa a ser quando os bytes vêm de um arquivo, da rede ou de um programa em C.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-26)
 
-`episode26.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Most of the time, the position of the fields in memory is not your business. It becomes your business when the bytes come from a file, from the network or from a C program.
+
+`episode26.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

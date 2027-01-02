@@ -1,17 +1,17 @@
-# Um programa pequeno e sem segredo
-topic: Nomes e funções
-> Zig tem poucas peças e nenhuma escondida: o que o programa faz está escrito nele. A série começa pelas duas menores, o nome e a função.
+# A small program with no secrets
+topic: Names and functions
+> Zig has few parts and hides none of them: what the program does is written in it. The series starts with the two smallest parts, the name and the function.
 
-:::scene 230 Função é máquina
+:::scene 230 A function is a machine
 pipe in 0,108 185,108
 pipe out 295,108 480,108
 cube machine 240 106 number * 2 | double
 tag -input 0 0 5
 tag -output 0 0 10 :blue
-step Entra um número | `double(5)` entrega o 5 para a função.
+step A number goes in | `double(5)` hands the 5 to the function.
   input >> in
   . machine = 5 * 2
-step Sai outro | `return` diz qual é a resposta. A função termina ali.
+step Another comes out | `return` says what the answer is. The function ends there.
   machine = number * 2
   output >> out
 :::
@@ -26,27 +26,27 @@ add(double(5), 1)
 :::
 >>>
 :::read
-fn double | Cria uma função com esse nome.
-number: i32 | O parâmetro e o tipo dele. `i32` é número inteiro de 32 bits.
-) i32 { | O tipo da resposta vem depois dos parênteses.
-return | Entrega a resposta e sai da função.
-; | Todo comando termina com ponto e vírgula.
+fn double | Creates a function with this name.
+number: i32 | The parameter and its type. `i32` is a whole number of 32 bits.
+) i32 { | The type of the answer comes after the parentheses.
+return | Gives the answer and leaves the function.
+; | Every statement ends with a semicolon.
 :::
-Zig não tem uma janela para digitar e ver o resultado. Nesta série, cada linha dos quadros escuros foi posta dentro de um programa, compilada e executada. O texto azul é o valor que ela deu.
+Zig has no window where you type and see the result. In this series, each line in the dark boxes was put inside a program, compiled and run. The blue text is the value it gave.
 
-## const e var
-:::scene 240 Uma caixa fechada e uma aberta
+## const and var
+:::scene 240 One closed box and one open box
 cube c 130 110 12 | price :dark
 cube v 350 110 0 | counter
-text -no 130 30 não muda :red
-text -yes 350 30 pode mudar :green
-step `const` fecha a caixa | O valor entra uma vez. Depois disso, ninguém troca.
+text -no 130 30 stays :red
+text -yes 350 30 can change :green
+step `const` closes the box | The value goes in once. After that, nobody changes it.
   c :blue
   . show no
-step `var` deixa aberta | O mesmo lugar da memória recebe um valor novo.
+step `var` leaves it open | The same place in memory receives a new value.
   show yes
   . v = 1 :blue
-step E de novo | `counter += 1` lê, soma e guarda no mesmo lugar.
+step And again | `counter += 1` reads, adds and stores in the same place.
   v = 2
 :::
 <<<
@@ -58,61 +58,61 @@ countTwice()
 !price = 13;
 :::
 >>>
-A regra é usar `const` sempre. Troque por `var` só quando o valor precisa mudar. O compilador cobra: um `var` que nunca muda é erro.
+The rule is to always use `const`. Change to `var` only when the value needs to change. The compiler checks this: a `var` that never changes is an error.
 :::run
 !var size: i32 = 3;
  size
 :::
 
-## Formas de criar
+## Ways to create them
 :::ways
-Valor com nome | Fora das funções, vale no arquivo inteiro. A ordem não importa. | price
-Valor local | Vale só dentro das chaves onde nasceu. | total | total(price, 3)
-Função que não responde nada | `void` no lugar do tipo da resposta. | greet | greet("Bia")
-Nome com tipo escrito | Sem o tipo, o compilador descobre. Com ele, quem decide é você. | minimum_age | minimum_age
+Named value | Outside functions, it works in the whole file. The order does not matter. | price
+Local value | It exists only inside the braces where it was born. | total | total(price, 3)
+Function that answers nothing | `void` in the place of the type of the answer. | greet | greet("Bia")
+Name with a written type | Without the type, the compiler finds it. With it, you decide. | minimum_age | minimum_age
 :::
 
-## O compilador não deixa sobra
-Nome que ninguém usa quase sempre é engano, então não compila. Resposta ignorada também não.
+## The compiler allows no leftovers
+A name that nobody uses is almost always a mistake, so it does not compile. Neither does an ignored answer.
 :::run
 !const unused = 3;
 !double(5);
 :::
-Quando a sobra é de propósito, diga isso com `_`:
+When you leave something unused on purpose, say so with `_`:
 :::run
 _ = double(5);
 :::
 
-## Imprimir
+## Printing
 :::run
-std.debug.print("{d} e {s}\n", .{ 42, "texto" });
+std.debug.print("{d} and {s}\n", .{ 42, "text" });
 std.debug.print("{any}\n", .{true});
 :::
 :::read
-@import("std") | Traz a biblioteca padrão, que vem junto com o Zig.
-{d} | Aqui entra um número.
-{s} | Aqui entra um texto.
-{any} | Aqui entra qualquer coisa, do jeito que der.
-\n | Pula para a linha de baixo.
-.{ 42, "texto" } | A lista do que preenche os buracos, na ordem.
+@import("std") | Brings in the standard library, which comes with Zig.
+{d} | A number goes here.
+{s} | A text goes here.
+{any} | Anything goes here, printed as well as possible.
+\n | Jumps to the line below.
+.{ 42, "text" } | The list of what fills the gaps, in order.
 :::
 
-## Por baixo dos panos: do texto ao programa
-:::scene 250 Só entra o que alguém usa
+## Under the hood: from text to program
+:::scene 250 Only what is used goes in
 tag text 62 110 main :dark
-cube zig 190 108 zig | compilador
-cube exe 395 108 1010 | programa :ghost
+cube zig 190 108 zig | compiler
+cube exe 395 108 1010 | program :ghost
 tag -used 190 229 double :green
-text -skip 385 229 add fica fora :red
+text -skip 385 229 add stays out :red
 arrow a 96,110 128,110
 arrow -b 250,110 334,110
-step Começa em `main` | O compilador lê o arquivo e parte da função `main`. É por ela que o programa começa.
+step It starts at `main` | The compiler reads the file and starts from the function `main`. That is where the program begins.
   text :blue
-step Segue as chamadas | `main` chama `double`, então `double` entra. `add` não foi chamada por ninguém.
+step It follows the calls | `main` calls `double`, so `double` goes in. Nobody called `add`.
   show used
   . show skip
-step Gera código de máquina | O resultado é um arquivo que o processador executa direto. Nada roda por trás: nem máquina virtual, nem coletor de lixo.
+step It writes machine code | The result is a file that the processor runs directly. Nothing runs behind it: no virtual machine and no garbage collector.
   show b
   . exe :blue
 :::
-Isso tem um lado que surpreende: erro dentro de uma função que ninguém chama pode passar sem aviso. Os testes do episódio 28 resolvem.
+This has a surprising side: a mistake inside a function that nobody calls can go unnoticed. The tests of episode 28 solve it.

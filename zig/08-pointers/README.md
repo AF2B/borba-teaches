@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# O endereço de um valor
+# The address of a value
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-08)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-08)
 
-A memória é uma rua comprida de bytes, e cada um tem um número. Um ponteiro é esse número guardado numa variável, junto com o tipo do que mora lá.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-08)
 
-`episode08.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Memory is a long street of bytes, and each byte has a number. A pointer is that number stored in a variable, together with the type of what lives there.
+
+`episode08.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

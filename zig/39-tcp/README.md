@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Um cano, não um correio
+# A pipe, not a mailbox
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-39)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-39)
 
-TCP leva bytes de um programa a outro, em ordem e sem perder nenhum. Mas ele não sabe o que é uma mensagem. Quem envia três textos pode ver o outro lado receber um só pedaço, ou dez. Separar as mensagens é trabalho seu.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-39)
 
-`episode39.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+TCP takes bytes from one program to another, in order and without losing any. But it does not know what a message is. Whoever sends three texts may see the other side receive a single piece, or ten. Separating the messages is your job.
+
+`episode39.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

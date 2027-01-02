@@ -1,10 +1,10 @@
-# Repetir é resolver um problema menor
-topic: Recursão e loop
-> Sem variável que muda, a repetição vem da função que chama a si mesma com uma entrada menor. E `recur` faz isso sem gastar memória.
+# Repeating is solving a smaller problem
+topic: Recursion and loop
+> Without a variable that changes, repetition comes from a function that calls itself with a smaller input. And `recur` does this without spending memory.
 
 <<<
-:::scene 250 Recursão comum
-caption: Uma conta aberta por item, todas à espera do fim.
+:::scene 250 Ordinary recursion
+caption: One open sum for each item, all of them waiting for the end.
 tag a 240 40 (+ 5 ?) :dark
 tag -b 240 90 (+ 3 ?) :dark
 tag -c 240 140 (+ 2 ?) :dark
@@ -24,8 +24,8 @@ step
   a = 10 :blue
 :::
 ---
-:::scene 250 Com `loop` e `recur`
-caption: Um lugar só. Os valores trocam a cada volta e nada espera.
+:::scene 250 With `loop` and `recur`
+caption: Only one place. The values change at each round and nothing waits.
 text t 120 45 left
 text p 360 45 so-far
 tag l 120 125 [5 3 2] :dark
@@ -55,36 +55,36 @@ step
 (fast-total [5 3 2])
 :::
 
-## A receita, sempre igual
+## The recipe, always the same
 :::read
-1. Caso base | A menor entrada possível, com resposta direta. Em coleção, quase sempre a vazia.
-2. Um passo | Separe um pedaço e repita com o que sobrou.
-3. Junte | Combine o pedaço com a resposta do resto.
+1. Base case | The smallest possible input, with a direct answer. For a collection, almost always the empty one.
+2. One step | Separate a piece and repeat with what is left.
+3. Join | Combine the piece with the answer for the rest.
 :::
-Confie na chamada menor. Ao escrever `(total (rest numbers))`, suponha que ela já funciona e pense só em como usar a resposta.
+Trust the smaller call. When you write `(total (rest numbers))`, suppose that it already works and think only about how to use the answer.
 
-## Ler o `loop`
+## Reading the `loop`
 :::read
-(loop [left numbers so-far 0] ...) | Um `let` para onde dá para voltar. Os valores são os da primeira volta.
-(recur (rest left) (+ so-far ...)) | Volta ao `loop`, com valores novos, na mesma ordem.
-Sem `recur` | A volta termina, e o último valor é a resposta.
+(loop [left numbers so-far 0] ...) | A `let` that you can come back to. The values are the ones of the first round.
+(recur (rest left) (+ so-far ...)) | Goes back to the `loop`, with new values, in the same order.
+Without `recur` | The round ends, and the last value is the answer.
 :::
-`recur` também funciona direto numa função, sem `loop`. Aí ele volta para o começo dela.
+`recur` also works directly in a function, without `loop`. Then it goes back to the start of the function.
 
-## Por baixo dos panos: a pilha tem fim
-:::scene 260 Cem mil contas abertas
-frame stack 60 45 150 190 pilha
-text a 135 80 conta 1
-text b 135 120 conta 2
-text c 135 160 conta 3
+## Under the hood: the stack has an end
+:::scene 260 A hundred thousand open sums
+frame stack 60 45 150 190 stack
+text a 135 80 sum 1
+text b 135 120 sum 2
+text c 135 160 sum 3
 text -d 135 205 ...
-tag loop 350 120 uma volta só :blue
+tag loop 350 120 only one round :blue
 text u 350 175 recur
-step Cada chamada ocupa um lugar na pilha | Ela só sai dali quando a resposta chega.
-step Cem mil itens | São cem mil lugares, e a pilha da JVM não tem tudo isso.
+step Each call takes a place on the stack | It leaves only when the answer arrives.
+step A hundred thousand items | That is a hundred thousand places, and the stack of the JVM does not have that many.
   show d
   . stack :red
-step `recur` não empilha | O compilador transforma a volta num salto para o começo do laço. A pilha fica do mesmo tamanho.
+step `recur` does not pile up | The compiler turns the round into a jump to the start of the loop. The stack stays the same size.
   stack :ghost
   loop :green
 :::
@@ -97,20 +97,20 @@ step `recur` não empilha | O compilador transforma a volta num salto para o com
 (fast-total (range 100000))
 :::
 >>>
-A JVM não faz esse salto sozinha. Por isso a linguagem tem uma palavra para ele, e o compilador confere se ela está no lugar certo: a *última* coisa a fazer.
+The JVM does not make this jump by itself. That is why the language has a word for it, and the compiler checks that it is in the right place: the *last* thing to do.
 :::run
 !(defn wrong [n] (+ 1 (recur (dec n))))
 :::
-Aqui ainda faltaria somar 1 depois da volta, então não é a última coisa. O Clojure recusa, em vez de estourar mais tarde.
+Here you would still have to add 1 after coming back, so it is not the last thing. Clojure refuses, instead of blowing up later.
 
-## Exemplos
+## Examples
 :::ways
-Construir uma sequência | O número diminui e o resultado cresce. | countdown | (countdown 3)
-Contar passos | Corta o último dígito até sobrar um. | digits | (digits 2026)
+Building a sequence | The number goes down and the result grows. | countdown | (countdown 3)
+Counting steps | Cuts the last digit until one is left. | digits | (digits 2026)
 :::
 
-## No dia a dia, quase nunca
-`map`, `filter` e `reduce` já cobrem a maior parte das repetições, e quem lê entende mais rápido. Use `loop` quando há mais de um valor andando junto, ou quando a parada depende de uma condição diferente.
+## In everyday work, almost never
+`map`, `filter` and `reduce` already cover most repetitions, and whoever reads them understands faster. Use `loop` when more than one value moves along, or when the stop depends on a different condition.
 :::run
 (reduce + [5 3 2])
 (range 3 -1 -1)

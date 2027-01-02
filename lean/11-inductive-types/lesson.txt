@@ -1,8 +1,8 @@
-# Diga todas as formas possíveis
-topic: Tipos indutivos
-> `inductive` lista os jeitos de construir um valor. O que não está na lista não existe. `Nat`, `List`, `Bool` e até o “e” da lógica são definidos assim.
+# Say every possible form
+topic: Inductive types
+> `inductive` lists the ways to build a value. What is not in the list does not exist. `Nat`, `List`, `Bool` and even the “and” of logic are defined this way.
 
-:::scene 305 Três jeitos de pagar
+:::scene 305 Three ways to pay
 frame box 20 50 440 80 Payment
 tag a 80 95 cash :dark
 tag b 200 95 card 3 :dark
@@ -11,11 +11,11 @@ cube f 240 205 | describe
 arrow -x 80,115 176,180
 arrow -y 200,115 220,142
 arrow -z 365,115 304,180
-step Um valor é um dos três | Nunca dois ao mesmo tempo, nunca nenhum.
-step Cada um traz os seus dados | `cash` não tem nada. `card` tem parcelas. `voucher` tem código e valor.
+step A value is one of the three | Never two at the same time, never none.
+step Each one brings its own data | `cash` has nothing. `card` has installments. `voucher` has a code and a value.
   b :blue
   c :blue
-step Quem usa trata todos | Uma linha por construtor. Esquecer um é erro.
+step Whoever uses it handles them all | One line for each constructor. Forgetting one is an error.
   show x y z
   . f :green
 :::
@@ -32,7 +32,7 @@ step Quem usa trata todos | Uma linha por construtor. Esquecer um é erro.
 :::
 >>>
 
-## Só nomes, sem dados
+## Only names, without data
 <<<
 :::code Size;Size.price
 :::
@@ -44,10 +44,10 @@ step Quem usa trata todos | Uma linha por construtor. Esquecer um é erro.
 !def wrong : Size := .huge
 :::
 >>>
-`deriving DecidableEq` ensina Lean a decidir se dois valores são iguais, e dá direito a usar `=` no `if`.
+`deriving DecidableEq` teaches Lean to decide whether two values are equal, and gives you the right to use `=` in the `if`.
 
-## Um tipo dentro dele mesmo
-Uma expressão é um número, ou uma conta entre duas expressões menores.
+## A type inside itself
+An expression is a number, or an operation between two smaller expressions.
 :::scene 290 `2 + 3 * 4`
 tag plus 200 50 +
 tag two 100 130 2 :dark
@@ -59,12 +59,12 @@ arrow b 218,70 282,110
 arrow c 285,150 235,195
 arrow d 315,150 365,195
 text r 100 260 eval
-step A árvore guarda a forma | O `*` está mais fundo, por isso é feito antes.
-step As folhas já são números | `number 3` vale 3.
+step The tree keeps the shape | The `*` is deeper, so it is done first.
+step The leaves are already numbers | `number 3` is worth 3.
   three :blue
   four :blue
   two :blue
-step De baixo para cima | 3 vezes 4 dá 12. Depois, 2 mais 12.
+step From the bottom up | 3 times 4 is 12. Then, 2 plus 12.
   star = 12 :blue
   . plus = 14 :green
   . r = eval: 14
@@ -80,36 +80,36 @@ step De baixo para cima | 3 vezes 4 dá 12. Depois, 2 mais 12.
 #eval sample
 :::
 >>>
-A recursão segue a forma do tipo. Cada chamada recebe uma parte menor, então Lean aceita sem prova extra.
+The recursion follows the shape of the type. Each call receives a smaller part, so Lean accepts it without an extra proof.
 
-## `Nat` e `List` não têm nada de especial
+## There is nothing special about `Nat` and `List`
 :::run
 #print Nat
 #print List
 #print Bool
 :::
 
-## O que o núcleo recusa
-Um tipo não pode aparecer como *argumento* de uma função dentro dele mesmo:
+## What the kernel refuses
+A type cannot appear as the *argument* of a function inside itself:
 :::run
 !inductive Bad where
   | make (f : Bad → Nat)
 :::
-Se pudesse, daria para escrever uma função sem fim sem usar recursão, e com ela provar um absurdo. A mensagem fala em ocorrência “não positiva”: é esse o nome da regra.
+If it could, you could write an endless function without using recursion, and with it prove something absurd. The message talks about a “non positive” occurrence: this is the name of the rule.
 
-## Por baixo dos panos: construtores e uma regra
-:::scene 230 O que `inductive` cria
+## Under the hood: constructors and one rule
+:::scene 230 What `inductive` creates
 cube ind 95 115 | inductive
-tag a 330 50 o tipo :dark
-tag b 330 115 construtores :dark
+tag a 330 50 the type :dark
+tag b 330 115 constructors :dark
 tag c 330 180 recursor :dark
-arrow x 153,100 275,60
+arrow x 153,100 264,64
 arrow y 153,115 232,115
 arrow z 153,130 264,172
-step O tipo | Um nome novo, que antes não existia.
+step The type | A new name, which did not exist before.
   a :blue
-step As formas de construir | Uma função por linha.
+step The ways to build | One function for each line.
   b :blue
-step A forma de usar | O recursor diz: para responder sobre qualquer valor, responda para cada construtor. `match` e recursão viram ele. A *indução*, do episódio 24, também.
+step The way to use | The recursor says: to answer about any value, answer for each constructor. `match` and recursion become it. So does *induction*, in episode 24.
   c :green
 :::

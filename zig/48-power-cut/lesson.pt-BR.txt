@@ -1,0 +1,114 @@
+# E se a luz acabar agora?
+topic: Gravar sem perder
+> Quando `write` termina, o texto ainda não está no disco. O sistema guardou na memória e vai gravar depois, na ordem que quiser. Se a energia cair antes, o que sobra depende da ordem em que você pediu as coisas.
+
+:::scene 300 Escrito não é gravado
+frame f1 20 30 440 90 memória do sistema
+frame f2 20 180 440 90 disco
+tag -a 240 85 novo :blue
+tag b 240 235 antigo :dark
+arrow -s 240,105 240,176
+step O programa escreve | `write` volta na hora. O texto está na memória do sistema, não no disco.
+  show a
+step A luz acaba | O que estava só na memória some. No disco ficou o antigo, se tivermos sorte.
+  hide a
+step Com sync | Ele só volta depois que o disco disser que gravou.
+  show a
+  . show s
+  . b = novo :green
+:::
+
+## Três jeitos de trocar um arquivo
+<<<
+:::code Step;over_the_old;aside_in_a_hurry;aside
+:::
+---
+:::read
+over it | Por cima: esvazia o arquivo e escreve nele mesmo.
+beside it, in a hurry | Ao lado, com pressa: escreve outro arquivo e troca os nomes.
+beside it | Ao lado: o mesmo, com um `sync` antes da troca e outro depois.
+:::
+Qual deles resiste a uma queda de energia em qualquer momento? Não dá para testar puxando o fio. Mas dá para contar as possibilidades.
+>>>
+
+## Um disco de mentira
+<<<
+:::code Fate;isSafe;replay;findAll;findAtAnyMoment
+:::
+---
+:::read
+Fate | O destino de cada pedido que o disco ainda não confirmou: perdido, pela metade ou inteiro.
+isSafe | Um `sync` que terminou garante o que veio antes dele.
+findAll | Experimenta todas as combinações. São no máximo 81.
+findAtAnyMoment | Corta a energia depois de cada passo.
+:::
+:::run
+var buffer: [4]Found = undefined;
+ namesOf(findAtAnyMoment(over_the_old), &buffer)
+var buffer: [4]Found = undefined;
+ namesOf(findAtAnyMoment(aside_in_a_hurry), &buffer)
+var buffer: [4]Found = undefined;
+ namesOf(findAtAnyMoment(aside), &buffer)
+var buffer: [4]Found = undefined;
+ namesOf(findAll(aside), &buffer)
+:::
+>>>
+Só o último nunca mostra um arquivo vazio nem pela metade. E, quando ele termina, só o texto novo pode aparecer.
+
+## Por que cada sync
+:::scene 320 A troca pode chegar primeiro
+text l 120 45 pedidos
+tag a 120 100 escrever :dark
+tag b 120 160 trocar :dark
+text r 350 45 disco
+tag -c 350 100 vazio :red
+tag -d 350 160 trocou :blue
+text -n 240 270 o nome certo, com nada dentro
+arrow -x 176,160 302,160
+step O programa pede em ordem | Primeiro o texto, depois a troca dos nomes.
+step O disco grava fora de ordem | A troca é pequena e pode ir antes. Aí a energia acaba.
+  show x d
+  . show c n
+step O sync no meio impede isso | A troca só é pedida quando o texto já está no disco.
+  . hide n
+  . c = texto :green
+  d :green
+:::
+<<<
+:::code save;syncFolder
+:::
+---
+:::read
+createFileAtomic | Cria um arquivo ao lado, com um nome provisório, e o apaga se algo der errado.
+file.sync | O conteúdo está no disco.
+replace | Troca os nomes. Quem abrir o arquivo vê o antigo ou o novo, nunca uma mistura.
+syncFolder | O nome de um arquivo mora na pasta. Ela também precisa ir para o disco.
+:::
+>>>
+
+## O que o modelo não diz
+Ele prova a ordem dos pedidos, e supõe duas coisas: que o disco cumpre o que promete no `sync`, e que a troca de nomes acontece inteira ou não acontece. Sistemas de arquivos comuns são feitos para cumprir a segunda. A primeira depende do aparelho. Um modelo serve para achar o erro de raciocínio, não para garantir o equipamento.
+:::run
+$ zig test episode48.zig
+:::
+
+## Quanto custa
+<<<
+:::file bench.zig
+:::
+---
+:::read
+Um sync por linha | 400 µs por linha
+Um sync a cada 50 linhas | 13 µs
+Nenhum sync | 4 µs
+:::
+Medido num SSD NVMe com btrfs, com `zig run -O ReleaseFast bench.zig`. Em outro disco, os números podem ser bem diferentes.
+Esperar o disco custa cem vezes mais do que escrever. Por isso se juntam várias mudanças num `sync` só.
+>>>
+
+## Quando usar
+:::ways
+Um relatório que dá para refazer | Sem `sync`. Se a energia cair, rode de novo.
+A configuração do usuário | Ao lado, com os dois `sync`.
+Muitas mudanças pequenas | Não reescreva tudo a cada uma. Acrescente ao fim: é o próximo episódio.
+:::

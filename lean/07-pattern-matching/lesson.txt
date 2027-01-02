@@ -1,6 +1,6 @@
-# Desenhe a forma e pegue as partes
-topic: Casamento de padrões
-> Parece a desestruturação do Clojure, mas também escolhe o caminho pela forma. E esquecer um caso não compila. Essa mesma escrita vai servir para provar por casos.
+# Draw the shape and take the parts
+topic: Pattern matching
+> A pattern takes the value apart and chooses the path by its shape, all on one line. And forgetting a case does not compile. This same way of writing will be used for proofs by cases.
 
 :::scene 260 `previous 5`
 tag v 100 50 5
@@ -10,11 +10,11 @@ tag -r1 330 130 0 :ghost
 tag -r2 330 200 n = 4 :blue
 arrow a 130,130 300,130
 arrow b 146,200 280,200
-step O 5 chega | Um natural é zero ou é o seguinte de alguém.
-step É zero? | Não. Segue para a próxima linha.
+step The 5 arrives | A natural number is zero or comes right after another one.
+step Is it zero? | No. Go to the next line.
   show r1
   . p1 :red
-step É `n + 1`? | Sim, com `n` igual a 4. O padrão fez a conta ao contrário.
+step Is it `n + 1`? | Yes, with `n` equal to 4. The pattern did the sum backwards.
   p2 :green
   . show r2
 :::
@@ -29,31 +29,31 @@ step É `n + 1`? | Sim, com `n` igual a 4. O padrão fez a conta ao contrário.
 #eval summary []
 :::
 >>>
-Quando a função começa direto com `|`, cada linha é um caso e o parâmetro não precisa de nome.
+When the function starts directly with `|`, each line is a case and the parameter needs no name.
 
-## As formas que você pode desenhar
+## The shapes you can draw
 :::read
-0, 'a', "yes" | Um valor exato.
-n + 1 | Um natural que não é zero. `n` é o anterior.
-[] , first :: rest | Lista vazia, ou com pelo menos um item.
-(a, b) | Um par.
-.negSucc n | Um construtor pelo nome curto. O ponto diz “deste tipo”.
-_ | Qualquer valor, sem nome.
+0, 'a', "yes" | An exact value.
+n + 1 | A natural number that is not zero. `n` is the one before.
+[] , first :: rest | An empty list, or one with at least one item.
+(a, b) | A pair.
+.negSucc n | A constructor by its short name. The dot says “of this type”.
+_ | Any value, without a name.
 :::
 :::ways
-Dois valores juntos | Separe por vírgula. | sameSign | #eval sameSign (-2) 7
-Com `let` | Quando só existe uma forma possível. | lineTotal | #eval lineTotal (300, 4)
-Uma pergunta só | `matches` devolve `Bool`. | - | #eval [1, 2] matches _ :: _
+Two values together | Separate them with a comma. | sameSign | #eval sameSign (-2) 7
+With `let` | When there is only one possible shape. | lineTotal | #eval lineTotal (300, 4)
+Only one question | `matches` returns `Bool`. | - | #eval [1, 2] matches _ :: _
 :::
 
-Para juntar forma e condição, use `if` dentro do caso:
+To join a shape and a condition, use `if` inside the case:
 :::run
 #eval match 7 with
   | 0 => "zero"
   | n => if n > 5 then "big" else "small"
 :::
 
-## O compilador cobra todos os casos
+## The compiler demands every case
 :::run
 !def bad : List Nat → Nat
   | first :: _ => first
@@ -61,24 +61,24 @@ Para juntar forma e condição, use `if` dentro do caso:
   | _ => "any"
   | 0 => "zero"
 :::
-No primeiro, falta a lista vazia. No segundo, a última linha nunca seria alcançada.
+In the first, the empty list is missing. In the second, the last line would never be reached.
 
-## Por baixo dos panos: todo tipo traz o seu “por casos”
-:::scene 230 A regra que nasce com o tipo
+## Under the hood: every type brings its “by cases”
+:::scene 230 The rule that is born with the type
 frame nat 20 55 170 120 Nat
 tag z 105 90 zero :dark
 tag s 105 140 succ n :dark
 cube rec 350 115 | casesOn
 arrow a 152,90 285,100
 arrow b 158,140 285,130
-step Dois construtores | Só há duas formas de fazer um natural.
-step Uma regra para usar | Para responder sobre qualquer natural, basta responder para `zero` e para `succ n`. Lean cria essa regra com o tipo.
+step Two constructors | There are only two ways to make a natural number.
+step One rule to use it | To answer about any natural number, it is enough to answer for `zero` and for `succ n`. Lean creates this rule along with the type.
   rec :blue
-step `match` vira essa regra | Por isso faltar um caso é erro: a regra pede uma resposta para cada construtor. Na segunda metade da série, a mesma regra faz provas.
+step `match` becomes this rule | That is why a missing case is an error: the rule asks for an answer for each constructor. In the second half of the series, the same rule makes proofs.
   z :green
   s :green
 :::
 :::run
 #check @Nat.casesOn
 :::
-Não precisa decorar essa assinatura. Repare só que ela pede uma parte para `zero` e uma para `n + 1`.
+You do not need to memorize this signature. Just notice that it asks for one part for `zero` and one for `n + 1`.

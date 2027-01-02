@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# O cronômetro também mente
+# The stopwatch lies too
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-41)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-41)
 
-“Este jeito é mais rápido” só vale com um número. E um número só vale se foi medido direito. Este bloco inteiro é sobre isso: medir, achar a causa, mudar uma coisa e medir de novo.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-41)
 
-`episode41.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+“This way is faster” is worth something only with a number. And a number is worth something only if it was measured well. This whole part is about that: measure, find the cause, change one thing and measure again.
+
+`episode41.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

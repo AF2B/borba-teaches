@@ -183,15 +183,15 @@ pub fn main(init: std.process.Init) !void {
     var tree: Tree = .{};
     defer tree.deinit(gpa);
     for ([_]u32{ 50, 30, 70, 20, 40, 60 }) |key| try tree.insert(gpa, key);
-    std.debug.print("tem 40: {any}, tem 45: {any}\n", .{ tree.contains(40), tree.contains(45) });
+    std.debug.print("has 40: {any}, has 45: {any}\n", .{ tree.contains(40), tree.contains(45) });
 
     _ = tree.remove(gpa, 50);
     var found: std.ArrayList(u32) = .empty;
     defer found.deinit(gpa);
     try collect(tree.root, gpa, .{ .from = 25, .to = 65 }, &found);
-    std.debug.print("de 25 a 65: {any}\n", .{found.items});
+    std.debug.print("from 25 to 65: {any}\n", .{found.items});
 
-    std.debug.print("andares: {d} e {d}\n", .{
+    std.debug.print("levels: {d} and {d}\n", .{
         try heightWith(gpa, .shuffled),
         try heightWith(gpa, .ascending),
     });

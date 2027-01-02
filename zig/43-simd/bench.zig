@@ -16,7 +16,7 @@ pub fn main(init: std.process.Init) !void {
 
     std.debug.print("findOne:       {d} us\n", .{shortest(init.io, episode.findOne, text)});
     std.debug.print("findMany:      {d} us\n", .{shortest(init.io, episode.findMany, text)});
-    std.debug.print("biblioteca:    {d} us\n", .{shortest(init.io, findStandard, text)});
+    std.debug.print("library:       {d} us\n", .{shortest(init.io, findStandard, text)});
 
     const numbers = try init.gpa.alloc(u32, size);
     defer init.gpa.free(numbers);

@@ -1,22 +1,22 @@
-# Ordenar, com garantia de ponta a ponta
-topic: Projeto final
-> Um programa que lê preços de um arquivo e mostra em ordem. A função que ordena vem com um teorema: para *qualquer* lista, a saída está em ordem e tem os mesmos valores.
+# Sorting, guaranteed from end to end
+topic: Final project
+> A program that reads prices from a file and shows them in order. The function that sorts comes with a theorem: for *any* list, the output is in order and has the same values.
 
-:::scene 290 Ordenar por inserção
+:::scene 290 Sorting by insertion
 tag a 90 50 990 :blue
 tag b 200 50 300 :dark
 tag c 320 50 1250 :dark
-text n 240 125 resto já em ordem
+text n 240 125 rest already in order
 tag d 160 200 300 :green
 tag e 290 200 1250 :green
 tag -f 230 255 990 :blue
 arrow -g 230,234 230,205
-step Separe o primeiro | O 990. O resto se ordena com a mesma função.
-step Procure o lugar dele | 300 é menor: passa adiante. 1250 é maior: para antes dele.
+step Set the first one apart | The 990. The rest is sorted with the same function.
+step Look for its place | 300 is smaller: move on. 1250 is larger: stop before it.
   show f
   . show g
   . n = 300 ≤ 990 ≤ 1250
-step Pronto | Um item a mais, e continua em ordem.
+step Done | One more item, and still in order.
   f :green
   . n = 300, 990, 1250 :green
 :::
@@ -32,8 +32,8 @@ step Pronto | Um item a mais, e continua em ordem.
 :::
 >>>
 
-## A especificação
-O episódio 29 mostrou o que falta quando só se pede ordem. São duas condições:
+## The specification
+Episode 29 showed what is missing when you ask only for order. There are two conditions:
 <<<
 :::code Sorted
 :::
@@ -42,25 +42,25 @@ O episódio 29 mostrou o que falta quando só se pede ordem. São duas condiçõ
 :::
 >>>
 :::read
-Pairwise (· ≤ ·) | Cada item é menor ou igual a *todos* os que vêm depois.
-Perm | Mesmos itens, mesmas quantidades, em qualquer ordem.
+Pairwise (· ≤ ·) | Each item is smaller than or equal to *all* the ones that come after it.
+Perm | Same items, same quantities, in any order.
 :::
 
-## Primeira metade: nada se perde
+## First half: nothing is lost
 :::scene 250 `place_perm`
 tag v 70 60 v :blue
 tag x 150 60 x :dark
-tag r 240 60 resto :dark
-text n 240 160 v, x, resto
-text m 240 210 quando v ≤ x, já acabou
-step Se `v` cabe na frente | A saída é igual à entrada. `Perm.refl`.
-step Se não, ele passa do `x` | A hipótese de indução cuida do resto.
+tag r 240 60 rest :dark
+text n 240 160 v, x, rest
+text m 240 210 when v ≤ x, it is done
+step If `v` fits in front | The output is equal to the input. `Perm.refl`.
+step If not, it goes past `x` | The induction hypothesis takes care of the rest.
   v @ 150 60
   x @ 70 60
-  n = x, v, resto
-  m = ih: resto com v
-step Trocar dois vizinhos conta | `Perm.swap` diz que `x, v` e `v, x` têm os mesmos itens.
-  n = mesmos itens :green
+  n = x, v, rest
+  m = ih: rest with v
+step Swapping two neighbors counts | `Perm.swap` says that `x, v` and `v, x` have the same items.
+  n = same items :green
   m = ih.trans swap :green
 :::
 <<<
@@ -71,7 +71,7 @@ step Trocar dois vizinhos conta | `Perm.swap` diz que `x, v` e `v, x` têm os me
 :::
 >>>
 
-## Segunda metade: fica em ordem
+## Second half: it ends up in order
 <<<
 :::code place_sorted
 :::
@@ -79,15 +79,15 @@ step Trocar dois vizinhos conta | `Perm.swap` diz que `x, v` e `v, x` têm os me
 :::code sort_sorted
 :::
 :::read
-smallest | O primeiro é menor ou igual a todos do resto.
-restSorted | O resto está em ordem.
-member | `other` é um dos itens que vêm depois.
-omega | Fecha as comparações.
+smallest | The first one is smaller than or equal to all the rest.
+restSorted | The rest is in order.
+member | `other` is one of the items that come after.
+omega | Closes the comparisons.
 :::
 >>>
-No último caso, a prova usa `place_perm`: para saber que todos os itens do resto são maiores, é preciso saber *quais* são. As duas metades se ajudam.
+In the last case, the proof uses `place_perm`: to know that all the items of the rest are larger, you need to know *which* ones they are. The two halves help each other.
 
-## O programa
+## The program
 <<<
 :::code main
 :::
@@ -99,23 +99,23 @@ No último caso, a prova usa `place_perm`: para saber que todos os itens do rest
 #print axioms sort_correct
 :::
 >>>
-A linha que não é número é contada, e não some em silêncio. No fim do arquivo, `#guard_msgs` fixa a lista de axiomas: se alguém deixar um `sorry`, o arquivo para de compilar.
+A line that is not a number is counted, and does not disappear in silence. At the end of the file, `#guard_msgs` fixes the list of axioms: if someone leaves a `sorry`, the file stops compiling.
 
-## O balanço honesto
+## The honest balance
 :::read
-Provado | `sort` devolve uma permutação em ordem, para toda lista de `Nat`.
-Testado | O `main`, com um arquivo pequeno.
-Suposto | O núcleo e o compilador de Lean, o sistema de arquivos.
-Não dito | O tempo. Inserção é lenta em listas grandes: cresce com o *quadrado* do tamanho.
+Proved | `sort` returns a permutation in order, for every list of `Nat`.
+Tested | The `main`, with a small file.
+Assumed | The kernel and the compiler of Lean, the file system.
+Not said | The time. Insertion is slow for large lists: it grows with the *square* of the length.
 :::
-Um bom exercício: escreva um `mergeSort`, prove que cumpre a mesma especificação, e troque um pelo outro sem mexer no resto. A biblioteca já tem um, `List.mergeSort`, com as provas para comparar.
+A good exercise: write a `mergeSort`, prove that it meets the same specification, and change one for the other without touching the rest. The library already has one, `List.mergeSort`, with the proofs for you to compare.
 
-## O que você já sabe fazer
+## What you already know how to do
 :::read
-Programar | Funções, tipos, `Option`, `Except`, `do`, `IO`.
-Enunciar | Escrever com precisão o que “certo” significa.
-Provar | Implicação, casos, igualdade, existência, indução.
-Automatizar | `simp`, `omega`, `decide`, `grind`.
-Julgar | Saber o que a prova cobre e o que fica de fora.
+Program | Functions, types, `Option`, `Except`, `do`, `IO`.
+State | Write precisely what “right” means.
+Prove | Implication, cases, equality, existence, induction.
+Automate | `simp`, `omega`, `decide`, `grind`.
+Judge | Know what the proof covers and what is left out.
 :::
-O próximo passo está no [roadmap](#roadmap).
+The next step is in the [roadmap](#roadmap).

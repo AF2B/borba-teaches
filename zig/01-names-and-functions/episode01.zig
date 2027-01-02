@@ -30,13 +30,13 @@ fn countTwice() i32 {
 
 /// Shows a greeting. It has nothing to give back.
 fn greet(name: []const u8) void {
-    std.debug.print("Olá, {s}!\n", .{name});
+    std.debug.print("Hello, {s}!\n", .{name});
 }
 
 pub fn main() void {
     greet("Ana");
-    std.debug.print("dobro de 5: {d}\n", .{double(5)});
+    std.debug.print("double of 5: {d}\n", .{double(5)});
     std.debug.print("total: {d}\n", .{total(price, 3)});
-    std.debug.print("contador: {d}\n", .{countTwice()});
-    std.debug.print("idade mínima: {d}\n", .{minimum_age});
+    std.debug.print("counter: {d}\n", .{countTwice()});
+    std.debug.print("minimum age: {d}\n", .{minimum_age});
 }

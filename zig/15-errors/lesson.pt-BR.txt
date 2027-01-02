@@ -1,0 +1,119 @@
+# Falhar faz parte da resposta
+topic: Erros
+> Ler um número pode falhar. Em Zig isso não é um desvio escondido: a função devolve um número *ou* um erro, o tipo diz isso, e quem chama precisa escolher o que fazer.
+
+:::scene 270 Dois trilhos
+pipe in 0,135 160,135
+pipe ok 280,110 340,70 480,70
+pipe bad 280,160 340,210 480,210
+cube p 220 133 ? | parseAge
+tag -a 0 0 "42"
+tag -b 0 0 "x"
+tag -good 0 0 42 :blue
+tag -err 0 0 NotANumber :red
+text t1 410 30 u8
+text t2 410 250 erro
+step Chega "42" | O texto é um número.
+  a >> in
+step Sai pelo trilho de cima | A resposta é o `u8`.
+  good >> ok
+step Chega "x" | Não há número para devolver.
+  b >> in
+step Sai pelo de baixo | Também é um `return`. Nada foi interrompido, nada pulou por cima das funções.
+  err >> bad
+:::
+<<<
+:::code AgeError;parseAge
+:::
+---
+:::run
+parseAge("42")
+parseAge("x")
+parseAge("200")
+parseAge("99999")
+!parseAge("42") + 1
+!parseAge("42");
+:::
+>>>
+:::read
+error{ NotANumber, OutOfRange } | O conjunto de erros que podem acontecer. É uma lista fechada, como um enum.
+AgeError!u8 | “Um erro de `AgeError` ou um `u8`.”
+return error.OutOfRange | Devolve um erro.
+Ignorar não compila | Nem somar direto, nem esquecer a resposta.
+:::
+
+## try: se falhar, falho também
+:::scene 250 O erro sobe um andar
+cube a 110 120 parseAge :dark
+cube b 350 120 ageGap :dark
+arrow -go 190,120 274,120
+tag -e 110 215 OutOfRange :red
+tag -f 350 215 OutOfRange :red
+step `ageGap` chama `parseAge` | Com `try` na frente.
+  b :blue
+step `parseAge` falha | Devolve `OutOfRange`.
+  a :red
+  . show e
+step `try` devolve o mesmo erro | `ageGap` termina ali, e a linha seguinte não roda. Você vê no código onde isso pode acontecer: onde há `try`.
+  show go f
+  . b :red
+:::
+<<<
+:::code ageGap
+:::
+---
+:::run
+ageGap("42", "17")
+ageGap("42", "200")
+:::
+>>>
+`try x` é o mesmo que `x catch |err| return err`.
+
+## Formas de tratar
+:::ways
+Passar adiante | `try`. A função também precisa prometer erro. | ageGap
+Trocar por um valor | `catch` e o plano B. | ageOrZero | ageOrZero("x")
+Trocar por outro erro | `catch |err| switch (err)`, como em `parseAge`. Serve também `catch return error.Nome`. | - | parseAge("abc")
+Tratar os dois lados | `if` com `else |err|`, e `switch` no erro. | explain | explain("200")
+Juntar conjuntos | `||` soma os erros de dois grupos. `SaleError` é `AgeError || StockError`. | sell | sell(0, "42")
+:::
+O `switch` num conjunto de erros também precisa cobrir todos. Um erro novo aparece como erro de compilação em quem trata.
+
+## Quem declara os erros
+<<<
+### Escritos
+`AgeError!u8` faz parte do contrato. Quem usa sabe tudo o que pode dar errado. É o certo para funções `pub`.
+---
+### Descobertos
+`!u8` deixa o compilador juntar os erros do corpo. Prático em `main` e em funções internas.
+>>>
+:::run
+@TypeOf(parseAge("42"))
+!const Broken = struct {
+     fn parse() error{NotANumber}!u8 {
+         return error.Empty;
+     }
+ };
+ Broken.parse()
+:::
+
+## Erro que chega no main
+Se o `main` devolve um erro, o programa termina com falha e mostra a linha de onde ele saiu. Logo abaixo vêm os `try` por onde ele passou, um por um:
+:::run
+!_ = try ageGap("42", "200");
+:::
+
+## catch unreachable
+:::read
+x catch unreachable | “Isto nunca falha.” Se falhar, no modo debug o programa para. Nos modos sem conferência, é defeito sem aviso.
+x catch {} | Joga o erro fora. Quase sempre esconde um problema.
+:::
+Prefira `try`. Um erro que você não sabe tratar é de quem chamou.
+
+## Por baixo dos panos: um número
+:::run
+@sizeOf(AgeError)
+@sizeOf(AgeError!u8)
+@errorName(error.OutOfRange)
+:::
+Cada nome de erro vira um número, único no programa inteiro. Conferir se deu certo é comparar com zero. Por isso erro não leva mensagem nem dados: para explicar mais, devolva os detalhes por outro caminho.

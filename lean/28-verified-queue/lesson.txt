@@ -1,22 +1,22 @@
-# O programa e a prova de que ele está certo
-topic: Provar um programa
-> Uma fila rápida usa duas listas, e é fácil errar nela. Aqui, a versão rápida é comparada com uma versão óbvia, e Lean garante que as duas sempre concordam.
+# The program and the proof that it is right
+topic: Proving a program
+> A fast queue uses two lists, and it is easy to get it wrong. Here, the fast version is compared with an obvious version, and Lean guarantees that the two always agree.
 
-:::scene 300 Duas listas fazem uma fila
-frame q 20 45 440 108 como é guardado
+:::scene 300 Two lists make a queue
+frame q 20 45 440 108 how it is stored
 text t1 110 85 front
 text t2 350 85 back
 tag a 110 125 [1, 2] :dark
 tag b 350 125 [4, 3] :dark
-frame m 20 198 440 74 o modelo: toList
+frame m 20 198 440 74 the model: toList
 tag l 240 235 [1, 2, 3, 4] :blue
-step Quem entra vai para a frente de `back` | É barato, mas a lista fica de trás para a frente.
-step O modelo é a fila de verdade | `front`, depois `back` ao contrário. Lento, e fácil de entender.
+step Whoever comes in goes to the front of `back` | It is cheap, but the list ends up backwards.
+step The model is the real queue | `front`, then `back` reversed. Slow, and easy to understand.
   l :green
-step Entra o 5 | Em `back`, uma célula na frente. No modelo, um item no fim.
+step The 5 comes in | In `back`, one cell in front. In the model, one item at the end.
   b = [5, 4, 3] :blue
   . l = [1, 2, 3, 4, 5]
-step Sai o 1 | Em `front`, o primeiro. No modelo, também.
+step The 1 leaves | In `front`, the first one. In the model, too.
   a = [2] :blue
   . l = [2, 3, 4, 5]
 :::
@@ -34,39 +34,39 @@ step Sai o 1 | Em `front`, o primeiro. No modelo, também.
 :::
 >>>
 
-## O que quer dizer “certo”?
-Antes de provar, é preciso escrever. A especificação tem três frases, todas sobre o modelo:
+## What does “right” mean?
+Before you prove it, you have to write it. The specification has three sentences, all about the model:
 :::read
-Entrar | É ir para o fim da lista.
-Sair | É tirar o primeiro, e os outros ficam na mesma ordem.
-Responder none | Só quando a lista é vazia.
+Coming in | It means going to the end of the list.
+Leaving | It means taking the first one, and the others stay in the same order.
+Answering none | Only when the list is empty.
 :::
-:::scene 250 A prova fecha o quadrado
-tag q1 110 60 fila :dark
-tag q2 370 60 fila nova :dark
-tag m1 110 180 lista :blue
-tag m2 370 180 lista nova :blue
-arrow a 142,60 304,60
+:::scene 250 The proof closes the square
+tag q1 110 60 queue :dark
+tag q2 370 60 new queue :dark
+tag m1 110 180 list :blue
+tag m2 370 180 new list :blue
+arrow a 156,60 302,60
 arrow b 110,80 110,160
 arrow c 370,80 370,160
 arrow d 154,180 296,180
-text t 226 35 rápido
-text u 226 215 óbvio
-step Por cima | Usa a operação rápida, depois olha a lista.
+text t 226 35 fast
+text u 226 215 obvious
+step Over the top | Use the fast operation, then look at the list.
   a :blue
   c :blue
-step Por baixo | Olha a lista antes, depois usa a operação óbvia.
+step Underneath | Look at the list first, then use the obvious operation.
   a :white
   c :white
   b :green
   d :green
-step Os dois caminhos chegam ao mesmo lugar | É isso que o teorema diz, para qualquer fila e qualquer item.
+step Both ways get to the same place | This is what the theorem says, for any queue and any item.
   a :green
   c :green
   m2 :green
 :::
 
-## As provas
+## The proofs
 <<<
 :::code toList_enqueue
 :::
@@ -77,16 +77,16 @@ step Os dois caminhos chegam ao mesmo lugar | É isso que o teorema diz, para qu
 :::
 >>>
 :::read
-unfold dequeue? at left | Abre a definição no fato `left`.
-split at left | Um caso para cada linha do `match`.
-<;> | Faz a tática seguinte em todos os casos.
-obtain ⟨rfl, rfl⟩ | Abre o par de igualdades e já substitui.
-simp_all [toList] | Simplifica tudo com tudo.
+unfold dequeue? at left | Opens the definition in the fact `left`.
+split at left | One case for each line of the `match`.
+<;> | Runs the next tactic in all the cases.
+obtain ⟨rfl, rfl⟩ | Opens the pair of equalities and replaces them at once.
+simp_all [toList] | Simplifies everything with everything.
 :::
-Quem usa a fila não precisa mais ler o código dela. Basta pensar na lista.
+Whoever uses the queue no longer needs to read its code. It is enough to think of the list.
 
-## Um erro que a prova pega
-E se `dequeue?` esquecesse de inverter `back`? Para uma fila com um item em `back`, um teste passaria. A prova, não:
+## A mistake that the proof catches
+What if `dequeue?` forgot to reverse `back`? For a queue with one item in `back`, a test would pass. The proof would not:
 :::run
 def wrongDequeue? (queue : Queue Nat) : Option Nat := (queue.front ++ queue.back).head?
 #eval wrongDequeue? { front := [], back := [7] }
@@ -94,7 +94,7 @@ def wrongDequeue? (queue : Queue Nat) : Option Nat := (queue.front ++ queue.back
   simp [wrongDequeue?, Queue.toList]
 #eval (wrongDequeue? { front := [], back := [2, 1] }, (Queue.mk [] [2, 1]).toList.head?)
 :::
-O objetivo que sobra já aponta a diferença: um lado pega o *primeiro* de `back`, o outro pega o *último*.
+The goal that is left already points at the difference: one side takes the *first* of `back`, the other takes the *last*.
 
-## O que foi provado, e o que não foi
-A *resposta* está certa em todos os casos. O *tempo* não foi provado: que a fila é rápida é argumento de papel, ou medição. Uma prova vale para o que está escrito nela, e só.
+## What was proved, and what was not
+The *answer* is right in every case. The *time* was not proved: that the queue is fast is an argument on paper, or a measurement. A proof counts for what is written in it, and nothing more.

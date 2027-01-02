@@ -1,13 +1,13 @@
-# A ação vem primeiro
-topic: Nomes e funções
-> Clojure tem uma regra de escrita só: abre parêntese, a ação, depois os valores. Com ela você soma, dá nome a um valor e cria funções.
+# The action comes first
+topic: Names and functions
+> Clojure has only one writing rule: open a parenthesis, the action, then the values. With it you add, give a name to a value and create functions.
 
 <<<
 :::scene 230 `(+ 10 2)`
-caption: O `+` é uma função como outra qualquer. Por isso vem na frente, sem regra especial.
+caption: `+` is a function like any other. That is why it goes in front, without a special rule.
 pipe in 0,100 185,100
 pipe out 295,100 480,100
-cube plus 240 100 + | função
+cube plus 240 100 + | function
 tag -ten 0 0 10
 tag -two 0 0 2
 tag -sum 0 0 12 :blue
@@ -23,18 +23,18 @@ step
 :::
 ---
 :::scene 230 `(* (+ 1 2) 4)`
-caption: De dentro para fora. Cada parêntese vira o seu valor, até sobrar um só.
+caption: From the inside out. Each parenthesis becomes its value, until only one is left.
 tag whole 240 60 (* (+ 1 2) 4) :dark
-text who 240 140 quem está dentro?
-text -what 240 180 (+ 1 2) vale 3
+text who 240 140 who is inside?
+text -what 240 180 (+ 1 2) is 3
 step
 step
-  who = o de dentro primeiro
+  who = the inner one first
   whole = (* 3 4) :blue
   show what
 step
-  who = agora o de fora
-  what = (* 3 4) vale 12
+  who = now the outer one
+  what = (* 3 4) is 12
   whole = 12 :green
 step
 :::
@@ -45,18 +45,18 @@ step
 (max 3 9 4)
 (str "coffee" " " 10)
 :::
-O terminal interativo se chama REPL: ele lê o que você digita, calcula, mostra e espera de novo. Abra com `clj`. Aqui, `user=>` é o convite para digitar.
+The interactive terminal is called the REPL: it reads what you type, computes, shows and waits again. Open it with `clj`. Here, `user=>` is the invitation to type.
 
-## Dar nome a um valor
-`def` liga um nome a um valor. Não é uma caixa em que você vai trocando o conteúdo: o 10 continua sendo 10.
+## Giving a name to a value
+`def` ties a name to a value. It is not a box whose content you keep changing: the 10 is still 10.
 <<<
 :::code price;total
 :::
 ---
 :::read
-(def price 10) | Define o nome `price`.
-price | Usa o valor. Sem parênteses, porque não é uma chamada.
-(price) | Erro: tenta *chamar* o 10, como se fosse função.
+(def price 10) | Defines the name `price`.
+price | Uses the value. Without parentheses, because it is not a call.
+(price) | Error: it tries to *call* the 10, as if it were a function.
 :::
 >>>
 :::run
@@ -64,12 +64,12 @@ price
 total
 !(price)
 :::
-A última mensagem é a mais comum de quem começa. Traduzindo: “um número não pode ser usado como função”. Quase sempre é um parêntese a mais.
+The last message is the most common one for beginners. It says that “a number cannot be used as a function”. Almost always it is one parenthesis too many.
 
-## Criar uma função
+## Creating a function
 <<<
 :::scene 240 `(twice 5)`
-caption: Chamar é substituir: `(twice 5)` vira `(* 5 2)`, que vira 10.
+caption: Calling is replacing: `(twice 5)` becomes `(* 5 2)`, which becomes 10.
 pipe in 0,58 110,58 110,104 180,104
 pipe out 300,104 380,104 380,58 480,58
 cube machine 240 102 (* n 2) | twice
@@ -100,28 +100,28 @@ step
 :::
 >>>
 :::read
-defn | Define uma função com nome. É `def` e `fn` juntos.
-[number] | Os parâmetros, entre colchetes.
-(* number 2) | O corpo. O valor da última expressão é a resposta. Não existe `return`.
+defn | Defines a function with a name. It is `def` and `fn` together.
+[number] | The parameters, in square brackets.
+(* number 2) | The body. The value of the last expression is the answer. There is no `return`.
 :::
-A função pode ter uma descrição, que vem logo depois do nome. No arquivo completo, no fim da página, todas têm. `doc` mostra essa descrição no REPL.
+A function can have a description, which comes right after the name. In the complete file, at the end of the page, they all have one. `doc` shows this description in the REPL.
 
-## Por baixo dos panos: o nome é um endereço
-`def` cria uma *Var*: um objeto que guarda para onde o nome aponta. A função não copia o valor. Ela olha a Var toda vez que roda.
-:::scene 260 Redefinir enquanto o programa roda
+## Under the hood: a name is an address
+`def` creates a *Var*: an object that keeps where the name points to. The function does not copy the value. It looks at the Var every time it runs.
+:::scene 260 Redefining while the program runs
 tag name 75 110 price :dark
 cube var 240 108 10 | Var
 tag fn 410 70 receipt :dark
 arrow a 115,110 182,110
 arrow b 356,78 298,92
 text -old 410 190 total: 12
-step `price` aponta para a Var, e a Var para o 10 | O nome e o valor ficam separados, com a Var no meio.
-step `receipt` passa pela Var | Só quando alguém chama a função ela pergunta quanto vale `price`.
+step `price` points to the Var, and the Var to the 10 | The name and the value are apart, with the Var between them.
+step `receipt` goes through the Var | Only when someone calls the function does it ask what `price` is worth.
   fn :blue
-step Você redefine no REPL | A Var passa a apontar para outro valor. A próxima chamada de `receipt` já vê o novo.
+step You redefine it in the REPL | The Var now points to another value. The next call of `receipt` already sees the new one.
   fn :dark
   var = 15 :blue
-step Quem já foi calculado não muda | `total` guardou o resultado, 12. Nenhuma conta é refeita sozinha.
+step What was already computed does not change | `total` kept the result, 12. No sum is done again by itself.
   show old
 :::
 :::run
@@ -130,22 +130,22 @@ step Quem já foi calculado não muda | `total` guardou o resultado, 12. Nenhuma
 (receipt)
 total
 :::
-É por isso que dá para consertar uma função com o programa aberto. No dia a dia, use isso para desenvolver, nunca como jeito de guardar estado.
+This is why you can fix a function with the program open. In everyday work, use this to develop, never as a way to keep state.
 
-## Quatro formas de dar nome a um valor
+## Four ways to give a name to a value
 :::ways
-Com `def` | O arquivo inteiro enxerga. | price
-Com `let` | Só existe dentro dos parênteses do `let`. | area | (area 3 4)
-Como parâmetro | Nasce a cada chamada. | twice
-Separando as partes | Um vetor vira vários nomes de uma vez. É o episódio 10. | - | (let [[low high] [10 90]] (- high low))
+With `def` | The whole file sees it. | price
+With `let` | It exists only inside the parentheses of the `let`. | area | (area 3 4)
+As a parameter | It is born at each call. | twice
+Separating the parts | One vector becomes several names at once. It is episode 10. | - | (let [[low high] [10 90]] (- high low))
 :::
 
-## Seis formas de criar uma função
+## Six ways to create a function
 :::ways
-`defn` | A forma do dia a dia. | with-shipping | (with-shipping 10)
-Com mais de uma quantidade de parâmetros | Cada quantidade tem o seu corpo. | greet | (greet)
-Com quantos parâmetros vierem | O `&` junta o resto numa lista. | sum-all | (sum-all 1 2 3 4)
-Sem nome | `fn` serve para usar uma vez. O atalho `#(...)` faz o mesmo, com `%` no lugar do parâmetro. | - | (map #(+ 1 (* % 2)) [1 2 3])
-Preenchendo uma parte | `partial` fixa os primeiros valores. | add-three | (add-three 4)
-Juntando duas | `comp` liga as máquinas. A da direita roda primeiro. | twice-with-shipping | (twice-with-shipping 10)
+`defn` | The everyday form. | with-shipping | (with-shipping 10)
+With more than one number of parameters | Each number has its own body. | greet | (greet)
+With as many parameters as come | The `&` gathers the rest in a list. | sum-all | (sum-all 1 2 3 4)
+Without a name | `fn` is for using once. The shortcut `#(...)` does the same, with `%` in the place of the parameter. | - | (map #(+ 1 (* % 2)) [1 2 3])
+Filling in a part | `partial` fixes the first values. | add-three | (add-three 4)
+Joining two | `comp` connects the machines. The one on the right runs first. | twice-with-shipping | (twice-with-shipping 10)
 :::

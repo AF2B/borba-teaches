@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Está aqui ou não está?
+# Is it here or not?
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-08)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-08)
 
-Um conjunto guarda valores sem repetir e responde uma pergunta muito depressa: este valor faz parte? Serve para listas de opções, para tirar repetidos e para comparar grupos.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-08)
 
-`episode08.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A set keeps values without repeating them and answers one question very fast: is this value part of it? It is good for lists of options, for removing repeated values and for comparing groups.
+
+`episode08.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

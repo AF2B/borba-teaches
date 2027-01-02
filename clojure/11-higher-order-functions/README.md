@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Função também é valor
+# A function is a value too
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-11)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-11)
 
-Uma função pode entrar noutra como qualquer número. Assim você escreve *o que* fazer com cada item, e a repetição fica por conta de quem já sabe repetir.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-11)
 
-`episode11.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A function can go into another like any number. This way you write *what* to do with each item, and the repetition is left to whoever already knows how to repeat.
+
+`episode11.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Nada muda, e mesmo assim é rápido
+# Nothing changes, and it is still fast
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-09)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-09)
 
-Toda coleção do Clojure é imutável. Parece caro: uma cópia a cada mudança? Não, porque a versão nova reaproveita quase tudo da antiga.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-09)
 
-`episode09.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Every Clojure collection is immutable. It sounds expensive: a copy at each change? No, because the new version uses almost everything from the old one.
+
+`episode09.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

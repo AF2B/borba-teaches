@@ -1,35 +1,35 @@
-# Muitos viram um
+# Many become one
 topic: reduce
-> Somar, achar o maior, contar, montar um mapa: é sempre a mesma caminhada, com um resultado parcial na mão. `reduce` é essa caminhada pronta.
+> Adding, finding the largest, counting, building a map: it is always the same walk, with a partial result in hand. `reduce` is that walk, ready to use.
 
 :::scene 260 `(reduce + 0 [5 3 2])`
-text t 240 30 acumulador
+text t 240 30 accumulator
 tag acc 240 75 0 :blue
 tag a 130 180 5 :dark
 tag b 240 180 3 :dark
 tag c 350 180 2 :dark
-text p 240 235 valor inicial
-step Um começo e a coleção | O 0 é a resposta para a coleção vazia.
-step 0 + 5 | O acumulador encontra o primeiro item.
+text p 240 235 starting value
+step A start and the collection | The 0 is the answer for the empty collection.
+step 0 + 5 | The accumulator meets the first item.
   a :blue
   . acc = 5
   . a :ghost
   p = (+ 0 5)
-step 5 + 3 | O resultado parcial segue para o próximo.
+step 5 + 3 | The partial result goes on to the next.
   b :blue
   . acc = 8
   . b :ghost
   p = (+ 5 3)
-step 8 + 2 | Acabou. O acumulador é a resposta.
+step 8 + 2 | It is over. The accumulator is the answer.
   c :blue
   . acc = 10 :green
   . c :ghost
   p = (+ 8 2)
 :::
 :::read
-(reduce passo inicial itens) | `passo` recebe o acumulador e o item, e devolve o novo acumulador.
-(reduce passo itens) | Sem inicial: o primeiro item é o começo.
-(reductions passo inicial itens) | O mesmo, mas mostra cada parcial.
+(reduce step start items) | `step` receives the accumulator and the item, and returns the new accumulator.
+(reduce step items) | Without a start: the first item is the start.
+(reductions step start items) | The same, but it shows each partial result.
 :::
 :::run
 (reduce + 0 [5 3 2])
@@ -37,46 +37,46 @@ step 8 + 2 | Acabou. O acumulador é a resposta.
 (reduce + [])
 !(reduce max [])
 :::
-Prefira dar o valor inicial. Sem ele e sem itens, `reduce` chama a função sem argumento nenhum. `(+)` vale 0, mas `(max)` não existe.
+Prefer to give the starting value. Without it and without items, `reduce` calls the function with no argument at all. `(+)` is 0, but `(max)` does not exist.
 
-## O acumulador pode ser qualquer coisa
+## The accumulator can be anything
 <<<
-Um mapa que vai sendo preenchido:
+A map that is filled along the way:
 :::code total-by-product
 :::
 ---
 :::run
 (total-by-product sales)
 :::
-`(fnil + 0)` é um `+` que trata `nil` como 0. Na primeira venda de um produto ainda não há total.
+`(fnil + 0)` is a `+` that treats `nil` as 0. At the first sale of a product there is no total yet.
 >>>
-:::scene 270 O mapa cresce a cada venda
+:::scene 270 The map grows with each sale
 tag sale 95 60 coffee 1250 :dark
 cube step 260 105 update
 text acc 240 230 {}
 arrow a 180,60 202,80
-step Começa vazio | O valor inicial é `{}`.
-step Primeira venda | Não havia café, então 0 mais 1250.
+step It starts empty | The starting value is `{}`.
+step First sale | There was no coffee, so 0 plus 1250.
   step :blue
   . acc = {:coffee 1250} :blue
-step Outro produto | Uma chave nova.
+step Another product | A new key.
   sale = bread 300
   . acc = {:coffee 1250, :bread 300}
-step Café de novo | Agora havia 1250. Soma 990.
+step Coffee again | Now there was 1250. Add 990.
   sale = coffee 990
   . acc = {:coffee 2240, :bread 300} :green
 :::
 
-## Outros usos
+## Other uses
 :::ways
-Achar o maior | A função pronta serve de passo. | highest | (highest [3 9 4])
-Duas respostas numa caminhada | O acumulador é um mapa com as duas. | sum-and-count | (sum-and-count [10 20 30])
-Parar cedo | `reduced` encerra na hora. | first-negative | (first-negative [4 -2 7 -9])
-Percorrer um mapa | `reduce-kv` entrega chave e valor. | - | (reduce-kv (fn [all k v] (assoc all v k)) {} {:a 1, :b 2})
+Find the largest | The ready function works as the step. | highest | (highest [3 9 4])
+Two answers in one walk | The accumulator is a map with both. | sum-and-count | (sum-and-count [10 20 30])
+Stop early | `reduced` ends it at once. | first-negative | (first-negative [4 -2 7 -9])
+Walk over a map | `reduce-kv` hands over key and value. | - | (reduce-kv (fn [all k v] (assoc all v k)) {} {:a 1, :b 2})
 :::
 
-## Já existe pronto?
-Muitas reduções comuns têm nome. O nome conta a intenção melhor do que um `reduce`.
+## Does it already exist?
+Many common reductions have a name. The name tells the intention better than a `reduce`.
 :::run
 (apply + [5 3 2])
 (into {} [[:a 1] [:b 2]])
@@ -84,14 +84,14 @@ Muitas reduções comuns têm nome. O nome conta a intenção melhor do que um `
 (merge-with + {:a 1} {:a 5, :b 2})
 :::
 <<<
-## Por baixo dos panos
-`reduce` não pede item por item a uma sequência quando não precisa. Ele avisa a coleção, e ela mesma anda pelos próprios blocos. Por isso costuma ser a forma mais rápida de percorrer um vetor.
+## Under the hood
+`reduce` does not ask a sequence for item after item when it does not need to. It tells the collection, and the collection walks over its own blocks. That is why it is usually the fastest way to walk over a vector.
 ---
-## Qual usar
+## Which one to use
 :::read
-map | Um item vira outro item.
-filter | Alguns ficam.
-reduce | Todos viram uma resposta.
-loop | Nenhum dos três serve.
+map | One item becomes another item.
+filter | Some stay.
+reduce | They all become one answer.
+loop | None of the three works.
 :::
 >>>

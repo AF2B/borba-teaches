@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# O mapa é o seu tipo de dado
+# The map is your data type
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-07)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-07)
 
-Em vez de criar uma classe para cada coisa, você usa um mapa: pares de chave e valor. Cliente, pedido, configuração, resposta de um serviço: tudo é mapa.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-07)
 
-`episode07.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Instead of creating a class for each thing, you use a map: pairs of key and value. Customer, order, settings, the response of a service: everything is a map.
+
+`episode07.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

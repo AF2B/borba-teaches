@@ -46,9 +46,9 @@ test "a discounted price never grows" {
 }
 
 fn checkJoin(allocator: Allocator) !void {
-    const text = try joinWords(allocator, "bom", "dia");
+    const text = try joinWords(allocator, "good", "day");
     defer allocator.free(text);
-    try std.testing.expectEqualStrings("bom dia", text);
+    try std.testing.expectEqualStrings("good day", text);
 }
 
 test "words join, even when memory runs out" {
@@ -56,5 +56,5 @@ test "words join, even when memory runs out" {
 }
 
 pub fn main() !void {
-    std.debug.print("com desconto: {d}\n", .{try discounted(1000, 10)});
+    std.debug.print("with the discount: {d}\n", .{try discounted(1000, 10)});
 }

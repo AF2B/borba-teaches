@@ -1,18 +1,18 @@
-# Converter é uma decisão escrita
-topic: Conversões e vírgula
-> Passar de um tipo para outro pode perder informação. Quando não há perda, Zig converte sozinho. Quando pode haver, exige que você escreva qual perda aceita.
+# Converting is a decision you write down
+topic: Conversions and floats
+> Going from one type to another can lose information. When nothing is lost, Zig converts by itself. When something may be lost, it makes you write which loss you accept.
 
-:::scene 260 Caixa maior e caixa menor
+:::scene 260 A larger box and a smaller box
 cube small 110 110 200 | u8
 cube big 360 110 ? | u32
 arrow -go 172,96 298,96
 arrow -back 298,126 172,126
-text -free 235 60 cabe sempre :green
-text -ask 235 230 pode não caber :red
-step De `u8` para `u32` | Todo `u8` cabe num `u32`. A conversão acontece sozinha.
+text -free 235 60 always fits :green
+text -ask 235 230 may not fit :red
+step From `u8` to `u32` | Every `u8` fits in a `u32`. The conversion happens by itself.
   show go free
   . big = 200 :blue
-step De `u32` para `u8` | Aqui pode não caber. Sem uma ordem sua, o compilador recusa.
+step From `u32` to `u8` | Here it may not fit. Without an order from you, the compiler refuses.
   show back ask
   . small = ? :red
 :::
@@ -29,26 +29,26 @@ narrow(200)
 :::
 >>>
 
-## As três formas de diminuir
+## The three ways to go smaller
 :::ways
-Tenho certeza de que cabe | `@intCast`. Se você errou, o programa para no modo debug. | narrow | !narrow(300)
-Quero só os bits de baixo | `@truncate` corta o resto sem reclamar. | lowByte | lowByte(300)
-Não sei se cabe | `std.math.cast` devolve o número ou `null`. Episódio 14. | tryNarrow | .{ tryNarrow(200), tryNarrow(300) }
+I am sure it fits | `@intCast`. If you were wrong, the program stops in debug mode. | narrow | !narrow(300)
+I want only the low bits | `@truncate` cuts the rest and does not complain. | lowByte | lowByte(300)
+I do not know if it fits | `std.math.cast` returns the number or `null`. Episode 14. | tryNarrow | .{ tryNarrow(200), tryNarrow(300) }
 :::
-:::scene 220 300 tem nove bits
+:::scene 220 300 has nine bits
 tag nine 240 60 1 0010 1100 :dark
-text what 240 105 300 em binário
+text what 240 105 300 in binary
 tag -eight 264 175 0010 1100 :blue
 text -forty 390 175 = 44
-step 300 precisa de 9 bits | Um `u8` só tem 8 lugares.
-step `@truncate` guarda 8 | O 1 da esquerda some. Sobra 44, e nenhum erro.
+step 300 needs 9 bits | A `u8` has only 8 places.
+step `@truncate` keeps 8 | The 1 on the left disappears. What is left is 44, and no error.
   show eight
   . show forty
 :::
-O destino decide a conversão. Por isso `@intCast` não diz para qual tipo vai: ele olha o lado esquerdo, ou o tipo da resposta da função.
+The destination decides the conversion. That is why `@intCast` does not say which type it goes to: it looks at the left side, or at the type of the function's answer.
 
-## Números com vírgula
-Um `f64` guarda uma aproximação em 64 bits. Serve para medida, média e gráfico.
+## Numbers with a decimal point
+An `f64` stores an approximation in 64 bits. It is good for measurements, averages and graphics.
 <<<
 :::code average;nearest;isClose
 :::
@@ -61,28 +61,28 @@ nearest(2.5)
 isClose(@as(f64, 0.1) + 0.2, 0.3)
 :::
 >>>
-:::scene 250 Por que 0.1 não é exato
+:::scene 250 Why 0.1 is not exact
 
 tag want 240 50 0.1 :dark
 tag l 110 110 1/16 :ghost
 tag r 370 110 1/8 :ghost
 arrow -down 240,70 240,90
-tag -near 240 110 perto :blue
-text -err 240 185 sobra um erro minúsculo
-step O computador soma metades | 1/2, 1/4, 1/8, 1/16... Com essas peças, 0.1 não fecha.
-step Ele guarda o vizinho | Junta até 53 dessas peças e para no valor mais próximo.
+tag -near 240 110 close :blue
+text -err 240 185 a tiny error is left
+step The computer adds halves | 1/2, 1/4, 1/8, 1/16... With these pieces, 0.1 never adds up exactly.
+step It stores the neighbor | It joins up to 53 of these pieces and stops at the closest value.
   show down near
-step O erro aparece na conta | Somar dois vizinhos pode cair num terceiro. Compare com uma folga, nunca com `==`.
+step The error shows up in the sum | Adding two neighbors can land on a third one. Compare with some slack, never with `==`.
   show err
 :::
 :::read
-@floatFromInt | De inteiro para vírgula. Número muito grande perde precisão.
-@round, @floor, @ceil, @trunc | De vírgula para inteiro: mais perto, para baixo, para cima, na direção do zero.
-@floatCast | De `f64` para `f32`. Perde precisão.
+@floatFromInt | From integer to decimal point. A very large number loses precision.
+@round, @floor, @ceil, @trunc | From decimal point to integer: nearest, down, up, toward zero.
+@floatCast | From `f64` to `f32`. It loses precision.
 :::
-Dinheiro não combina com isso: guarde centavos num inteiro.
+Money does not go well with this: store cents in an integer.
 
-## Valores especiais
+## Special values
 :::run
 average(1, 0)
 average(0, 0)
@@ -90,6 +90,6 @@ average(0, 0) == average(0, 0)
 std.math.isNan(average(0, 0))
 :::
 :::read
-inf | Infinito. Dividir por zero com vírgula não para o programa.
-nan | “Não é número.” Não é igual a nada, nem a ele mesmo. O sinal na frente não quer dizer nada.
+inf | Infinity. Dividing by zero with a decimal point does not stop the program.
+nan | “Not a number.” It is equal to nothing, not even to itself. The sign in front means nothing.
 :::

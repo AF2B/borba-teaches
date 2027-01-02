@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Mostrar que existe é mostrar qual
+# To show that it exists is to show which one
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-23)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-23)
 
-Para provar “existe um número tal que”, apresente o número e a prova. Para usar, abra o pacote e tire os dois de dentro.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-23)
 
-`Episode23.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+To prove “there is a number such that”, present the number and the proof. To use it, open the package and take both out.
+
+`Episode23.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -41,13 +41,13 @@ fn isClose(a: f64, b: f64) bool {
 }
 
 pub fn main() void {
-    std.debug.print("200 maior: {d}\n", .{widen(200)});
-    std.debug.print("200 menor: {d}\n", .{narrow(200)});
-    std.debug.print("byte baixo de 300: {d}\n", .{lowByte(300)});
-    std.debug.print("300 cabe? {any}\n", .{tryNarrow(300) != null});
-    std.debug.print("média: {d:.2}\n", .{average(10, 3)});
-    std.debug.print("2.5 vira {d}\n", .{nearest(2.5)});
-    std.debug.print("0.1 + 0.2 perto de 0.3: {any}\n", .{
+    std.debug.print("200 wider: {d}\n", .{widen(200)});
+    std.debug.print("200 narrower: {d}\n", .{narrow(200)});
+    std.debug.print("low byte of 300: {d}\n", .{lowByte(300)});
+    std.debug.print("300 fits? {any}\n", .{tryNarrow(300) != null});
+    std.debug.print("average: {d:.2}\n", .{average(10, 3)});
+    std.debug.print("2.5 becomes {d}\n", .{nearest(2.5)});
+    std.debug.print("0.1 + 0.2 close to 0.3: {any}\n", .{
         isClose(@as(f64, 0.1) + 0.2, 0.3),
     });
 }

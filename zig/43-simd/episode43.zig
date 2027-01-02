@@ -77,7 +77,7 @@ test "the fast way agrees with the simple one" {
 }
 
 pub fn main() void {
-    const text = "uma linha bem comprida, para passar de um registrador inteiro\nfim";
-    std.debug.print("achou em {?d} e {?d}\n", .{ findOne(text, '\n'), findMany(text, '\n') });
-    std.debug.print("limitados: {any}\n", .{limit(.{ -5, 20, 130, 99 }, 0, 100)});
+    const text = "a line that is long enough to go past one whole register\nend";
+    std.debug.print("found at {?d} and {?d}\n", .{ findOne(text, '\n'), findMany(text, '\n') });
+    std.debug.print("clamped: {any}\n", .{limit(.{ -5, 20, 130, 99 }, 0, 100)});
 }

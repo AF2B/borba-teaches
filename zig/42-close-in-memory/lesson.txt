@@ -1,57 +1,57 @@
-# O vizinho já veio junto
-topic: Cache do processador
-> A memória é lenta. Enquanto espera um valor chegar dela, o processador poderia fazer centenas de contas. Por isso ele guarda por perto o que usou há pouco, e traz junto os vizinhos. Quem arruma bem os dados ganha isso de graça.
+# The neighbor already came along
+topic: Processor cache
+> Memory is slow. While it waits for a value to arrive from there, the processor could do hundreds of sums. That is why it keeps nearby what it has just used, and brings the neighbors along. Whoever arranges the data well gets this for free.
 
-:::scene 320 Pediu um, vieram dezesseis
-tag cpu 75 80 soma :dark
+:::scene 320 Ask for one, get sixteen
+tag cpu 75 80 sum :dark
 frame c 180 40 270 80 cache
 tag -l1 290 85 0 a 15 :blue
-frame m 180 180 270 110 memória
+frame m 180 180 270 110 memory
 tag a 290 220 0 a 15 :blue
 tag b 394 220 16 a 31 :dark
 text n 75 180 item 0
 arrow -up 290,200 290,122
-step A soma quer o item 0 | Ele não está no cache. É preciso ir até a memória, e isso demora.
-step Vem uma linha inteira | São 64 bytes: dezesseis números de 4 bytes.
+step The sum wants item 0 | It is not in the cache. It has to go to memory, and that takes long.
+step A whole line comes | It is 64 bytes: sixteen numbers of 4 bytes.
   show up
   . show l1
-step Os próximos quinze já estão perto | Praticamente de graça.
+step The next fifteen are already close | Practically free.
   hide up
   n = 1 a 15
   . l1 :green
-step E o processador adivinha | Ao ver uma leitura em ordem, ele busca as próximas linhas antes de você pedir.
+step And the processor guesses | When it sees a reading in order, it fetches the next lines before you ask.
   . l1 = 16 a 31
   . n = item 16
 :::
 
-## A mesma soma, trinta vezes mais lenta
+## The same sum, thirty times slower
 <<<
 :::code side;sumByRows;sumByColumns
 :::
 ---
 :::read
-Por linhas | 4,1 ms
-Por colunas | 155 ms
+By rows | 4.1 ms
+By columns | 155 ms
 :::
-São os mesmos 16 milhões de números e as mesmas somas. Só a ordem mudou. Na memória, a tabela é uma linha depois da outra. Andando por colunas, cada passo pula 16 mil bytes, e de cada 64 bytes trazidos só 4 são usados.
-Todas as medidas desta página são de um Intel i5-12400F, com `zig run -O ReleaseFast bench.zig`.
+They are the same 16 million numbers and the same sums. Only the order changed. In memory, the table is one row after the other. Going by columns, each step jumps 16 thousand bytes, and of every 64 bytes brought only 4 are used.
+All the measurements on this page are from an Intel i5-12400F, with `zig run -O ReleaseFast bench.zig`.
 >>>
 
-## Structs ou colunas
-:::scene 330 Só as notas interessam
+## Structs or columns
+:::scene 330 Only the scores matter
 text l1 85 50 structs
-tag a 110 100 nome, id :ghost
+tag a 110 100 name, id :ghost
 tag a1 205 100 7 :blue
-tag b 310 100 nome, id :ghost
+tag b 310 100 name, id :ghost
 tag b1 405 100 3 :blue
-text l2 85 180 colunas
-tag c 150 230 nome nome :ghost
+text l2 85 180 columns
+tag c 150 230 name name :ghost
 tag d 295 230 7 :blue
 tag e 345 230 3 :blue
 tag f 395 230 9 :blue
-text n 240 295 somar todas as notas
-step Lado a lado, struct por struct | Para ler cada nota, o nome e o número vêm junto, à toa.
-step Um array para cada campo | As notas ficam encostadas. Numa linha de 64 bytes cabem dezesseis.
+text n 240 295 add all the scores
+step Side by side, struct by struct | To read each score, the name and the number come along for nothing.
+step One array for each field | The scores are next to each other. Sixteen fit in a line of 64 bytes.
   . d :green
   . e :green
   . f :green
@@ -66,14 +66,14 @@ linesRead(1000, @sizeOf(u32), @sizeOf(Player))
 linesRead(1000, @sizeOf(u32), @sizeOf(u32))
 :::
 :::read
-Em structs | 2400 µs para um milhão de notas
-Em coluna | 98 µs
+In structs | 2400 µs for a million scores
+In a column | 98 µs
 :::
 >>>
-`std.MultiArrayList` guarda cada campo num array e continua parecendo uma lista de structs. Compensa quando o laço usa poucos campos. Se cada passo usa a struct inteira, deixe junto.
+`std.MultiArrayList` keeps each field in an array and still looks like a list of structs. It pays off when the loop uses few fields. If each step uses the whole struct, leave it together.
 
-## Por que a lista ligada perde
-:::scene 260 Cada passo é um salto
+## Why the linked list loses
+:::scene 260 Each step is a jump
 tag a 70 70 1 :dark
 tag b 390 70 2 :dark
 tag c 160 190 3 :dark
@@ -81,19 +81,19 @@ tag d 300 190 4 :dark
 arrow -ab 94,70 366,70
 arrow -bc 390,92 390,130 160,130 160,168
 arrow -cd 184,190 276,190
-step Os nós nasceram em qualquer lugar | O endereço do próximo só se descobre depois de ler o atual.
-step Nada pode ser adivinhado | O processador espera a memória, lê o endereço, e espera outra vez.
+step The nodes were born anywhere | The address of the next one is known only after reading the current one.
+step Nothing can be guessed | The processor waits for memory, reads the address, and waits again.
   show ab
   . show bc
   . show cd
 :::
 :::read
-Somar 4 milhões num array | 1,5 ms
-Os mesmos números numa lista com os nós espalhados | 360 ms
+Adding 4 million in an array | 1.5 ms
+The same numbers in a list with scattered nodes | 360 ms
 :::
-As duas fazem quatro milhões de somas. A lista leva uns 90 nanossegundos por item: é o tempo de ir à memória e voltar. Com os nós em ordem, encostados num array só, a mesma lista leva 6 ms: o que custa caro é a bagunça.
+Both do four million sums. The list takes about 90 nanoseconds for each item: it is the time to go to memory and back. With the nodes in order, next to each other in a single array, the same list takes 6 ms: what is expensive is the mess.
 
-## Dois núcleos, a mesma linha
+## Two cores, the same line
 <<<
 :::code Together;Apart
 :::
@@ -102,21 +102,21 @@ As duas fazem quatro milhões de somas. A lista leva uns 90 nanossegundos por it
 .{ @sizeOf(Together), @sizeOf(Apart) }
 :::
 :::read
-Contadores juntos | 350 a 470 ms
-Contadores separados | 98 ms
+Counters together | 350 to 470 ms
+Counters apart | 98 ms
 :::
 >>>
-Cada thread mexe só no seu contador, e mesmo assim uma atrapalha a outra. Quem escreve precisa ser dono da linha inteira, e a linha fica indo e voltando entre os dois núcleos. `std.atomic.cache_line` vale 128 nestes processadores, porque eles trazem as linhas aos pares.
+Each thread touches only its own counter, and still one gets in the way of the other. Whoever writes has to own the whole line, and the line goes back and forth between the two cores. `std.atomic.cache_line` is 128 on these processors, because they bring the lines in pairs.
 
-## Conferir
+## Checking
 :::run
 $ zig test episode42.zig
 :::
 
-## Para levar
+## To take with you
 :::ways
-Percorra na ordem em que está guardado | O processador ajuda quem anda para a frente.
-Prefira arrays | Meça antes de trocar por uma estrutura cheia de ponteiros.
-Separe o que é usado separado | E junte o que é usado junto.
-Cabe no cache? | Alguns milhões de bytes cabem. Se os dados couberem, quase nada disto aparece na medida.
+Walk in the order in which it is stored | The processor helps whoever moves forward.
+Prefer arrays | Measure before you change to a structure full of pointers.
+Separate what is used apart | And join what is used together.
+Does it fit in the cache? | A few million bytes fit. If the data fits, almost none of this shows up in the measurement.
 :::

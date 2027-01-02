@@ -56,17 +56,17 @@ fn limits(numbers: []const i32) struct { i32, i32 } {
 
 pub fn main() void {
     var point: Point = .{ .x = 3, .y = 4 };
-    std.debug.print("distância: {d}\n", .{point.distanceTo(.origin)});
+    std.debug.print("distance: {d}\n", .{point.distanceTo(.origin)});
     point.move(1, 1);
-    std.debug.print("depois: {d}, {d}\n", .{ point.x, point.y });
+    std.debug.print("after: {d}, {d}\n", .{ point.x, point.y });
 
     var coffee: Product = .init("café", 12);
     coffee.add(3);
     std.debug.print("{s}: {d}\n", .{ coffee.name, coffee.total() });
 
     const line: Line = .{ .start = .origin, .end = .{ .x = 0, .y = 2 } };
-    std.debug.print("linha: {d}\n", .{line.length()});
+    std.debug.print("row: {d}\n", .{line.length()});
 
     const smallest, const largest = limits(&.{ 5, -2, 9 });
-    std.debug.print("de {d} a {d}\n", .{ smallest, largest });
+    std.debug.print("from {d} to {d}\n", .{ smallest, largest });
 }

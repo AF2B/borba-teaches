@@ -1,44 +1,44 @@
-# Escrever sem saber onde
-topic: Imprimir e ler
-> `std.debug.print` serve para espiar. Para a saída de verdade do programa, existe o `Writer`: a função escreve nele e não sabe se o destino é a tela, um arquivo ou um teste.
+# Write without knowing where
+topic: Printing and reading
+> `std.debug.print` is for taking a peek. For the real output of the program there is the `Writer`: the function writes to it and does not know whether the destination is the screen, a file or a test.
 
-:::scene 300 O texto espera no buffer
+:::scene 300 The text waits in the buffer
 tag a 70 110 print :dark
-cube b 225 130 vazio | buffer
-cube s 400 130 tela | sistema :ghost
+cube b 225 130 empty | buffer
+cube s 400 130 screen | system :ghost
 arrow go 108,110 164,110
 arrow -out 285,130 340,130
 text -f 240 265 flush
-step `print` escreve no buffer | É um array comum, na memória do programa. Isso é rápido.
-  . b = 1 linha :blue
-step Mais linhas, o mesmo buffer | Falar com o sistema operacional custa muito mais do que copiar bytes. Por isso ele espera.
-  . b = 9 linhas
-step `flush` entrega tudo | Uma ida só ao sistema.
+step `print` writes to the buffer | It is a plain array, in the memory of the program. This is fast.
+  . b = 1 line :blue
+step More lines, the same buffer | Talking to the operating system costs much more than copying bytes. That is why it waits.
+  . b = 9 lines
+step `flush` delivers everything | Only one trip to the system.
   show f out
-  . b = vazio :white
+  . b = empty :white
   . s :blue
-step Esqueceu o `flush`? | O que ainda estava no buffer não aparece.
+step Did you forget the `flush`? | What was still in the buffer does not show up.
   hide f out
-  b = 9 linhas :red
+  b = 9 lines :red
   . s :ghost
 :::
 
-## Escrever na saída
+## Writing to the output
 :::run
 var buffer: [64]u8 = undefined;
  var stdout: Io.File.Writer = .init(.stdout(), io, &buffer);
  const out = &stdout.interface;
- try out.print("dobro de {d}: {d}\n", .{ 4, 4 * 2 });
+ try out.print("double of {d}: {d}\n", .{ 4, 4 * 2 });
  try out.flush();
 :::
 :::read
-io | Quem sabe falar com o sistema. Vem do `main`, como o allocator: `init.io`.
-.stdout() | A saída normal. `std.debug.print` usa a outra, a de erros, e por isso não serve para o resultado.
-&buffer | O espaço de espera. Quem escolhe o tamanho é você.
-&stdout.interface | O endereço do `Writer`. Não copie a interface para outra variável: ela precisa ficar onde nasceu.
+io | The one that can talk to the system. It comes from `main`, like the allocator: `init.io`.
+.stdout() | The normal output. `std.debug.print` uses the other one, for errors, so it is not good for the result.
+&buffer | The waiting space. You choose its size.
+&stdout.interface | The address of the `Writer`. Do not copy the interface to another variable: it has to stay where it was born.
 :::
 
-## Uma função, qualquer destino
+## One function, any destination
 <<<
 :::code writeTable
 :::
@@ -46,33 +46,33 @@ io | Quem sabe falar com o sistema. Vem do `main`, como o allocator: `init.io`.
 :::run
 var buffer: [64]u8 = undefined;
  var writer: Io.Writer = .fixed(&buffer);
- try writeTable(&writer, &.{ "pao", "leite" }, &.{ 2, 6 });
+ try writeTable(&writer, &.{ "bread", "milk" }, &.{ 2, 6 });
  writer.buffered()
 var buffer: [10]u8 = undefined;
  var writer: Io.Writer = .fixed(&buffer);
- writeTable(&writer, &.{"pao"}, &.{2})
+ writeTable(&writer, &.{"bread"}, &.{2})
 :::
 >>>
-`.fixed` escreve num array, sem sistema nenhum. É assim que se testa quem imprime. Se não couber, a resposta é `error.WriteFailed`.
+`.fixed` writes to an array, with no system at all. This is how you test whoever prints. If it does not fit, the answer is `error.WriteFailed`.
 
-## O que vai entre as chaves
+## What goes between the braces
 :::ways
-Número | `{d}` decimal, `{x}` hexadecimal, `{b}` binário. | - | std.debug.print("{d} {x} {b}", .{ 10, 10, 10 });
-Casas depois da vírgula | `.2` depois dos dois-pontos. | - | std.debug.print("{d:.2}", .{3.14159});
-Largura | `>` encosta na direita, `<` na esquerda. Antes vem o que preenche. | - | std.debug.print("[{d:0>5}] [{s:<5}]", .{ 42, "oi" });
-Texto e caractere | `{s}` e `{c}`. | - | std.debug.print("{s} {c}", .{ "oi", 'z' });
-Nome de enum ou de erro | `{t}`. | - | std.debug.print("{t}", .{error.Empty});
-Opcional e erro | `{?d}` e `{!d}`: o que vem depois vale para o que está dentro. | - | std.debug.print("{?d} {?d}", .{ @as(?u8, 5), @as(?u8, null) });
-Com nome | O campo entre colchetes. | - | std.debug.print("{[x]d},{[y]d}", .{ .x = 1, .y = 2 });
-Chave de verdade | Escreva duas vezes. | - | std.debug.print("{{}}", .{});
+Number | `{d}` decimal, `{x}` hexadecimal, `{b}` binary. | - | std.debug.print("{d} {x} {b}", .{ 10, 10, 10 });
+Digits after the point | `.2` after the colon. | - | std.debug.print("{d:.2}", .{3.14159});
+Width | `>` pushes to the right, `<` to the left. Before it goes what fills the space. | - | std.debug.print("[{d:0>5}] [{s:<5}]", .{ 42, "hi" });
+Text and character | `{s}` and `{c}`. | - | std.debug.print("{s} {c}", .{ "hi", 'z' });
+Name of an enum or error | `{t}`. | - | std.debug.print("{t}", .{error.Empty});
+Optional and error | `{?d}` and `{!d}`: what comes after applies to what is inside. | - | std.debug.print("{?d} {?d}", .{ @as(?u8, 5), @as(?u8, null) });
+By name | The field in square brackets. | - | std.debug.print("{[x]d},{[y]d}", .{ .x = 1, .y = 2 });
+A real brace | Write it twice. | - | std.debug.print("{{}}", .{});
 :::
-A largura conta bytes. Por isso a tabela usa `pao`, sem acento: com `pão`, a coluna sairia torta.
+The width counts bytes, not letters. `café` has 5 bytes and 4 letters: in this table, its line would come out crooked.
 :::run
-!std.debug.print("{d}", .{"texto"});
+!std.debug.print("{d}", .{"text"});
 :::
-O texto do formato é lido na compilação. Trocar o tipo ou esquecer um valor não chega a rodar.
+The format text is read while compiling. If you swap a type or forget a value, the program never gets to run.
 
-## Ensinar um tipo a se mostrar
+## Teaching a type to show itself
 <<<
 :::code Temperature
 :::
@@ -81,27 +81,27 @@ O texto do formato é lido na compilação. Trocar o tipo ou esquecer um valor n
 std.debug.print("{f}", .{Temperature{ .celsius = 21.46 }});
 :::
 >>>
-`{f}` chama a função `format` do tipo. Ela precisa ser `pub`, porque quem chama é a biblioteca.
+`{f}` calls the function `format` of the type. It has to be `pub`, because the library is the caller.
 
-## Ler linha por linha
-:::scene 250 O leitor anda pelo texto
+## Reading line by line
+:::scene 250 The reader walks over the text
 tag a 90 70 10 :dark
 tag b 160 70 20 :dark
 tag c 230 70 x :dark
 tag d 300 70 12 :dark
-text e 390 70 fim
-text s 240 180 soma: 0
-step `takeDelimiter` entrega uma linha | Uma slice até o `\n`, sem ele.
+text e 390 70 end
+text s 240 180 sum: 0
+step `takeDelimiter` gives one line | A slice up to the `\n`, without it.
   a :blue
-  . s = soma: 10
-step E anda | A próxima chamada começa de onde parou.
+  . s = sum: 10
+step And moves on | The next call starts where this one stopped.
   b :blue
-  . s = soma: 30
-step Linha que não é número | `catch continue` pula para a próxima.
+  . s = sum: 30
+step A line that is not a number | `catch continue` skips to the next one.
   c :red
-step No fim do texto | A resposta é `null`, e o `while` termina.
+step At the end of the text | The answer is `null`, and the `while` ends.
   d :blue
-  . s = soma: 42 :green
+  . s = sum: 42 :green
 :::
 <<<
 :::code sumLines
@@ -112,11 +112,11 @@ var reader: Io.Reader = .fixed("10\n20\nx\n12");
  sumLines(&reader)
 :::
 >>>
-A linha é uma janela para o buffer do leitor, e vale só até a próxima leitura. Se precisa guardar, copie com `dupe`.
+The line is a window into the buffer of the reader, and is good only until the next read. If you need to keep it, copy it with `dupe`.
 
-Para ler o que a pessoa digita, troque a origem:
+To read what a person types, change the source:
 :::read
-var buffer: [1024]u8 = undefined; | O espaço de espera da leitura. Uma linha maior que ele dá `error.StreamTooLong`.
-var stdin: Io.File.Reader = .init(.stdin(), io, &buffer); | A entrada do programa.
-try sumLines(&stdin.interface) | A mesma função. Ela nunca soube de onde vinha o texto.
+var buffer: [1024]u8 = undefined; | The waiting space of the reader. A line longer than it gives `error.StreamTooLong`.
+var stdin: Io.File.Reader = .init(.stdin(), io, &buffer); | The input of the program.
+try sumLines(&stdin.interface) | The same function. It never knew where the text came from.
 :::

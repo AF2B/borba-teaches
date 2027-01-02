@@ -1,8 +1,8 @@
-# Não ficar parado esperando
-topic: Concorrência
-> Um programa passa boa parte da vida esperando: o disco, a rede, o relógio. Dá para esperar por várias coisas ao mesmo tempo. O cuidado começa quando duas tarefas mexem na mesma memória.
+# Do not stand there waiting
+topic: Concurrency
+> A program spends a good part of its life waiting: for the disk, the network, the clock. You can wait for several things at the same time. You have to be careful when two tasks touch the same memory.
 
-:::scene 300 Duas esperas ao mesmo tempo
+:::scene 300 Two waits at the same time
 text m 60 60 main
 text a 60 140 first
 text b 60 220 second
@@ -14,12 +14,12 @@ arrow -g1 165,80 220,122
 arrow -g2 130,80 205,202
 arrow -r1 317,148 370,170
 arrow -r2 302,212 370,191
-step `io.async` começa uma tarefa | E devolve um `Future`: a promessa de uma resposta.
+step `io.async` starts a task | And returns a `Future`: the promise of an answer.
   show s
   show g1 a1
-step Outra, sem esperar a primeira | As duas ficam em andamento.
+step Another one, without waiting for the first | Both are now under way.
   show g2 b1
-step `await` espera a resposta | O total é perto de 200 ms, não 400.
+step `await` waits for the answer | The total is close to 200 ms, not 400.
   show w
   show r1 r2
 :::
@@ -34,16 +34,16 @@ const start = Io.Clock.awake.now(io);
  .{ sum, elapsed < 2 * pause_ms }
 :::
 :::read
-io.async(f, .{ ... }) | Pode rodar junto. A função e os argumentos vão separados.
-.await(io) | Entrega o valor, ou o erro. Todo `Future` precisa de um `await` ou `cancel`.
-await nos dois, depois `try` | Se o `try` viesse antes, um erro no primeiro largaria o segundo sem dono.
+io.async(f, .{ ... }) | It can run alongside. The function and the arguments go separately.
+.await(io) | Gives the value, or the error. Every `Future` needs an `await` or a `cancel`.
+await on both, then `try` | If the `try` came first, an error in the first one would leave the second without an owner.
 :::
 >>>
 
-## Duas formas de começar
+## Two ways to start
 :::read
-io.async | Não importa se vai rodar junto ou depois: o resultado é o mesmo. Nunca falha ao começar.
-try io.concurrent | Precisa mesmo rodar junto, senão o programa trava. Falha se não der.
+io.async | It does not matter whether it runs alongside or later: the result is the same. Starting it never fails.
+try io.concurrent | It really has to run alongside, or the program gets stuck. It fails if that is not possible.
 :::
 :::run
 var task = try io.concurrent(slowDouble, .{ io, 21 });
@@ -51,26 +51,26 @@ var task = try io.concurrent(slowDouble, .{ io, 21 });
 var task = try io.concurrent(slowDouble, .{ io, 21 });
  task.cancel(io)
 :::
-`cancel` pede que a tarefa pare e espera por ela. O pedido chega como `error.Canceled` na próxima espera, e o `try` cuida do resto. Por isso `io.sleep` devolve erro.
+`cancel` asks the task to stop and waits for it. The request arrives as `error.Canceled` at the next wait, and the `try` takes care of the rest. That is why `io.sleep` returns an error.
 
-## O perigo: a mesma memória
-:::scene 300 Uma soma que se perde
+## The danger: the same memory
+:::scene 300 A sum that gets lost
 tag ta 70 70 A :dark
 tag tb 70 210 B :dark
 cube n 240 140 5 | counter
 tag -ca 400 70 5 + 1 :blue
 tag -cb 400 210 5 + 1 :blue
-step `counter += 1` são três passos | Ler, somar, gravar.
-step A lê 5 | E vai somar.
+step `counter += 1` is three steps | Read, add, write.
+step A reads 5 | And goes off to add.
   show ca
-step B também lê 5 | Antes que A tenha gravado.
+step B also reads 5 | Before A has written.
   show cb
-step Os dois gravam 6 | Foram duas somas, e o número subiu uma só. Isso é uma corrida.
+step Both write 6 | There were two sums, and the number went up only once. This is a race.
   . n = 6 :red
 :::
-O resultado muda a cada vez que o programa roda, e quase sempre parece certo. Nenhum teste comum garante que vai pegar.
+The result changes each time the program runs, and it almost always looks right. No ordinary test is sure to catch it.
 
-## Um número: atomic
+## One number: atomic
 <<<
 :::code addMany;countTogether
 :::
@@ -79,30 +79,30 @@ O resultado muda a cada vez que o programa roda, e quase sempre parece certo. Ne
 countTogether(io, 4, 1000)
 :::
 :::read
-std.atomic.Value(u32) | Um número que se lê, soma e grava num passo só.
-fetchAdd(1, .monotonic) | Soma e devolve o valor de antes. `.monotonic` basta para contar; ordens mais fortes servem quando o número avisa que outros dados estão prontos.
-Io.Group | Várias tarefas que terminam juntas.
-defer group.cancel(io) | Se algo falhar no meio, ninguém fica para trás. Depois do `await`, não faz nada.
+std.atomic.Value(u32) | A number that is read, added to and written in a single step.
+fetchAdd(1, .monotonic) | Adds and returns the value from before. `.monotonic` is enough for counting; stronger orders are for when the number announces that other data is ready.
+Io.Group | Several tasks that end together.
+defer group.cancel(io) | If something fails in the middle, nobody is left behind. After the `await`, it does nothing.
 :::
 >>>
 
-## Mais de um campo: mutex
-:::scene 280 Um de cada vez
-cube r 345 130 3 a 9 | Range
+## More than one field: mutex
+:::scene 280 One at a time
+cube r 345 130 3 to 9 | Range
 tag a 75 70 A :dark
 tag b 75 190 B :dark
 tag k 205 130 lock :ghost
 arrow -ga 98,80 168,116
 arrow -gk 240,130 284,130
 arrow -gb 98,180 168,144
-step Quem quer mexer pede a vez | Só uma tarefa por vez passa do `lock`.
+step Whoever wants to change it asks for a turn | Only one task at a time gets past the `lock`.
   show ga
   . k :blue
   . show gk
-step A outra espera na porta | Nem chega a ver o valor pela metade.
+step The other one waits at the door | It never gets to see the value half done.
   show gb
   . b :red
-step `unlock` libera | Com `defer`, ele acontece em qualquer saída.
+step `unlock` releases it | With `defer`, it happens on any way out.
   hide ga
   . b :blue
 :::
@@ -119,26 +119,26 @@ var range: Range = .{};
  .{ range.lowest, range.highest }
 :::
 >>>
-O mutex só protege se todos usarem. Guarde-o na mesma struct dos dados e mexa neles só por funções dela.
+The mutex protects only if everyone uses it. Keep it in the same struct as the data, and touch the data only through functions of the struct.
 
-## Melhor ainda: não dividir
-:::scene 250 Passar adiante pela fila
+## Better still: do not share
+:::scene 250 Passing it on through a queue
 tag p 75 120 produce :dark
 frame q 160 75 190 90 Queue
 tag -q1 205 125 1 :blue
 tag -q2 255 125 2 :blue
 tag -q3 305 125 3 :blue
-tag c 420 120 soma :dark
+tag c 420 120 sum :dark
 arrow i 125,120 154,120
 arrow o 356,120 384,120
-step Uma tarefa põe | `putOne` espera se a fila estiver cheia.
+step One task puts | `putOne` waits if the queue is full.
   show q1
   show q2
   show q3
-step Outra tira, na mesma ordem | `getOne` espera se estiver vazia.
+step Another takes, in the same order | `getOne` waits if it is empty.
   hide q1
   . c :blue
-step `close` avisa que acabou | Quem lê recebe o que sobrou e depois `error.Closed`.
+step `close` says that it is over | The reader receives what was left and then `error.Closed`.
   hide q2
   hide q3
 :::
@@ -150,9 +150,9 @@ step `close` avisa que acabou | Quem lê recebe o que sobrou e depois `error.Clo
 sumFromQueue(io, 100)
 :::
 >>>
-Cada número tem um dono por vez, então não há corrida. O limite da fila é importante: sem ele, quem produz rápido demais encheria a memória.
+Each number has one owner at a time, so there is no race. The limit of the queue matters: without it, a producer that is too fast would fill the memory.
 
-## Direto na thread
+## Straight to threads
 :::run
 var counter: std.atomic.Value(u32) = .init(0);
  const thread = try std.Thread.spawn(.{}, addMany, .{ &counter, 500 });
@@ -160,4 +160,4 @@ var counter: std.atomic.Value(u32) = .init(0);
  thread.join();
  counter.load(.monotonic)
 :::
-`std.Thread` cria uma linha de execução do sistema operacional. Serve para contas pesadas que você quer controlar. Para esperar por arquivo e rede, prefira o `io`.
+`std.Thread` creates a thread of the operating system. It is good for heavy computation that you want to control. To wait for files and network, prefer `io`.

@@ -1,8 +1,8 @@
-# Mais de um arquivo
-topic: Módulos e build
-> Cada arquivo de Zig é uma struct. `@import` a traz, `pub` decide o que se vê de fora, e o `build.zig`, também escrito em Zig, monta o programa.
+# More than one file
+topic: Modules and build
+> Each Zig file is a struct. `@import` brings it in, `pub` decides what is seen from outside, and `build.zig`, also written in Zig, builds the program.
 
-:::scene 290 O que passa pela porta
+:::scene 290 What goes through the door
 frame e 30 60 150 160 episode29.zig
 frame t 275 45 180 215 temperature.zig
 tag u 105 140 @import :blue
@@ -11,11 +11,11 @@ tag q 365 155 scaled :dark
 tag r 365 215 freezing :dark
 arrow -go 155,130 276,104
 arrow -no 155,150 320,156
-step Um arquivo, um nome | `const temperature = @import("temperature.zig");`
-step `pub` abre | `temperature.toFahrenheit` funciona de fora.
+step One file, one name | `const temperature = @import("temperature.zig");`
+step `pub` opens | `temperature.toFahrenheit` works from outside.
   show go
   . p :blue
-step Sem `pub`, fica dentro | `scaled` só existe para o próprio arquivo. Você pode mudá-la sem avisar ninguém.
+step Without `pub`, it stays inside | `scaled` exists only for the file itself. You can change it without telling anyone.
   show no
   . q :red
 :::
@@ -31,23 +31,23 @@ temperature.toFahrenheit(25)
 :::
 >>>
 
-## O que se importa
+## What you can import
 :::ways
-Um arquivo | O caminho a partir deste arquivo. | - | @import("temperature.zig").toFahrenheit(0)
-A biblioteca que vem com Zig | Um nome, sem `.zig`. | - | @import("std").math.pi
-Como isto foi compilado | Modo, sistema e processador. | - | @import("builtin").mode
-Um arquivo que é um tipo | Nome com maiúscula. Os campos ficam soltos no arquivo. | - | const Kind = @import("Counter.zig"); ⏎ var counter: Kind = .{}; ⏎ counter.add(); ⏎ counter.count
+A file | The path from this file. | - | @import("temperature.zig").toFahrenheit(0)
+The library that comes with Zig | A name, without `.zig`. | - | @import("std").math.pi
+How this was compiled | Mode, system and processor. | - | @import("builtin").mode
+A file that is a type | A name with a capital letter. The fields are loose in the file. | - | const Kind = @import("Counter.zig"); ⏎ var counter: Kind = .{}; ⏎ counter.add(); ⏎ counter.count
 :::
 <<<
 :::file Counter.zig
 :::
 ---
-Dois arquivos podem se importar um ao outro. Fora das funções, a ordem das declarações não importa. Dentro de uma função, importa: um nome só vale depois de criado.
+Two files can import each other. Outside functions, the order of the declarations does not matter. Inside a function it does: a name is good only after it is created.
 >>>
 
-## Montar com `zig build`
-:::scene 300 Uma lista de passos
-cube m 90 150 module | arquivos
+## Building with `zig build`
+:::scene 300 A list of steps
+cube m 90 150 module | files
 tag x 255 75 addExecutable :dark
 tag y 255 225 addTest :dark
 tag -i 420 50 install :blue
@@ -58,11 +58,11 @@ arrow b 152,180 198,212
 arrow -ci 347,70 362,62
 arrow -cr 347,84 388,100
 arrow -ct 314,225 378,225
-step O módulo | Onde o código começa, para qual computador e em que modo.
-step Dois programas saem dele | O de verdade e o dos testes.
+step The module | Where the code starts, for which computer and in which mode.
+step Two programs come out of it | The real one and the one with the tests.
   x :blue
   . y :blue
-step Cada passo tem um nome | `zig build run` faz só o necessário para rodar. O que não mudou não é compilado de novo.
+step Each step has a name | `zig build run` does only what is needed to run. What did not change is not compiled again.
   show ci i
   show cr r
   show ct t
@@ -76,30 +76,30 @@ $ zig build run
 $ zig build test --summary all
 :::
 :::read
-pub fn build(b) | Não compila nada: descreve o que deve ser feito.
-b.path("...") | Um caminho a partir da pasta do projeto.
-standardTargetOptions | Permite escolher o computador: `-Dtarget=aarch64-linux`.
-standardOptimizeOption | Permite escolher o modo.
-b.installArtifact | `zig build` sozinho põe o programa em `zig-out/bin`.
+pub fn build(b) | It compiles nothing: it describes what has to be done.
+b.path("...") | A path from the folder of the project.
+standardTargetOptions | Lets you choose the computer: `-Dtarget=aarch64-linux`.
+standardOptimizeOption | Lets you choose the mode.
+b.installArtifact | `zig build` alone puts the program in `zig-out/bin`.
 :::
 >>>
-`zig init` cria um projeto com tudo isso no lugar.
+`zig init` creates a project with all of this in place.
 
-## O pacote
+## The package
 <<<
 :::file build.zig.zon
 :::
 ---
 :::read
-.name, .version | Como o pacote se apresenta.
-.minimum_zig_version | A versão de Zig que ele pede.
-.paths | O que faz parte do pacote. Texto vazio é a pasta toda.
-.fingerprint | A identidade do pacote. O próprio Zig sugere o número na primeira vez. Não mude depois.
-.dependencies | Pacotes de outras pessoas, com endereço e *hash*. `zig fetch --save endereço` preenche.
+.name, .version | How the package introduces itself.
+.minimum_zig_version | The version of Zig that it asks for.
+.paths | What is part of the package. An empty text is the whole folder.
+.fingerprint | The identity of the package. Zig itself suggests the number the first time. Do not change it later.
+.dependencies | Packages of other people, with an address and a *hash*. `zig fetch --save address` fills it in.
 :::
 >>>
 
-## Quatro modos
+## Four modes
 <<<
 :::file modes.zig
 :::
@@ -111,14 +111,14 @@ $ zig run -Ofast modes.zig
 :::
 >>>
 :::read
-debug | O padrão. Compila rápido, confere tudo, roda devagar.
-safe | Rápido e ainda confere. Para o que fica no ar.
-fast | O mais rápido. Não confere mais.
-small | O menor arquivo. Também não confere.
+debug | The default. Compiles fast, checks everything, runs slowly.
+safe | Fast and still checks. For what runs in production.
+fast | The fastest. It no longer checks.
+small | The smallest file. It does not check either.
 :::
 
-## O que “não confere” quer dizer
-Passar do fim de um array, estourar um número, chegar num `unreachable`: a linguagem chama isso de comportamento ilegal. Nos dois primeiros modos, o programa para e mostra a linha:
+## What “does not check” means
+Going past the end of an array, overflowing a number, getting to an `unreachable`: the language calls this illegal behavior. In the first two modes, the program stops and shows the line:
 :::run
 !var index: usize = 3;
  index += 1;
@@ -130,14 +130,14 @@ Passar do fim de um array, estourar um número, chegar num `unreachable`: a ling
      else => unreachable,
  }
 :::
-:::scene 220 O mesmo erro, dois fins
+:::scene 220 The same mistake, two endings
 tag e 110 110 numbers[4] :dark
 tag s 355 70 panic :blue
 tag f 355 155 ??? :red
 arrow a 182,98 310,74
 arrow b 182,122 328,150
-step debug e safe | O programa para na hora, na linha certa.
+step debug and safe | The program stops at once, on the right line.
   . s :green
-step fast e small | O compilador supôs que isso nunca aconteceria. Pode dar lixo, pode parecer certo, pode estragar outra coisa.
+step fast and small | The compiler assumed that this would never happen. It may give garbage, it may look right, it may spoil something else.
 :::
-Não conte com o `panic` para tratar entrada de fora: isso é papel dos erros. Ele existe para achar defeitos do programa.
+Do not count on `panic` to handle input from outside: that is the role of errors. It is there to find bugs in the program.

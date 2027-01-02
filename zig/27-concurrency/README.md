@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Não ficar parado esperando
+# Do not stand there waiting
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-27)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-27)
 
-Um programa passa boa parte da vida esperando: o disco, a rede, o relógio. Dá para esperar por várias coisas ao mesmo tempo. O cuidado começa quando duas tarefas mexem na mesma memória.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-27)
 
-`episode27.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A program spends a good part of its life waiting: for the disk, the network, the clock. You can wait for several things at the same time. You have to be careful when two tasks touch the same memory.
+
+`episode27.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

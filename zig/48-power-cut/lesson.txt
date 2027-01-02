@@ -1,46 +1,46 @@
-# E se a luz acabar agora?
-topic: Gravar sem perder
-> Quando `write` termina, o texto ainda não está no disco. O sistema guardou na memória e vai gravar depois, na ordem que quiser. Se a energia cair antes, o que sobra depende da ordem em que você pediu as coisas.
+# What if the power ends now?
+topic: Writing without losing
+> When `write` ends, the text is not on the disk yet. The system kept it in memory and will write it later, in any order it likes. If the power goes out before that, what is left depends on the order in which you asked for things.
 
-:::scene 300 Escrito não é gravado
-frame f1 20 30 440 90 memória do sistema
-frame f2 20 180 440 90 disco
-tag -a 240 85 novo :blue
-tag b 240 235 antigo :dark
+:::scene 300 Written is not stored
+frame f1 20 30 440 90 system memory
+frame f2 20 180 440 90 disk
+tag -a 240 85 new :blue
+tag b 240 235 old :dark
 arrow -s 240,105 240,176
-step O programa escreve | `write` volta na hora. O texto está na memória do sistema, não no disco.
+step The program writes | `write` returns at once. The text is in the memory of the system, not on the disk.
   show a
-step A luz acaba | O que estava só na memória some. No disco ficou o antigo, se tivermos sorte.
+step The power goes out | What was only in memory disappears. The disk kept the old one, if we are lucky.
   hide a
-step Com sync | Ele só volta depois que o disco disser que gravou.
+step With sync | It returns only after the disk says that it stored the text.
   show a
   . show s
-  . b = novo :green
+  . b = new :green
 :::
 
-## Três jeitos de trocar um arquivo
+## Three ways to replace a file
 <<<
 :::code Step;over_the_old;aside_in_a_hurry;aside
 :::
 ---
 :::read
-por cima | Esvazia o arquivo e escreve nele mesmo.
-ao lado, com pressa | Escreve outro arquivo e troca os nomes.
-ao lado | O mesmo, com um `sync` antes da troca e outro depois.
+over it | Empties the file and writes in it.
+beside it, in a hurry | Writes another file and swaps the names.
+beside it | The same, with one `sync` before the swap and another after it.
 :::
-Qual deles resiste a uma queda de energia em qualquer momento? Não dá para testar puxando o fio. Mas dá para contar as possibilidades.
+Which one survives a power cut at any moment? You cannot test it by pulling the plug. But you can count the possibilities.
 >>>
 
-## Um disco de mentira
+## A pretend disk
 <<<
 :::code Fate;isSafe;replay;findAll;findAtAnyMoment
 :::
 ---
 :::read
-Fate | O destino de cada pedido que o disco ainda não confirmou: perdido, pela metade ou inteiro.
-isSafe | Um `sync` que terminou garante o que veio antes dele.
-findAll | Experimenta todas as combinações. São no máximo 81.
-findAtAnyMoment | Corta a energia depois de cada passo.
+Fate | The fate of each request that the disk has not confirmed yet: lost, half done or whole.
+isSafe | A `sync` that ended guarantees what came before it.
+findAll | Tries all the combinations. There are at most 81.
+findAtAnyMoment | Cuts the power after each step.
 :::
 :::run
 var buffer: [4]Found = undefined;
@@ -53,25 +53,25 @@ var buffer: [4]Found = undefined;
  namesOf(findAll(aside), &buffer)
 :::
 >>>
-Só o último nunca mostra um arquivo vazio nem pela metade. E, quando ele termina, só o texto novo pode aparecer.
+Only the last one never shows an empty file or half a file. And, when it ends, only the new text can appear.
 
-## Por que cada sync
-:::scene 320 A troca pode chegar primeiro
-text l 120 45 pedidos
-tag a 120 100 escrever :dark
-tag b 120 160 trocar :dark
-text r 350 45 disco
-tag -c 350 100 vazio :red
-tag -d 350 160 trocou :blue
-text -n 240 270 o nome certo, com nada dentro
-arrow -x 176,160 302,160
-step O programa pede em ordem | Primeiro o texto, depois a troca dos nomes.
-step O disco grava fora de ordem | A troca é pequena e pode ir antes. Aí a energia acaba.
+## Why each sync is there
+:::scene 320 The swap can arrive first
+text l 120 45 requests
+tag a 120 100 write :dark
+tag b 120 160 swap :dark
+text r 350 45 disk
+tag -c 350 100 empty :red
+tag -d 350 160 swapped :blue
+text -n 240 270 the right name, with nothing inside
+arrow -x 172,160 290,160
+step The program asks in order | First the text, then the swap of the names.
+step The disk stores out of order | The swap is small and can go first. Then the power goes out.
   show x d
   . show c n
-step O sync no meio impede isso | A troca só é pedida quando o texto já está no disco.
+step The sync in the middle prevents this | The swap is requested only when the text is already on the disk.
   . hide n
-  . c = texto :green
+  . c = text :green
   d :green
 :::
 <<<
@@ -79,36 +79,36 @@ step O sync no meio impede isso | A troca só é pedida quando o texto já está
 :::
 ---
 :::read
-createFileAtomic | Cria um arquivo ao lado, com um nome provisório, e o apaga se algo der errado.
-file.sync | O conteúdo está no disco.
-replace | Troca os nomes. Quem abrir o arquivo vê o antigo ou o novo, nunca uma mistura.
-syncFolder | O nome de um arquivo mora na pasta. Ela também precisa ir para o disco.
+createFileAtomic | Creates a file beside it, with a temporary name, and deletes it if something goes wrong.
+file.sync | The content is on the disk.
+replace | Swaps the names. Whoever opens the file sees the old one or the new one, never a mixture.
+syncFolder | The name of a file lives in the folder. It has to go to the disk too.
 :::
 >>>
 
-## O que o modelo não diz
-Ele prova a ordem dos pedidos, e supõe duas coisas: que o disco cumpre o que promete no `sync`, e que a troca de nomes acontece inteira ou não acontece. Sistemas de arquivos comuns são feitos para cumprir a segunda. A primeira depende do aparelho. Um modelo serve para achar o erro de raciocínio, não para garantir o equipamento.
+## What the model does not say
+It proves the order of the requests, and assumes two things: that the disk keeps its promise in `sync`, and that the swap of names happens completely or not at all. Common file systems are made to keep the second. The first depends on the device. A model is for finding mistakes in reasoning, not for guaranteeing the equipment.
 :::run
 $ zig test episode48.zig
 :::
 
-## Quanto custa
+## What it costs
 <<<
 :::file bench.zig
 :::
 ---
 :::read
-Um sync por linha | 400 µs por linha
-Um sync a cada 50 linhas | 13 µs
-Nenhum sync | 4 µs
+One sync per line | 400 µs per line
+One sync every 50 lines | 13 µs
+No sync | 4 µs
 :::
-Medido num SSD NVMe com btrfs, com `zig run -O ReleaseFast bench.zig`. Em outro disco, os números podem ser bem diferentes.
-Esperar o disco custa cem vezes mais do que escrever. Por isso se juntam várias mudanças num `sync` só.
+Measured on an NVMe SSD with btrfs, with `zig run -O ReleaseFast bench.zig`. On another disk, the numbers can be very different.
+Waiting for the disk costs a hundred times more than writing. That is why several changes go together in a single `sync`.
 >>>
 
-## Quando usar
+## When to use it
 :::ways
-Um relatório que dá para refazer | Sem `sync`. Se a energia cair, rode de novo.
-A configuração do usuário | Ao lado, com os dois `sync`.
-Muitas mudanças pequenas | Não reescreva tudo a cada uma. Acrescente ao fim: é o próximo episódio.
+A report that you can make again | Without `sync`. If the power goes out, run it again.
+The settings of the user | Beside it, with both `sync`.
+Many small changes | Do not rewrite everything each time. Add to the end: it is the next episode.
 :::

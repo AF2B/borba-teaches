@@ -1,10 +1,10 @@
-# Vetor cresce no fim, lista cresce na frente
-topic: Vetores e listas
-> Duas formas de guardar valores em ordem. O vetor é a escolha do dia a dia. A lista aparece mais como a escrita do próprio código.
+# A vector grows at the end, a list at the front
+topic: Vectors and lists
+> Two ways to keep values in order. The vector is the everyday choice. The list shows up more as the writing of the code itself.
 
 <<<
 :::scene 200 `(conj [1250 300] 990)`
-caption: No vetor, o lugar barato é o fim.
+caption: In a vector, the cheap place is the end.
 tag a 90 100 1250 :dark
 tag b 200 100 300 :dark
 tag -c 300 100 990 :blue
@@ -17,7 +17,7 @@ step
 :::
 ---
 :::scene 200 `(conj '(1250 300) 990)`
-caption: Na lista, o lugar barato é a frente.
+caption: In a list, the cheap place is the front.
 tag a 210 100 1250 :dark
 tag b 330 100 300 :dark
 arrow x 246,100 300,100
@@ -31,13 +31,13 @@ step
 step
 :::
 >>>
-`conj` põe o item *onde for barato* para aquela coleção. Mesma função, lugares diferentes.
+`conj` puts the item *where it is cheap* for that collection. The same function, different places.
 :::run
 (conj [1250 300] 990)
 (conj '(1250 300) 990)
 :::
 
-## O que você faz com um vetor
+## What you do with a vector
 <<<
 :::code prices;add-price
 :::
@@ -49,52 +49,52 @@ prices
 (nth prices 0)
 :::
 >>>
-`add-price` devolveu um vetor novo. O `prices` continua com três itens, e vai continuar sempre.
+`add-price` returned a new vector. `prices` still has three items, and always will.
 :::ways
-Pegar pela posição | Começa do zero. Fora do vetor, `get` dá `nil`. | second-price | (second-price [1250])
-Pegar com garantia | `nth` falha quando não existe. Bom quando a falta é defeito. | - | (nth prices 1)
-O vetor é função | Recebe a posição e devolve o item. | - | (prices 2)
-Trocar um item | Outro vetor, com uma posição diferente. | - | (assoc prices 0 1000)
-Aplicar uma função a um item | `update` lê, aplica e devolve o novo vetor. | - | (update prices 0 * 2)
-Um pedaço | `subvec` não copia: aponta para o mesmo lugar. | without-first | (without-first prices)
-Último | `peek` é imediato. `last` anda a coleção toda. | - | (peek prices)
-Juntar dois | `into` leva os itens de um para o outro. | - | (into [1 2] [3 4])
+Get by position | It starts at zero. Outside the vector, `get` gives `nil`. | second-price | (second-price [1250])
+Get with a guarantee | `nth` fails when it does not exist. Good when the absence is a bug. | - | (nth prices 1)
+The vector is a function | It receives the position and returns the item. | - | (prices 2)
+Replace an item | Another vector, with one position different. | - | (assoc prices 0 1000)
+Apply a function to an item | `update` reads, applies and returns the new vector. | - | (update prices 0 * 2)
+A piece | `subvec` does not copy: it points to the same place. | without-first | (without-first prices)
+Last | `peek` is immediate. `last` walks over the whole collection. | - | (peek prices)
+Join two | `into` takes the items from one to the other. | - | (into [1 2] [3 4])
 :::
 :::run
 (get prices 99)
 !(nth prices 99)
 :::
 
-## Por baixo dos panos: uma árvore bem baixa
-Se cada mudança copiasse o vetor inteiro, seria lento. Ele é guardado como uma árvore com 32 lugares em cada nó.
-:::scene 290 Chegar a qualquer item em poucos passos
-tag root 240 45 raiz :dark
+## Under the hood: a very low tree
+If each change copied the whole vector, it would be slow. It is stored as a tree with 32 places in each node.
+:::scene 290 Getting to any item in a few steps
+tag root 240 45 root :dark
 tag a 110 130 0..31 :dark
 tag b 240 130 32..63 :dark
 tag c 370 130 64..95 :dark
 arrow x 205,62 125,110
 arrow y 240,64 240,110
 arrow z 275,62 355,110
-text t 240 205 32 itens por bloco
-text u 240 250 1 passo por nível
-step Os itens ficam em blocos de 32 | Cada bloco é contíguo na memória, e isso o processador lê rápido.
-step Procurar o item 70 | A raiz diz qual bloco tem o 70, e o bloco diz a posição. Dois passos.
+text t 240 205 32 items per block
+text u 240 250 1 step per level
+step The items are in blocks of 32 | Each block is contiguous in memory, and the processor reads that fast.
+step Looking for item 70 | The root says which block has 70, and the block says the position. Two steps.
   root :blue
   . c :blue
-step Um milhão de itens | Quatro níveis de 32 já alcançam 1.048.576 itens. Na prática, o custo quase não muda.
+step A million items | Four levels of 32 already reach 1,048,576 items. In practice, the cost almost does not change.
   t = 32 x 32 x 32 x 32
-  u = 4 níveis bastam
-step Acrescentar copia pouco | Só o caminho até o bloco mudado é refeito. O resto é dividido com o vetor antigo. O episódio 09 mostra isso.
+  u = 4 levels are enough
+step Adding copies little | Only the path to the changed block is made again. The rest is shared with the old vector. Episode 09 shows this.
   b :ghost
   a :ghost
 :::
 
-## E a lista?
-Ela é uma corrente: cada item aponta para o próximo. É rápida na frente e lenta no meio.
+## What about the list?
+It is a chain: each item points to the next. It is fast at the front and slow in the middle.
 :::read
-'(1 2 3) | O apóstrofo diz “não execute, é só dado”.
-(list 1 2 3) | A mesma lista, sem apóstrofo.
-(1 2 3) | Erro: tenta chamar o 1 como função.
+'(1 2 3) | The quote mark says “do not run this, it is only data”.
+(list 1 2 3) | The same list, without the quote mark.
+(1 2 3) | Error: it tries to call the 1 as a function.
 :::
 :::run
 '(+ 1 2)
@@ -102,11 +102,11 @@ Ela é uma corrente: cada item aponta para o próximo. É rápida na frente e le
 (first '(+ 1 2))
 !(1 2 3)
 :::
-Repare: `(+ 1 2)` é uma lista com três itens. Seu código é feito das mesmas listas que você usa para dados, e disso nascem as macros do episódio 27.
+Notice: `(+ 1 2)` is a list with three items. Your code is made of the same lists that you use for data, and this is where the macros of episode 27 come from.
 
-## Qual usar
+## Which one to use
 :::read
-Vetor | Quase sempre: dados em ordem, acesso por posição, acréscimo no fim.
-Lista | Pilha, e código como dado.
-Conjunto | Quando a pergunta é “está aqui?”. Episódio 08.
+Vector | Almost always: data in order, access by position, adding at the end.
+List | A stack, and code as data.
+Set | When the question is “is it here?”. Episode 08.
 :::

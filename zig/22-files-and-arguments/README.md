@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Falar com o resto do computador
+# Talk to the rest of the computer
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-22)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-22)
 
-Arquivo pode não existir, disco pode encher, argumento pode faltar. Em Zig, cada uma dessas coisas está no tipo da função, e só quem recebeu um `io` consegue fazê-las.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-22)
 
-`episode22.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A file may not exist, a disk may be full, an argument may be missing. In Zig, each of these things is in the type of the function, and only who received an `io` can do them.
+
+`episode22.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

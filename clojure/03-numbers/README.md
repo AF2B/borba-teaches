@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# A divisão não perde nada
+# Division loses nothing
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-03)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-03)
 
-Dividir 7 por 2 dá `7/2`, uma fração exata. E se um inteiro passa do limite, o programa avisa em vez de dar um número errado.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-03)
 
-`episode03.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Dividing 7 by 2 gives `7/2`, an exact fraction. And if an integer goes past the limit, the program tells you instead of giving a wrong number.
+
+`episode03.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

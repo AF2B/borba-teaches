@@ -5,28 +5,28 @@ const print = std.debug.print;
 
 /// Uses something that must be closed.
 fn useDoor() void {
-    print("abre\n", .{});
-    defer print("fecha\n", .{});
+    print("open\n", .{});
+    defer print("close\n", .{});
 
-    print("usa\n", .{});
+    print("use\n", .{});
 }
 
 /// Leaves things in the opposite order.
 fn dress() void {
-    print("meia\n", .{});
-    defer print("tira a meia\n", .{});
+    print("sock on\n", .{});
+    defer print("sock off\n", .{});
 
-    print("sapato\n", .{});
-    defer print("tira o sapato\n", .{});
+    print("shoe on\n", .{});
+    defer print("shoe off\n", .{});
 }
 
 /// Cleans up at the end of each turn of the loop.
 fn visitRooms() void {
     for (1..3) |room| {
-        print("entra na {d}\n", .{room});
-        defer print("sai da {d}\n", .{room});
+        print("enter {d}\n", .{room});
+        defer print("leave {d}\n", .{room});
     }
-    print("fim\n", .{});
+    print("end\n", .{});
 }
 
 const Room = struct {
@@ -50,5 +50,5 @@ pub fn main() !void {
 
     var room: Room = .{};
     try room.open(true);
-    print("aberta: {any}\n", .{room.door});
+    print("open: {any}\n", .{room.door});
 }

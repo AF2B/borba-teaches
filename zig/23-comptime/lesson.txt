@@ -1,19 +1,19 @@
-# Rodar antes de rodar
+# Run before running
 topic: comptime
-> O compilador de Zig também executa Zig. Uma conta que só depende de valores conhecidos pode ser feita na compilação, e o programa já nasce com a resposta.
+> The Zig compiler also runs Zig. A calculation that depends only on known values can be done while compiling, and the program is born with the answer.
 
-:::scene 260 Duas horas de rodar
-frame a 30 50 200 160 compilação
-frame b 260 50 190 160 execução
+:::scene 260 Two times to run
+frame a 30 50 200 160 compiling
+frame b 260 50 190 160 running
 tag f 130 105 fibonacci(10) :dark
 tag -r 130 170 55 :blue
 tag -u 355 140 55 :blue
 arrow -go 170,166 316,146
-step A função é comum | Não há nada especial nela. Ela serve nas duas horas.
-step O compilador a executa | `const tenth` fica fora das funções, então precisa de valor já.
+step The function is ordinary | There is nothing special in it. It works at both times.
+step The compiler runs it | `const tenth` is outside functions, so it needs a value now.
   f :blue
   . show r
-step O programa recebe o número pronto | Quando ele roda, não há conta a fazer. Só o 55 escrito lá dentro.
+step The program receives the finished number | When it runs, there is nothing to compute. Only the 55 written in there.
   show go
   . show u
 :::
@@ -28,21 +28,21 @@ comptime fibonacci(10)
 :::
 >>>
 :::read
-fibonacci(10) | Roda quando o programa roda.
-comptime fibonacci(10) | Pede que seja na compilação. Se não der, é erro.
-const fora das funções | Sempre na compilação.
+fibonacci(10) | Runs when the program runs.
+comptime fibonacci(10) | Asks for it to run while compiling. If that is not possible, it is an error.
+const outside functions | Always while compiling.
 :::
 
-## Conferir o próprio programa
-Um bloco `comptime` roda na compilação. Se algo estiver errado, você impede que o programa exista:
+## Checking your own program
+A `comptime` block runs while compiling. If something is wrong, you stop the program from existing:
 :::run
 !comptime {
-     if (fibonacci(5) != 6) @compileError("esperava 6");
+     if (fibonacci(5) != 6) @compileError("expected 6");
  }
 :::
-É diferente de um teste: ninguém precisa lembrar de rodar.
+It is different from a test: nobody has to remember to run it.
 
-## Uma tabela pronta
+## A ready table
 <<<
 :::code squares;makeSquares
 :::
@@ -53,22 +53,22 @@ squares[7]
 :::
 >>>
 
-## O que a compilação não sabe
-:::scene 240 De um lado e do outro
+## What the compiler does not know
+:::scene 240 On one side and on the other
 tag c1 120 60 "ab" :blue
 tag c2 120 110 42 :blue
 tag c3 120 160 u32 :blue
-tag r1 360 60 argumento :dark
-tag r2 360 110 arquivo :dark
-tag r3 360 160 relógio :dark
-text a 120 215 compilação
-text b 360 215 só ao rodar
-step O que está escrito no código | Números, textos e tipos já são conhecidos.
-step O que vem de fora | Só existe quando alguém usa o programa. O compilador não pode adivinhar.
+tag r1 360 60 argument :dark
+tag r2 360 110 file :dark
+tag r3 360 160 clock :dark
+text a 120 215 compiling
+text b 360 215 only running
+step What is written in the code | Numbers, texts and types are already known.
+step What comes from outside | It exists only when someone uses the program. The compiler cannot guess it.
   r1 :red
   r2 :red
   r3 :red
-step A passagem tem mão única | Valor da compilação serve ao programa. O contrário é erro.
+step It is a one-way street | A value from compile time can be used by the program. The opposite is an error.
 :::
 :::run
 !var size: usize = 3;
@@ -76,35 +76,35 @@ step A passagem tem mão única | Valor da compilação serve ao programa. O con
  const numbers: [size]u8 = @splat(0);
  numbers.len
 :::
-O tamanho de um array faz parte do tipo, e tipo se decide na compilação.
+The length of an array is part of the type, and types are decided while compiling.
 
-## Parâmetros que precisam ser conhecidos
+## Parameters that must be known
 :::ways
-Um valor | `comptime exponent` faz parte da função gerada. | power | power(2, 10)
-Um texto | O tamanho da resposta sai do tamanho dele. | repeat | repeat("ab", 3)
-Um tipo | Tipo é valor, só que existe apenas na compilação. | bitsOf | .{ bitsOf(i32), bitsOf(bool) }
-Escolher um tipo | Um `if` comum serve. | - | @as(if (@sizeOf(usize) == 8) u64 else u32, 7)
+A value | `comptime exponent` becomes part of the generated function. | power | power(2, 10)
+A text | The length of the answer comes from its length. | repeat | repeat("ab", 3)
+A type | A type is a value, but it exists only while compiling. | bitsOf | .{ bitsOf(i32), bitsOf(bool) }
+Choosing a type | A plain `if` works. | - | @as(if (@sizeOf(usize) == 8) u64 else u32, 7)
 :::
 
-## inline for: o laço que some
+## inline for: the loop that disappears
 :::scene 250 `power(base, 3)`
 tag loop 110 100 inline for :dark
 tag -a 350 60 result *= base :blue
 tag -b 350 110 result *= base :blue
 tag -c 350 160 result *= base :blue
 arrow -go 182,100 244,100
-step Um laço com fim conhecido | `exponent` é `comptime`, então o compilador sabe quantas voltas são.
-step Ele escreve as voltas | No programa pronto não há laço, só as três linhas.
+step A loop with a known end | `exponent` is `comptime`, so the compiler knows how many rounds there are.
+step It writes the rounds | In the finished program there is no loop, only the three lines.
   show go
   . show a b c
 :::
-Serve, sobretudo, para percorrer listas de tipos ou os campos de uma struct, que o laço comum não consegue. O próximo episódio usa isso.
+Its main use is to walk over lists of types or the fields of a struct, which a plain loop cannot do. The next episode uses it.
 
-## Os limites
+## The limits
 :::read
-Não há entrada nem saída | A compilação não abre arquivo nem olha o relógio. Para pôr um arquivo dentro do programa, use `@embedFile("nome.txt")`.
-Há um contador de voltas | Um laço sem fim pararia o compilador. Passou do limite, é erro. `@setEvalBranchQuota` aumenta.
-comptime var | Uma variável que muda só durante a compilação.
+No input and no output | The compiler opens no files and does not look at the clock. To put a file inside the program, use `@embedFile("name.txt")`.
+There is a counter of rounds | An endless loop would stop the compiler. Past the limit, it is an error. `@setEvalBranchQuota` raises it.
+comptime var | A variable that changes only while compiling.
 :::
 :::run
 !comptime fibonacci(25)

@@ -71,14 +71,14 @@ test "both ways agree" {
 pub fn main(init: std.process.Init) !void {
     var times = [_]u64{ 12, 11, 12, 95, 13, 11, 12, 12, 11, 12 };
     const samples: Samples = .of(&times);
-    std.debug.print("média {d}, mediana {d}, pior {d}\n", .{
+    std.debug.print("average {d}, median {d}, worst {d}\n", .{
         samples.mean(),
         samples.percentile(50),
         samples.percentile(100),
     });
 
     const numbers = [_]u32{ 7, 3, 9, 3 };
-    std.debug.print("repete: {any} e {any}\n", .{
+    std.debug.print("repeats: {any} and {any}\n", .{
         repeatsByPairs(&numbers),
         try repeatsByMap(init.gpa, &numbers),
     });

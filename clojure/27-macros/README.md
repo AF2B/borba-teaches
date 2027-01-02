@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# O código também é um dado
+# Code is data too
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-27)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-27)
 
-`(+ 1 2)` é uma lista com três itens. Se código é lista, um programa pode montar e transformar código com as funções que você já conhece. Uma macro faz isso antes de o programa rodar.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-27)
 
-`episode27.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+`(+ 1 2)` is a list with three items. If code is a list, a program can build and transform code with the functions that you already know. A macro does this before the program runs.
+
+`episode27.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

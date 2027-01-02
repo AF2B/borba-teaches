@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Trocar iguais por iguais
+# Replace equals with equals
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-21)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-21)
 
-Se `a = b`, então onde há `a` pode-se escrever `b`. A tática `rw` faz essa troca, e `calc` escreve as contas em sequência, como no caderno.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-21)
 
-`Episode21.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+If `a = b`, then where there is an `a` you can write `b`. The tactic `rw` makes this change, and `calc` writes the steps in sequence, as on paper.
+
+`Episode21.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

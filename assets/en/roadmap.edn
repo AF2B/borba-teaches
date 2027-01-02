@@ -1,0 +1,162 @@
+;; The roadmap of each language, in the order of the site. In :stages, every
+;; episode belongs to exactly one stage. In :later, what comes after the episodes.
+[{:language :zig
+  :title    "Zig: from the first line to your own database"
+  :choose   "For those who want to understand the machine: memory, network, disk and speed."
+  :lede     "Ten stages, 49 episodes. The first six teach the language. The last four use all of it in data structures, networking, performance and reliability."
+  :stages
+  [{:title    "First steps"
+    :episodes [1 6]
+    :learn    "Give names to values, write functions, do sums that fit in the type, decide and repeat."
+    :ready    "you read a type error from the compiler and know which line to change."}
+   {:title    "How memory is laid out"
+    :episodes [7 10]
+    :learn    "Arrays, pointers, slices and text. Four ways to look at the same bytes."
+    :ready    "you can say whether a line copies the data or only keeps its address."}
+   {:title    "Types that stop mistakes"
+    :episodes [11 15]
+    :learn    "Structs, enums, unions, optionals and errors. A missing case becomes a compile error."
+    :ready    "you replace a confusing `bool` with a type in which the wrong state does not exist."}
+   {:title    "Who owns the memory"
+    :episodes [16 20]
+    :learn    "Clean up with `defer`, choose between stack and heap, receive an allocator, store things in lists and maps."
+    :ready    "your tests pass with `std.testing.allocator`, which reports forgotten memory."}
+   {:title    "The outside world and the compiler"
+    :episodes [21 26]
+    :learn    "Read and write files, run code while compiling, create generic types and talk to C."
+    :ready    "the same function of yours writes to the screen, to a file and to a test, without a change."}
+   {:title    "A complete program"
+    :episodes [27 30]
+    :learn    "Wait for several things at the same time, test, split into files and build with `build.zig`."
+    :project  "a report that reads the log of a server and shows which paths are slow."
+    :ready    "the report finishes even when the file has broken lines."}
+   {:title    "Data structures"
+    :episodes [31 35]
+    :learn    "Ring buffer, hash map, heap, tree and linked list, all written by you."
+    :project  "an LRU cache, which discards what nobody has asked for in the longest time."
+    :ready    "you choose the structure by what you will ask it, and you can say the cost."}
+   {:title    "Concurrency and networking"
+    :episodes [36 40]
+    :learn    "Threads, atomics, bounded waiting, deadlines, cancellation and messages over TCP."
+    :project  "an HTTP server that serves dozens of clients at the same time."
+    :ready    "a client that goes silent does not hold your server."}
+   {:title    "Performance"
+    :episodes [41 44]
+    :learn    "Measure properly, lay out the data for the processor cache and do 32 sums at once."
+    :project  "a reader of ten million lines, improved in steps."
+    :ready    "every change of yours comes with a number before and another after."}
+   {:title    "Reliability"
+    :episodes [45 49]
+    :learn    "Find the input that nobody imagined, make memory and disk fail, and write without losing anything."
+    :project  "a key-value store that opens again even with its last write cut short."
+    :ready    "you spoil one byte of the file, and the program notices."}]
+  :later
+  [{:title   "Settle the base"
+    :learn   "Build the five projects again without looking: the report, the cache, the server, the reader and the store. Between one and the next, fix small programs."
+    :ready   "you write one of them from zero and only look at the documentation."
+    :sources "[Ziglings](https://codeberg.org/ziglings/exercises), small programs that come broken for you to fix."}
+   {:title   "Closer to the machine"
+    :learn   "An allocator written by you, C libraries through `translate-c` and code that writes code with `comptime`."
+    :project "an allocator that counts how much each part of the program spends, used by the cache of episode 35."
+    :ready   "the tests of the cache pass with it, and a leak made on purpose shows up in the count."
+    :sources "[language reference](https://ziglang.org/documentation/0.17.1/) and [build system guide](https://ziglang.org/learn/build-system/)."}
+   {:title   "The store answers over the network"
+    :learn   "A simple protocol on top of TCP, a file format that changes version without losing data, and one `sync` that serves several clients."
+    :project "the store of episode 49 answering like the server of episode 40, with many clients writing at the same time."
+    :ready   "a test kills the process in the middle of a thousand writes, and none of those confirmed to the client is lost."}]}
+
+ {:language :lean
+  :title    "Lean: from the first type to the first guarantee"
+  :choose   "For those who want to prove that the program is right, and not only test it."
+  :lede     "Six stages, 30 episodes. In the first half you program. In the second, you prove that the program does what it promises."
+  :stages
+  [{:title    "Programming in Lean"
+    :episodes [1 6]
+    :learn    "Functions, types, numbers, decisions, lists and text."
+    :ready    "you use `#eval` and `#check` to answer a doubt without leaving the file."}
+   {:title    "Types of your own"
+    :episodes [7 12]
+    :learn    "Choose by the shape, repeat with recursion that ends, gather data in structures and say that there may be no answer."
+    :ready    "forgetting a case does not compile, and you understand why."}
+   {:title    "Code that works for everything"
+    :episodes [13 16]
+    :learn    "Functions for any type, classes, `do` and programs that read and write."
+    :ready    "the inside of your program is pure, and only the edge is `IO`."}
+   {:title    "The first proofs"
+    :episodes [17 20]
+    :learn    "A statement is a type, a proof is a value. With `by`, you prove one step at a time."
+    :ready    "you prove and use “and”, “or”, “not” and “for all” without learning them by heart."}
+   {:title    "The tools of proof"
+    :episodes [21 26]
+    :learn    "Swap equals with `rw`, simplify with `simp`, solve arithmetic with `omega` and prove by induction."
+    :ready    "you prove a law about all lists, of any length."}
+   {:title    "Programs with a guarantee"
+    :episodes [27 30]
+    :learn    "Types that carry a length, a fast queue compared with the simple one, and where the guarantee ends."
+    :project  "a program that sorts prices from a file, with the theorem that no value disappears."
+    :ready    "you say what was proved, what was tested and what is only assumed."}]
+  :later
+  [{:title   "Longer proofs"
+    :learn   "Mathlib, the large library of mathematics, induction on rules and tactics of your own."
+    :ready   "you find the lemma in the library before you try to prove it."
+    :sources "[Theorem Proving in Lean 4](https://lean-lang.org/theorem_proving_in_lean4/), [Mathematics in Lean](https://leanprover-community.github.io/mathematics_in_lean/) and the search tool [Loogle](https://loogle.lean-lang.org/)."}
+   {:title   "A language with a proof"
+    :learn   "How to give an exact meaning to a small language: what each expression is worth, written as a function."
+    :project "an interpreter of sums with variables, with the proof that simplifying an expression does not change the result."
+    :ready   "your statement holds up against the worst function that meets the conditions."}]}
+
+ {:language :clojure
+  :title    "Clojure: from the first parenthesis to a live service"
+  :choose   "For those who want to solve the problem with simple data and small functions."
+  :lede     "Six stages, 30 episodes. You start with a map and a function and finish with a tested program, divided into namespaces."
+  :stages
+  [{:title    "First steps"
+    :episodes [1 4]
+    :learn    "The single writing rule, values, exact numbers and decisions."
+    :ready    "you read `(+ 1 (* 2 3))` without stopping to think."}
+   {:title    "Storing data"
+    :episodes [5 10]
+    :learn    "Vectors, text, maps and sets. Nothing changes in place: each change returns a new version."
+    :ready    "you choose between a vector, a map and a set by the question you will ask."}
+   {:title    "Transforming data"
+    :episodes [11 17]
+    :learn    "`map`, `filter`, `reduce`, lazy sequences and chained steps."
+    :ready    "you replace a loop with a ready function, and the code gets smaller and clearer."}
+   {:title    "Absence, errors and shape"
+    :episodes [18 22]
+    :learn    "Deal with `nil`, return a failure as data, check the input with spec and choose by the type of the data."
+    :ready    "an invalid line becomes a reason, and not an exception."}
+   {:title    "State and the outside world"
+    :episodes [23 26]
+    :learn    "Atoms, threads, files and the libraries of the JVM."
+    :ready    "the effects stay at the edge, and the inside is tested without a file or a clock."}
+   {:title    "A real project"
+    :episodes [27 30]
+    :learn    "Macros, namespaces, `deps.edn` and tests with examples and with properties."
+    :project  "a reader of orders that refuses bad lines with a reason and checks that no cent disappeared."
+    :ready    "you break the code on purpose, and a test reports it."}]
+  :later
+  [{:title   "Settle the base"
+    :learn   "Build the final project again without looking. Then write three small programs from zero: a unit converter, a CSV reader and an address book in the terminal. Program with the REPL open in the editor from the first day."
+    :ready   "you decide the shape of the data before the functions and find a lost `nil` by reading only the error message."
+    :sources "[the Clojure track of Exercism](https://exercism.org/tracks/clojure), with exercises that come with tests, and [Clojure for the Brave and True](https://www.braveclojure.com/clojure-for-the-brave-and-true/), a book open on the web."}
+   {:title   "Everyday Clojure"
+    :learn   "Transducers written by you, spec at the edges, generators of your own for property tests, protocols to change one piece for another, small macros with a good reason to exist."
+    :project "an interpreter for a language of sums, with variables and error messages with line and column."
+    :ready   "a property tested by you finds an error that the examples did not find."
+    :sources "[Clojure Applied](https://pragprog.com/titles/vmclojeco/clojure-applied/), by Ben Vandgrift and Alex Miller."}
+   {:title   "How the JVM runs it"
+    :learn   "Classes, compilation while running, garbage collector, arithmetic with primitive numbers, reflection, `transient`, arrays, time and memory profiles."
+    :project "a word counter for a 1 GB file, with constant memory and a measurement before and after each change."
+    :ready   "you explain a pause from the log of the garbage collector and show the gain in numbers, with p99 and not only the average."
+    :sources "[Clojure Goes Fast](https://clojure-goes-fast.com/), with tools and articles about measuring."}
+   {:title   "Concurrency"
+    :learn   "Virtual threads, queues with a limit, `core.async`, cancellation, deadlines and what the JVM memory guarantees between threads."
+    :project "a shared cache, with a time to live and a size limit, tested with many threads."
+    :ready   "no resource stays open when a task is cancelled halfway, and a test shows it."
+    :sources "[core.async documentation](https://clojure.github.io/core.async/) and [Java Concurrency in Practice](https://jcip.net/), by Brian Goetz."}
+   {:title   "A service in production"
+    :learn   "HTTP with Ring and Reitit, PostgreSQL with `next.jdbc`, migrations, settings validated at the start, structured logs, metrics, a clean shutdown."
+    :project "an orders API with an idempotency key: the same request sent twice creates a single order."
+    :ready   "you take down the database in the middle of a load test, and the service refuses clearly instead of hanging."
+    :sources "[Ring guide](https://github.com/ring-clojure/ring/wiki), [Reitit](https://github.com/metosin/reitit) and [next.jdbc](https://github.com/seancorfield/next-jdbc)."}]}]

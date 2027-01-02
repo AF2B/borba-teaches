@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Texto é uma fila de bytes
+# Text is a row of bytes
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-10)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-10)
 
-Não existe um tipo especial para texto em Zig. Existe `[]const u8`, uma slice de bytes. Quase sempre eles formam letras em UTF-8, e é aí que mora a surpresa.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-10)
 
-`episode10.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+There is no special type for text in Zig. There is `[]const u8`, a slice of bytes. They almost always form letters in UTF-8, and that is where the surprise is.
+
+`episode10.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

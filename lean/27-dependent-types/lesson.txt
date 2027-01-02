@@ -1,19 +1,19 @@
-# O tipo que conhece o valor
-topic: Tipos dependentes
-> `List Nat` não diz o tamanho. Em Lean, o tipo pode dizer: uma lista de *exatamente* 2 itens, um número *menor que 10*, um número *par*. O que não cabe no tipo não compila.
+# The type that knows the value
+topic: Dependent types
+> `List Nat` does not say the length. In Lean, the type can say it: a list of *exactly* 2 items, a number *smaller than 10*, an *even* number. What does not fit in the type does not compile.
 
-:::scene 270 Três jeitos de pegar o primeiro item
-tag a 90 60 lista vazia :dark
+:::scene 270 Three ways to take the first item
+tag a 90 60 empty list :dark
 cube f 240 140 | firstOf
 tag -o1 398 70 Option :blue
-tag -o2 398 140 erro! :red
-tag -o3 398 210 exige prova :green
-step O problema | Não existe primeiro item numa lista vazia.
-step Devolver `Option` | A dúvida passa para quem recebe. É o jeito mais comum.
+tag -o2 398 140 error! :red
+tag -o3 398 210 needs proof :green
+step The problem | There is no first item in an empty list.
+step Returning `Option` | The doubt goes to whoever receives it. It is the most common way.
   show o1
-step Quebrar o programa | O pior dos três: descobre-se em produção.
+step Breaking the program | The worst of the three: you find out in production.
   show o2
-step Exigir uma prova | Quem chama mostra que a lista não é vazia. A dúvida some *antes* de rodar.
+step Demanding a proof | The caller shows that the list is not empty. The doubt disappears *before* it runs.
   show o3
   . a :ghost
 :::
@@ -25,10 +25,10 @@ step Exigir uma prova | Quem chama mostra que a lista não é vazia. A dúvida s
 #eval firstOf [7, 8] (by decide)
 !#eval firstOf [] (by decide)
 :::
-O `match` não tem o caso `[]`. Lean vê que ele contradiz `notEmpty` e não o cobra.
+The `match` does not have the case `[]`. Lean sees that it contradicts `notEmpty` and does not demand it.
 >>>
 
-## Um valor com a prova junto: subtipo
+## A value with its proof: the subtype
 <<<
 :::code EvenNumber;eight;EvenNumber.add
 :::
@@ -41,14 +41,14 @@ O `match` não tem o caso `[]`. Lean vê que ele contradiz `notEmpty` e não o c
 :::
 >>>
 :::read
-{ n : Nat // n % 2 = 0 } | Os naturais que cumprem a condição. São *duas* barras.
-.val | O número.
-.property | A prova sobre ele.
-Fin 10 | O mesmo, pronto na biblioteca: naturais menores que 10.
+{ n : Nat // n % 2 = 0 } | The naturals that meet the condition. There are *two* slashes.
+.val | The number.
+.property | The proof about it.
+Fin 10 | The same, ready in the library: naturals smaller than 10.
 :::
-`EvenNumber.add` só compila porque a prova de que par mais par é par está ali.
+`EvenNumber.add` compiles only because the proof that even plus even is even is there.
 
-## A lista que sabe o tamanho
+## The list that knows its length
 :::scene 280 `Vect α n`
 tag t0 85 60 Vect α 0 :dark
 tag t1 240 60 Vect α 1 :dark
@@ -58,14 +58,14 @@ tag -b 240 150 cons :blue
 tag -c 400 150 cons :blue
 arrow -x 111,150 202,150
 arrow -y 278,150 362,150
-text n 240 235 head aceita n + 1
-step `nil` tem tamanho 0 | Está escrito no tipo dele.
-step Cada `cons` soma 1 | O tipo muda junto com o valor.
+text n 240 235 head accepts n + 1
+step `nil` has length 0 | It is written in its type.
+step Each `cons` adds 1 | The type changes along with the value.
   show x
   . show b
   . show y
   . show c
-step `head` só aceita `n + 1` | `Vect α 0` não tem essa forma. Pedir o primeiro de uma lista vazia é erro de tipo.
+step `head` accepts only `n + 1` | `Vect α 0` does not have this shape. Asking for the first of an empty list is a type error.
   t0 :red
   t1 :green
   t2 :green
@@ -82,9 +82,9 @@ step `head` só aceita `n + 1` | `Vect α 0` não tem essa forma. Pedir o primei
 #eval (names.zip prices).toList
 :::
 >>>
-Em Clojure, `(map vector a b)` corta a lista maior em silêncio. Aqui, tamanhos diferentes não compilam, e nenhum item some.
+In many languages, joining two lists silently cuts the longer one. Here, different lengths do not compile, and no item disappears.
 
-## A função cujo tipo depende do argumento
+## The function whose type depends on the argument
 :::run
 #check @Vect.head
 #check @firstOf
@@ -97,13 +97,13 @@ def answer : (yes : Bool) → Answer yes
 #eval (answer true : Nat)
 #eval (answer false : String)
 :::
-A resposta é `Nat` ou `String` conforme o valor que entrou. É o mesmo `∀` das provas: *para todo* `yes`, um resultado do tipo correspondente.
+The answer is a `Nat` or a `String`, depending on the value that went in. It is the same `∀` as in proofs: *for every* `yes`, a result of the matching type.
 
-## Quando usar
+## When to use it
 :::ways
-`Option` | O valor vem de fora e pode não servir. | - | #eval [7, 8][5]?
-Prova como argumento | Quem chama já sabe que serve. | firstOf
-Subtipo ou `Fin` | A garantia viaja com o valor. | eight | #eval (3 : Fin 5)
-Tamanho no tipo | Várias coisas precisam ter o mesmo tamanho. | - | #eval (#v[1, 2, 3] : Vector Nat 3).toList
+`Option` | The value comes from outside and may not be good. | - | #eval [7, 8][5]?
+Proof as an argument | The caller already knows that it is good. | firstOf
+Subtype or `Fin` | The guarantee travels with the value. | eight | #eval (3 : Fin 5)
+Length in the type | Several things must have the same length. | - | #eval (#v[1, 2, 3] : Vector Nat 3).toList
 :::
-Quanto mais o tipo diz, mais você precisa provar a cada mudança. Comece com `Option` e provas *separadas* da função. Ponha a garantia no tipo quando o erro que ela evita for real. Para tamanho fixo, use o `Vector` da biblioteca, que por dentro é um array.
+The more the type says, the more you have to prove at each change. Start with `Option` and with proofs *apart* from the function. Put the guarantee in the type when the mistake it avoids is a real one. For a fixed length, use the `Vector` of the library, which is an array inside.

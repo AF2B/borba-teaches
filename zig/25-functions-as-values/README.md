@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Passar o que fazer
+# Hand over what to do
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-25)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-25)
 
-Uma função também tem endereço. Passando esse endereço, quem recebe decide *quando* fazer, e quem chama decide *o que*. Com ele e um ponteiro, montam-se as interfaces de Zig.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-25)
 
-`episode25.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A function has an address too. With that address, the receiver decides *when* to do it, and the caller decides *what*. With it and a pointer, you build the interfaces of Zig.
+
+`episode25.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

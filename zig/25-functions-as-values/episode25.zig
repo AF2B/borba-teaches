@@ -59,8 +59,8 @@ const Prefixer = struct {
 
 /// Works and tells a logger about it. It does not know which one.
 fn work(logger: Logger) void {
-    logger.log("começou");
-    logger.log("terminou");
+    logger.log("started");
+    logger.log("finished");
 }
 
 pub fn main() void {
@@ -69,13 +69,13 @@ pub fn main() void {
     applyAll(&numbers, negate);
     std.debug.print("{any}\n", .{numbers});
 
-    var words = [_][]const u8{ "abacate", "uva", "manga" };
+    var words = [_][]const u8{ "avocado", "fig", "mango" };
     std.mem.sort([]const u8, &words, {}, isShorter);
-    std.debug.print("menor: {s}\n", .{words[0]});
+    std.debug.print("shortest: {s}\n", .{words[0]});
 
     var counter: Counter = .{};
     work(counter.logger());
-    std.debug.print("mensagens: {d}\n", .{counter.count});
+    std.debug.print("messages: {d}\n", .{counter.count});
 
     var prefixer: Prefixer = .{ .prefix = "app" };
     work(prefixer.logger());

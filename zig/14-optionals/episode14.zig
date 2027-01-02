@@ -15,9 +15,9 @@ fn findUser(name: []const u8) ?usize {
 /// A greeting for who is in the list and for who is not.
 fn greet(name: []const u8) []const u8 {
     if (findUser(name)) |index| {
-        return if (index == 0) "olá, primeira pessoa" else "olá";
+        return if (index == 0) "hello, first person" else "hello";
     } else {
-        return "não conheço você";
+        return "I do not know you";
     }
 }
 
@@ -52,11 +52,11 @@ pub fn main() void {
     std.debug.print("bia: {any}\n", .{findUser("bia")});
     std.debug.print("{s}\n", .{greet("ana")});
     std.debug.print("{s}\n", .{greet("davi")});
-    std.debug.print("porta: {d}\n", .{portOr(null)});
-    std.debug.print("depois da ana: {s}\n", .{userAfter("ana") orelse "ninguém"});
+    std.debug.print("port: {d}\n", .{portOr(null)});
+    std.debug.print("after ana: {s}\n", .{userAfter("ana") orelse "nobody"});
 
     const last: Node = .{ .value = 3 };
     const middle: Node = .{ .value = 2, .next = &last };
     const first: Node = .{ .value = 1, .next = &middle };
-    std.debug.print("soma: {d}\n", .{first.sum()});
+    std.debug.print("sum: {d}\n", .{first.sum()});
 }

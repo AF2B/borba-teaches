@@ -14,8 +14,8 @@ pub fn main(init: std.process.Init) !void {
     try compareTables(init.gpa, init.io);
     try comparePlayers(init.gpa, init.io);
     try compareLists(init.gpa, init.io);
-    std.debug.print("contadores juntos:    {d} ms\n", .{try addInPairs(episode.Together, init.io)});
-    std.debug.print("contadores separados: {d} ms\n", .{try addInPairs(episode.Apart, init.io)});
+    std.debug.print("counters together: {d} ms\n", .{try addInPairs(episode.Together, init.io)});
+    std.debug.print("counters apart:    {d} ms\n", .{try addInPairs(episode.Apart, init.io)});
 }
 
 /// The shortest time of some runs, in microseconds.
@@ -34,8 +34,8 @@ fn compareTables(allocator: std.mem.Allocator, io: Io) !void {
     defer allocator.free(table);
     for (table, 0..) |*cell, index| cell.* = @truncate(index);
 
-    std.debug.print("tabela por linhas:    {d} us\n", .{shortest(io, episode.sumByRows, table)});
-    std.debug.print("tabela por colunas:   {d} us\n", .{shortest(io, episode.sumByColumns, table)});
+    std.debug.print("table by rows:     {d} us\n", .{shortest(io, episode.sumByRows, table)});
+    std.debug.print("table by columns:  {d} us\n", .{shortest(io, episode.sumByColumns, table)});
 }
 
 fn comparePlayers(allocator: std.mem.Allocator, io: Io) !void {
@@ -54,8 +54,8 @@ fn comparePlayers(allocator: std.mem.Allocator, io: Io) !void {
         };
         columns.appendAssumeCapacity(player.*);
     }
-    std.debug.print("notas em structs:     {d} us\n", .{shortest(io, episode.sumInStructs, structs)});
-    std.debug.print("notas em coluna:      {d} us\n", .{shortest(io, episode.sumInColumn, &columns)});
+    std.debug.print("scores in structs: {d} us\n", .{shortest(io, episode.sumInStructs, structs)});
+    std.debug.print("scores in columns: {d} us\n", .{shortest(io, episode.sumInColumn, &columns)});
 }
 
 const Node = struct { value: u64, next: ?*const Node };
@@ -93,8 +93,8 @@ fn compareLists(allocator: std.mem.Allocator, io: Io) !void {
             .next = if (index + 1 < order.len) &nodes[order[index + 1]] else null,
         };
     }
-    std.debug.print("array:                {d} us\n", .{shortest(io, sumArray, values)});
-    std.debug.print("lista espalhada:      {d} us\n", .{
+    std.debug.print("array:             {d} us\n", .{shortest(io, sumArray, values)});
+    std.debug.print("scattered list:    {d} us\n", .{
         shortest(io, sumList, @as(?*const Node, &nodes[order[0]])),
     });
 }

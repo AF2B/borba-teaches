@@ -6,6 +6,7 @@ const BASE_SECONDS = 2, SECONDS_PER_WORD = .3, LONGEST_SECONDS = 9;
 const PHASE_ENDS = [.38, .76];
 const LONGEST_FRAME = .1;
 
+const words = document.body.dataset;
 const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let playing = !quiet, players = [], last = 0;
 
@@ -96,7 +97,7 @@ const frame = now => {
   for (const player of players) if (player.visible) player.advance(elapsed);
   requestAnimationFrame(frame);
 };
-const labelToggles = () => document.querySelectorAll('.toggle').forEach(button => { button.textContent = playing ? 'Pausar' : 'Animar'; });
+const labelToggles = () => document.querySelectorAll('.toggle').forEach(button => { button.textContent = playing ? words.pause : words.play; });
 const setPlaying = on => {
   const started = on && !playing;
   playing = on;
@@ -115,13 +116,15 @@ const watcher = new IntersectionObserver(entries => {
 const COPY_MESSAGE_MS = 2500;
 const copy = async (button, source) => {
   const before = button.textContent;
-  try { await navigator.clipboard.writeText(source.textContent); button.textContent = 'Copiado'; }
-  catch { getSelection().selectAllChildren(source); button.textContent = 'Selecionado: use Ctrl+C'; }
+  try { await navigator.clipboard.writeText(source.textContent); button.textContent = words.copied; }
+  catch { getSelection().selectAllChildren(source); button.textContent = words.selected; }
   setTimeout(() => { button.textContent = before; }, COPY_MESSAGE_MS);
 };
 
 // ---- Pages: the address after # names a page, or a part of one ----
 const view = document.getElementById('view'), siteTitle = document.title;
+// The other language has the same pages, under the same names.
+const otherLanguage = document.querySelector('.language'), otherAddress = otherLanguage.getAttribute('href');
 let shown = '';
 const open = () => {
   const wanted = location.hash.slice(1) || 'home';
@@ -139,6 +142,7 @@ const open = () => {
     labelToggles();
     document.title = page?.dataset.title ? `${page.dataset.title} | ${siteTitle}` : siteTitle;
   }
+  otherLanguage.href = otherAddress + (id === 'home' ? '' : `#${wanted}`);
   const part = id === wanted ? null : view.querySelector(named);
   if (part) part.scrollIntoView(); else scrollTo(0, 0);
 };

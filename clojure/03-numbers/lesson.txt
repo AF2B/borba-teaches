@@ -1,19 +1,19 @@
-# A divisão não perde nada
-topic: Números e operadores
-> Dividir 7 por 2 dá `7/2`, uma fração exata. E se um inteiro passa do limite, o programa avisa em vez de dar um número errado.
+# Division loses nothing
+topic: Numbers and operators
+> Dividing 7 by 2 gives `7/2`, an exact fraction. And if an integer goes past the limit, the program tells you instead of giving a wrong number.
 
-:::scene 250 Dividir 20 itens em caixas de 6
+:::scene 250 Splitting 20 items into boxes of 6
 tag all 70 110 20 :dark
-cube split 240 108 20 por 6
+cube split 240 108 20 by 6
 tag -q 410 60 3 :blue
 tag -r 410 160 2 :blue
 arrow in 94,110 180,110
 arrow -a 300,85 386,65
 arrow -b 300,135 386,155
-step Entram 20 itens | Cada caixa leva 6. A conta é só com inteiros.
-step `quot` diz quantas caixas encheram | 3 caixas. A parte quebrada é descartada.
+step 20 items go in | Each box takes 6. The sum uses only integers.
+step `quot` says how many boxes were filled | 3 boxes. The broken part is thrown away.
   show q a
-step `rem` diz quanto sobrou | Sobram 2. Juntando: 3 vezes 6, mais 2, volta a 20.
+step `rem` says how many were left | 2 are left. Joining them: 3 times 6, plus 2, goes back to 20.
   show r b
 :::
 <<<
@@ -27,10 +27,10 @@ step `rem` diz quanto sobrou | Sobram 2. Juntando: 3 vezes 6, mais 2, volta a 20
 (/ 20 5)
 :::
 >>>
-`/` com inteiros dá um inteiro quando a conta é exata e uma fração quando não é. Nada se perde no caminho.
+`/` with integers gives an integer when the division is exact and a fraction when it is not. Nothing is lost along the way.
 
-## Não existe “quem calcula primeiro”
-Na escola, a multiplicação vem antes da soma. Aqui os parênteses já dizem tudo, então não há regra para decorar.
+## There is no “who goes first”
+At school, multiplication comes before addition. Here the parentheses already say everything, so there is no rule to learn by heart.
 :::scene 250 `(+ 2 (* 3 4))`
 tag top 240 50 + :dark
 tag two 130 130 2 :dark
@@ -41,11 +41,11 @@ arrow a 218,68 150,110
 arrow b 262,68 330,110
 arrow c 332,148 300,190
 arrow d 368,148 400,190
-step O desenho da conta está na escrita | Cada parêntese é um galho da árvore.
-step Primeiro as folhas | `(* 3 4)` vale 12.
+step The drawing of the sum is in the writing | Each parenthesis is a branch of the tree.
+step First the leaves | `(* 3 4)` is 12.
   hide three four c d
   . mul = 12 :blue
-step Depois o topo | 2 mais 12 dá 14.
+step Then the top | 2 plus 12 is 14.
   hide two mul a b
   . top = 14 :green
 :::
@@ -55,10 +55,10 @@ step Depois o topo | 2 mais 12 dá 14.
 (+ 1 2 3 4)
 (< 1 5 10)
 :::
-Repare nas duas últimas: a função aceita quantos valores você quiser. `(< 1 5 10)` pergunta se estão em ordem crescente.
+Notice the last two: the function accepts as many values as you want. `(< 1 5 10)` asks whether they are in increasing order.
 
-## Passou do limite? Ele avisa
-O inteiro normal é o `Long`, de 64 bits. Se a soma não cabe, a conta falha em vez de dar a volta em silêncio.
+## Past the limit? It tells you
+The ordinary integer is the `Long`, of 64 bits. If the sum does not fit, it fails instead of silently wrapping around.
 :::run
 Long/MAX_VALUE
 !(+ Long/MAX_VALUE 1)
@@ -66,30 +66,30 @@ Long/MAX_VALUE
 (* 99999999999N 99999999999N)
 :::
 :::read
-+' | Soma que passa para inteiro sem limite quando precisa.
-42N | Um inteiro sem limite, `BigInt`.
-12.50M | Um decimal exato, `BigDecimal`.
++' | A sum that moves to an integer without a limit when it needs to.
+42N | An integer without a limit, `BigInt`.
+12.50M | An exact decimal, `BigDecimal`.
 :::
 
-## Três armadilhas
+## Three traps
 <<<
-### `Double` é aproximado
-`0.1` não cabe exato em binário.
+### A `Double` is approximate
+`0.1` does not fit exactly in binary.
 :::run
 (+ 0.1 0.2)
 (+ 0.1M 0.2M)
 :::
-Dinheiro fica em centavos inteiros ou em `BigDecimal`, nunca em `Double`.
+Money goes in whole cents or in a `BigDecimal`, never in a `Double`.
 ---
-### Dividir por zero
-Com inteiros, falha. Com `Double`, vira infinito.
+### Dividing by zero
+With integers, it fails. With a `Double`, it becomes infinity.
 :::run
 !(/ 1 0)
 (/ 1.0 0)
 :::
 >>>
-### Calcular porcentagem com inteiros
-Multiplique antes e divida depois. Ao contrário, `(quot percent 100)` daria sempre zero.
+### Computing a percentage with integers
+Multiply first and divide later. The other way around, `(quot percent 100)` would always give zero.
 <<<
 :::code discount
 :::
@@ -99,29 +99,29 @@ Multiplique antes e divida depois. Ao contrário, `(quot percent 100)` daria sem
 (* 999 (quot 10 100))
 :::
 >>>
-O desconto foi arredondado para baixo: 99,9 virou 99. Para onde vai o centavo é uma regra do negócio, então escreva essa decisão na descrição da função.
+The discount was rounded down: 99.9 became 99. Where the cent goes is a business rule, so write this decision in the description of the function.
 
-## Outras contas úteis
+## Other useful operations
 :::ways
-Resto com sinal do divisor | `mod` acompanha o divisor; `rem` acompanha o primeiro número. | - | [(mod -7 2) (rem -7 2)]
-Mais um, menos um | `inc` e `dec` aparecem em todo lugar. | - | [(inc 5) (dec 5)]
-Maior e menor | Com quantos valores quiser. | - | [(max 3 9 4) (min 3 9 4)]
-Arredondar | `Math` é do Java. O meio vai para cima. | - | [(Math/round 2.4) (Math/round 2.5)]
-Fração para decimal | `double` aproxima. | average | (average 7 2)
-Texto para número | Devolve `nil` quando não é um número. | - | [(parse-long "42") (parse-long "x")]
+Remainder with the sign of the divisor | `mod` follows the divisor; `rem` follows the first number. | - | [(mod -7 2) (rem -7 2)]
+One more, one less | `inc` and `dec` show up everywhere. | - | [(inc 5) (dec 5)]
+Largest and smallest | With as many values as you want. | - | [(max 3 9 4) (min 3 9 4)]
+Round | `Math` comes from Java. The middle goes up. | - | [(Math/round 2.4) (Math/round 2.5)]
+From fraction to decimal | `double` approximates. | average | (average 7 2)
+From text to number | Returns `nil` when it is not a number. | - | [(parse-long "42") (parse-long "x")]
 :::
 
-## Por baixo dos panos: o número numa caixa
-:::scene 210 `Long` e `long`
+## Under the hood: the number in a box
+:::scene 210 `Long` and `long`
 frame box 60 60 150 90 Long
 tag inner 135 105 42 :dark
 tag raw 360 105 42 :blue
-text a 135 180 objeto
-text b 360 180 64 bits diretos
-step Um número comum é um objeto | Para caber numa coleção, o 42 vai dentro de um objeto `Long`. Há um endereço a seguir até ele.
+text a 135 180 object
+text b 360 180 64 bits, direct
+step An ordinary number is an object | To fit in a collection, the 42 goes inside a `Long` object. There is an address to follow to get to it.
   box :white
-step Dentro de uma conta, pode ser direto | Em `let` e `loop`, o compilador do Clojure usa o número puro quando sabe o tipo. A conta fica na velocidade do processador.
+step Inside a sum, it can be direct | In `let` and `loop`, the Clojure compiler uses the pure number when it knows the type. The sum runs at the speed of the processor.
   box :ghost
   raw :green
 :::
-Você não escolhe isso no dia a dia. Importa em laço com milhões de contas, e aí se mede antes.
+You do not choose this in everyday work. It matters in a loop with millions of sums, and then you measure first.

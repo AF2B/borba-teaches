@@ -1,0 +1,95 @@
+# Converter é uma decisão escrita
+topic: Conversões e vírgula
+> Passar de um tipo para outro pode perder informação. Quando não há perda, Zig converte sozinho. Quando pode haver, exige que você escreva qual perda aceita.
+
+:::scene 260 Caixa maior e caixa menor
+cube small 110 110 200 | u8
+cube big 360 110 ? | u32
+arrow -go 172,96 298,96
+arrow -back 298,126 172,126
+text -free 235 60 cabe sempre :green
+text -ask 235 230 pode não caber :red
+step De `u8` para `u32` | Todo `u8` cabe num `u32`. A conversão acontece sozinha.
+  show go free
+  . big = 200 :blue
+step De `u32` para `u8` | Aqui pode não caber. Sem uma ordem sua, o compilador recusa.
+  show back ask
+  . small = ? :red
+:::
+<<<
+:::code widen;narrow
+:::
+---
+:::run
+widen(200)
+narrow(200)
+!const large: u32 = widen(200);
+ const small: u8 = large;
+ small
+:::
+>>>
+
+## As três formas de diminuir
+:::ways
+Tenho certeza de que cabe | `@intCast`. Se você errou, o programa para no modo debug. | narrow | !narrow(300)
+Quero só os bits de baixo | `@truncate` corta o resto sem reclamar. | lowByte | lowByte(300)
+Não sei se cabe | `std.math.cast` devolve o número ou `null`. Episódio 14. | tryNarrow | .{ tryNarrow(200), tryNarrow(300) }
+:::
+:::scene 220 300 tem nove bits
+tag nine 240 60 1 0010 1100 :dark
+text what 240 105 300 em binário
+tag -eight 264 175 0010 1100 :blue
+text -forty 390 175 = 44
+step 300 precisa de 9 bits | Um `u8` só tem 8 lugares.
+step `@truncate` guarda 8 | O 1 da esquerda some. Sobra 44, e nenhum erro.
+  show eight
+  . show forty
+:::
+O destino decide a conversão. Por isso `@intCast` não diz para qual tipo vai: ele olha o lado esquerdo, ou o tipo da resposta da função.
+
+## Números com vírgula
+Um `f64` guarda uma aproximação em 64 bits. Serve para medida, média e gráfico.
+<<<
+:::code average;nearest;isClose
+:::
+---
+:::run
+average(10, 3)
+nearest(2.5)
+@as(f64, 0.1) + 0.2
+@as(f64, 0.1) + 0.2 == 0.3
+isClose(@as(f64, 0.1) + 0.2, 0.3)
+:::
+>>>
+:::scene 250 Por que 0.1 não é exato
+
+tag want 240 50 0.1 :dark
+tag l 110 110 1/16 :ghost
+tag r 370 110 1/8 :ghost
+arrow -down 240,70 240,90
+tag -near 240 110 perto :blue
+text -err 240 185 sobra um erro minúsculo
+step O computador soma metades | 1/2, 1/4, 1/8, 1/16... Com essas peças, 0.1 não fecha.
+step Ele guarda o vizinho | Junta até 53 dessas peças e para no valor mais próximo.
+  show down near
+step O erro aparece na conta | Somar dois vizinhos pode cair num terceiro. Compare com uma folga, nunca com `==`.
+  show err
+:::
+:::read
+@floatFromInt | De inteiro para vírgula. Número muito grande perde precisão.
+@round, @floor, @ceil, @trunc | De vírgula para inteiro: mais perto, para baixo, para cima, na direção do zero.
+@floatCast | De `f64` para `f32`. Perde precisão.
+:::
+Dinheiro não combina com isso: guarde centavos num inteiro.
+
+## Valores especiais
+:::run
+average(1, 0)
+average(0, 0)
+average(0, 0) == average(0, 0)
+std.math.isNan(average(0, 0))
+:::
+:::read
+inf | Infinito. Dividir por zero com vírgula não para o programa.
+nan | “Não é número.” Não é igual a nada, nem a ele mesmo. O sinal na frente não quer dizer nada.
+:::

@@ -1,27 +1,27 @@
-# Suponha, use, conclua
-topic: Implicação e para todo
-> Quase todo teorema tem a forma “para todo `n`, se isto, então aquilo”. As duas partes se provam do mesmo jeito: com `intro`. E se usam do mesmo jeito: chamando.
+# Assume, use, conclude
+topic: Implication and for all
+> Almost every theorem has the shape “for every `n`, if this, then that”. You prove both parts in the same way: with `intro`. And you use them in the same way: by calling.
 
-:::scene 280 `chain`, passo a passo
-frame facts 20 50 200 200 o que tenho
+:::scene 280 `chain`, step by step
+frame facts 20 50 200 200 what I have
 text f1 120 90 p → q
 text f2 120 130 q → r
 text -hp 120 170 hp : p :blue
-frame goal 260 50 200 200 o que falta
+frame goal 260 50 200 200 what is left
 text g 360 110 p → r
-step O começo | Duas regras na mão. Falta provar que `p` leva a `r`.
-step `intro hp` | Suponha `p`. A suposição passa para o lado de cá, e falta só `r`.
+step The start | Two rules in hand. It is left to prove that `p` leads to `r`.
+step `intro hp` | Suppose `p`. What was supposed moves to this side, and only `r` is left.
   show hp
   . g = r
-step `apply second` | Para ter `r`, basta ter `q`. O objetivo anda para trás.
+step `apply second` | To have `r`, it is enough to have `q`. The goal walks backwards.
   f2 :green
   . g = q
-step `apply first` | Para ter `q`, basta ter `p`.
+step `apply first` | To have `q`, it is enough to have `p`.
   f1 :green
   . g = p
-step `exact hp` | É justamente o que foi suposto. Acabou.
+step `exact hp` | It is exactly what was supposed. It is over.
   hp :green
-  . g = pronto :green
+  . g = done :green
 :::
 <<<
 :::code chain
@@ -36,8 +36,8 @@ example {p q r : Prop} (first : p → q) (second : q → r) : p → r := by
 :::
 >>>
 
-## A prova é a função
-Como implicação é função, dá para escrever a prova direto. As táticas constroem exatamente isto:
+## The proof is the function
+Since an implication is a function, you can write the proof directly. The tactics build exactly this:
 <<<
 :::code chain'
 :::
@@ -45,22 +45,22 @@ Como implicação é função, dá para escrever a prova direto. As táticas con
 :::run
 #print chain
 :::
-`#print` mostra o que `intro` e `apply` montaram.
+`#print` shows what `intro` and `apply` put together.
 >>>
-É a composição de funções do episódio 09, com provas no lugar de dados.
+It is the function composition of episode 09, with proofs in the place of data.
 
-## Para todo
-:::scene 230 Provar para um `n` qualquer
+## For all
+:::scene 230 Proving it for any `n`
 tag n 80 115 n = ? :blue
 cube rule 240 110 0 < n + 1
-tag out 400 115 provado :ghost
+tag out 400 115 proved :ghost
 arrow a 126,115 172,115
 arrow b 308,115 340,115
-step `intro n` | Pegue um número, sem saber qual. Você não pode escolher um caso cômodo.
-step Prove só com o que se sabe | A prova não usou nada de especial sobre `n`.
+step `intro n` | Take a number, without knowing which. You cannot choose an easy case.
+step Prove it only with what you know | The proof used nothing special about `n`.
   rule :blue
-step Então vale para todos | Não foram testados infinitos números. Foi feito um argumento só, que serve em qualquer um.
-  n = todos :green
+step So it holds for all | Infinitely many numbers were not tested. There was a single argument, which works for any of them.
+  n = all :green
   out :green
 :::
 <<<
@@ -72,10 +72,10 @@ step Então vale para todos | Não foram testados infinitos números. Foi feito 
 #check next_positive 41
 #check @use_limit
 :::
-Usar um “para todo” é dar o número: `next_positive 41`, `limit 7`. De novo, chamar função.
+Using a “for all” means giving it the number: `next_positive 41`, `limit 7`. Once again, calling a function.
 >>>
 
-## Passos intermediários
+## Steps in between
 <<<
 :::code still_small
 :::
@@ -86,20 +86,20 @@ example (a b : Nat) (ha : a ≤ 5) (hb : b ≤ a) : b ≤ 10 := by
   trace_state
   exact Nat.le_trans small (by decide)
 :::
-`have` prova um fato no meio do caminho e dá nome a ele. Deixa a prova legível, como variável em programa.
+`have` proves a fact along the way and gives it a name. It makes the proof readable, like a variable in a program.
 >>>
 
-## As táticas deste episódio
+## The tactics of this episode
 :::ways
-`intro` | O objetivo é `p → q` ou `∀ n, ...`. | - | example : 1 = 2 → 1 = 2 := by intro h; exact h
-`exact` | Você tem exatamente o que falta. | - | example (p : Prop) (h : p) : p := by exact h
-`apply` | Uma regra termina no que falta. Sobra provar as condições dela. | - | example (a b : Nat) (h : a ≤ b) : a ≤ b + 1 := by apply Nat.le_succ_of_le; exact h
-`have` | Falta um degrau. | still_small
-`assumption` | O fato está na lista, e você não quer dizer o nome. | - | example (p q : Prop) (_ : p) (_ : q) : q := by assumption
+`intro` | The goal is `p → q` or `∀ n, ...`. | - | example : 1 = 2 → 1 = 2 := by intro h; exact h
+`exact` | You have exactly what is missing. | - | example (p : Prop) (h : p) : p := by exact h
+`apply` | A rule ends in what is missing. You still have to prove its conditions. | - | example (a b : Nat) (h : a ≤ b) : a ≤ b + 1 := by apply Nat.le_succ_of_le; exact h
+`have` | One step is missing. | still_small
+`assumption` | The fact is in the list, and you do not want to say its name. | - | example (p q : Prop) (_ : p) (_ : q) : q := by assumption
 :::
 
-## O erro comum: usar a regra ao contrário
-De `p → q` e `q` não se conclui `p`. Se chove, a rua molha. A rua molhada não prova que choveu.
+## The common mistake: using the rule backwards
+From `p → q` and `q` you cannot conclude `p`. If it rains, the street gets wet. A wet street does not prove that it rained.
 :::run
 !example (p q : Prop) (rule : p → q) (hq : q) : p := by
   exact rule hq

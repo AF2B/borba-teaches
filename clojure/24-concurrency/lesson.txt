@@ -1,21 +1,21 @@
-# Várias coisas ao mesmo tempo
-topic: Concorrência
-> Como os dados não mudam, dividi-los entre threads é seguro. Falta escolher a ferramenta: esperar um resultado, mudar duas coisas juntas, ou deixar o trabalho para depois.
+# Many things at the same time
+topic: Concurrency
+> Since data does not change, sharing it between threads is safe. What is left is choosing the tool: waiting for a result, changing two things together, or leaving the work for later.
 
-:::scene 280 Três perguntas de 100 ms
-text a 80 40 um por vez
+:::scene 280 Three questions of 100 ms
+text a 80 40 one by one
 tag s1 130 85 100 :dark
 tag s2 220 85 100 :dark
 tag s3 310 85 100 :dark
 text ts 420 85 300 ms
-text b 100 145 com future
+text b 100 145 with future
 tag p1 130 180 100 :blue
 tag p2 130 218 100 :blue
 tag p3 130 256 100 :blue
 text -tp 420 218 100 ms :green
-step Uma de cada vez | Cada pergunta espera a anterior terminar.
-step Cada uma numa thread | `future` começa o trabalho e devolve na hora uma promessa de resultado.
-step `deref` espera | Quando você pede o valor com `@`, ele espera se ainda não chegou. O total é o da mais lenta.
+step One at a time | Each question waits for the previous one to end.
+step Each one in a thread | `future` starts the work and returns at once the promise of a result.
+step `deref` waits | When you ask for the value with `@`, it waits if the value has not arrived. The total is the time of the slowest.
   show tp
 :::
 <<<
@@ -29,10 +29,10 @@ step `deref` espera | Quando você pede o valor com `@`, ele espera se ainda nã
 (realized? answer)
 :::
 >>>
-Repare no `mapv`. Com `map`, as futures só nasceriam quando alguém pedisse os valores, e talvez uma por uma.
+Notice the `mapv`. With `map`, the futures would be born only when someone asked for the values, and maybe one by one.
 
-## Nunca espere para sempre
-Toda espera por algo de fora precisa de um prazo.
+## Never wait forever
+Every wait for something outside needs a deadline.
 <<<
 :::code price-or-timeout
 :::
@@ -42,26 +42,26 @@ Toda espera por algo de fora precisa de um prazo.
 (price-or-timeout :coffee 10)
 :::
 >>>
-Passado o prazo, você recebe o valor combinado, `:timeout`, e decide o que fazer.
+When the time is over, you receive the agreed value, `:timeout`, and decide what to do.
 
-## Mudar duas coisas juntas
-Um `atom` cuida de um valor. Para dois que precisam andar juntos, use `ref` e uma transação.
-:::scene 260 Tudo ou nada
+## Changing two things together
+An `atom` takes care of one value. For two that have to move together, use `ref` and a transaction.
+:::scene 260 All or nothing
 frame tx 130 40 220 180 dosync
-tag one 240 90 conta A: 100 :dark
-tag two 240 160 conta B: 50 :dark
+tag one 240 90 account A: 100 :dark
+tag two 240 160 account B: 50 :dark
 text t 240 240 total: 150
-step Duas contas | O total tem de ser sempre o mesmo.
-step A transação começa | As mudanças ficam só dentro dela. Quem olha de fora vê os valores antigos.
+step Two accounts | The total must always be the same.
+step The transaction starts | The changes stay only inside it. Whoever looks from outside sees the old values.
   tx :blue
-  one = conta A: 70
-step As duas valem de uma vez | Se outra transação mexeu nas mesmas contas antes, esta recomeça com os valores novos.
-  two = conta B: 80
+  one = account A: 70
+step Both count at once | If another transaction touched the same accounts first, this one starts again with the new values.
+  two = account B: 80
   . tx :green
   t = total: 150 :green
-step Se algo falhar no meio | Uma exceção desfaz tudo. Nunca existe dinheiro que saiu de uma e não chegou na outra.
-  one = conta A: 100
-  two = conta B: 50
+step If something fails in the middle | An exception undoes everything. There is never money that left one account and did not get to the other.
+  one = account A: 100
+  two = account B: 50
   tx :red
 :::
 <<<
@@ -77,7 +77,7 @@ step Se algo falhar no meio | Uma exceção desfaz tudo. Nunca existe dinheiro q
 [@one @other]
 :::
 >>>
-Nenhum centavo some, mesmo com milhares de transferências cruzadas:
+No cent disappears, even with thousands of crossed transfers:
 <<<
 :::code busy-transfers
 :::
@@ -86,22 +86,22 @@ Nenhum centavo some, mesmo com milhares de transferências cruzadas:
 (busy-transfers 10000)
 :::
 >>>
-Como no `swap!`, o corpo de `dosync` pode rodar mais de uma vez. Só dados dentro dele, nenhum efeito.
+As in `swap!`, the body of `dosync` may run more than once. Only data inside it, no effects.
 
-## As outras peças
+## The other pieces
 :::ways
-Entregar um valor depois | `promise` é uma caixa vazia. Quem lê espera alguém entregar. | - | (let [box (promise)] (deliver box 42) @box)
-Calcular só se pedirem, uma vez | `delay` guarda o resultado. | - | (let [config (delay (println "loading") :ready)] [@config @config])
-Fila de mudanças | `agent` aplica uma por vez, em outra thread. | - | (let [log (agent [])] (send log conj :a) (await log) @log)
-`map` em paralelo | Só compensa quando cada item custa caro. | - | (pmap slow-price [:coffee :tea])
+Hand over a value later | `promise` is an empty box. Whoever reads it waits for someone to deliver. | - | (let [box (promise)] (deliver box 42) @box)
+Compute only if asked, and once | `delay` keeps the result. | - | (let [config (delay (println "loading") :ready)] [@config @config])
+A queue of changes | `agent` applies one at a time, in another thread. | - | (let [log (agent [])] (send log conj :a) (await log) @log)
+`map` in parallel | It is worth it only when each item is expensive. | - | (pmap slow-price [:coffee :tea])
 :::
 
-## Qual usar
+## Which one to use
 :::read
-atom | Um valor compartilhado. É a escolha em quase todos os casos.
-future | Fazer algo agora em outra thread e pegar o resultado depois.
-ref | Dois ou mais valores que mudam juntos. Raro: em geral, um atom com um mapa resolve.
-agent | Mudanças em ordem, sem esperar por elas.
-core.async | Filas e canais. É uma biblioteca à parte, fora deste episódio.
+atom | One shared value. It is the choice in almost every case.
+future | Do something now in another thread and get the result later.
+ref | Two or more values that change together. Rare: in general, an atom with a map is enough.
+agent | Changes in order, without waiting for them.
+core.async | Queues and channels. It is a separate library, outside this episode.
 :::
-No fim do arquivo há um `shutdown-agents`. Sem ele, as threads das futures seguram o programa aberto por cerca de um minuto depois do fim.
+At the end of the file there is a `shutdown-agents`. Without it, the threads of the futures keep the program open for about a minute after the end.

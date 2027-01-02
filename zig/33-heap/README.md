@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# O menor sempre em cima
+# The smallest always on top
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-33)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-33)
 
-Às vezes, a ordem completa não interessa. Você só quer saber quem é o próximo. O heap responde isso na hora, e arruma a casa com poucos movimentos a cada entrada e saída.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-33)
 
-`episode33.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Sometimes the complete order does not matter. You only want to know who is next. A heap answers that at once, and tidies up with few moves at each entry and exit.
+
+`episode33.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

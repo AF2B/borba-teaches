@@ -29,7 +29,7 @@ fn measure(comptime Map: type, allocator: std.mem.Allocator, io: Io) !void {
             oldest += 1;
         }
         const elapsed = start.untilNow(io, .awake);
-        std.debug.print("  volta {d}: {d} us\n", .{ round, elapsed.toMicroseconds() });
+        std.debug.print("  round {d}: {d} us\n", .{ round, elapsed.toMicroseconds() });
     }
 }
 

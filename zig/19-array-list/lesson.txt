@@ -1,13 +1,13 @@
-# Um array que cresce
+# An array that grows
 topic: ArrayList
-> Um array tem tamanho fixo. Quando a quantidade só se descobre no caminho, `std.ArrayList` pede memória aos poucos e muda de lugar quando enche.
+> An array has a fixed length. When you find out the quantity only along the way, `std.ArrayList` asks for memory little by little and moves house when it is full.
 
-:::scene 300 Encheu, mudou
-text l1 65 70 antes
+:::scene 300 Full, so it moved
+text l1 65 70 before
 tag a1 160 70 7 :dark
 tag a2 230 70 3 :dark
 tag -a3 300 70 9 :blue
-text -l2 65 190 depois
+text -l2 65 190 after
 tag -b1 160 190 7 :dark
 tag -b2 230 190 3 :dark
 tag -b3 300 190 9 :dark
@@ -15,18 +15,18 @@ tag -b4 370 190 5 :blue
 tag -b5 440 190 ... :ghost
 arrow -go 230,92 230,168
 text n 240 260 len 2, capacity 3
-step Dois itens, lugar para três | `len` é quantos há. `capacity` é quantos cabem.
-step Cabe mais um | `append` escreve no lugar vago.
+step Two items, room for three | `len` is how many there are. `capacity` is how many fit.
+step One more fits | `append` writes in the free place.
   show a3
   . n = len 3, capacity 3
-step Não cabe mais | A lista pede um espaço maior e copia tudo. O espaço velho é devolvido.
+step No more room | The list asks for a larger space and copies everything. The old space is given back.
   show l2 b1 b2 b3 go
   . a1 :ghost
   . a2 :ghost
   . a3 :ghost
-step E segue | Como o espaço novo sempre tem folga, mudar é raro.
+step And it goes on | The new space always has some slack, so moving is rare.
   show b4 b5
-  . n = len 4, e sobra lugar
+  . n = len 4, with room left
 :::
 <<<
 :::code evens
@@ -41,12 +41,12 @@ countMoves(gpa, 1_000_000)
 :::
 >>>
 :::read
-std.ArrayList(u32) | Uma lista de `u32`. O tipo dos itens vai entre parênteses. Episódio 24.
-.empty | Começa sem pedir memória.
-append(allocator, number) | A lista não guarda o allocator: você o passa em cada operação que pode pedir ou devolver memória.
-toOwnedSlice | Entrega a memória como slice e esvazia a lista. Agora quem devolve é quem recebeu.
+std.ArrayList(u32) | A list of `u32`. The type of the items goes in parentheses. Episode 24.
+.empty | Starts without asking for memory.
+append(allocator, number) | The list does not keep the allocator: you pass it to each operation that may ask for memory or give it back.
+toOwnedSlice | Hands over the memory as a slice and empties the list. Now the one who received it gives it back.
 :::
-Um milhão de itens, e a lista mudou de lugar poucas vezes. Cada mudança abre cerca de metade a mais de espaço, e mais um tanto fixo. O custo total continua proporcional à quantidade de itens.
+One million items, and the list moved only a few times. Each move makes room for about half as much again, plus a fixed amount. The total cost is still proportional to the number of items.
 :::run
 var list: std.ArrayList(u32) = try .initCapacity(gpa, 3);
  defer list.deinit(gpa);
@@ -56,7 +56,7 @@ var list: std.ArrayList(u32) = try .initCapacity(gpa, 3);
  .{ before, list.capacity }
 :::
 
-## Você sabe o tamanho? Diga
+## Do you know the size? Say it
 <<<
 :::code doubles
 :::
@@ -67,40 +67,40 @@ const twice = try doubles(gpa, &.{ 1, 2, 3 });
  twice
 :::
 >>>
-`appendAssumeCapacity` não pode falhar, porque o lugar já foi pedido. Se você prometeu errado, o programa para no modo debug.
+`appendAssumeCapacity` cannot fail, because the place was already asked for. If your promise was wrong, the program stops in debug mode.
 
-## O que fazer com ela
-Os itens estão em `items`, uma slice comum. Tudo do episódio 09 serve.
+## What to do with it
+The items are in `items`, a plain slice. Everything from episode 09 works.
 :::ways
-Ler e percorrer | `for (list.items)`, `list.items[0]`. | - | var list: std.ArrayList(u8) = .empty; ⏎ defer list.deinit(gpa); ⏎ try list.appendSlice(gpa, &.{ 1, 2, 3 }); ⏎ list.items.len
-O último | `last` olha, `pop` tira. Os dois devolvem opcional. | - | var list: std.ArrayList(u8) = .empty; ⏎ list.pop()
-Tirar sem ordem | `swapRemove` põe o último no buraco. Não depende do tamanho. | - | var list: std.ArrayList(u8) = .empty; ⏎ defer list.deinit(gpa); ⏎ try list.appendSlice(gpa, &.{ 1, 2, 3, 4 }); ⏎ _ = list.swapRemove(0); ⏎ list.items
-Tirar com ordem | `orderedRemove` puxa todos os seguintes. Numa lista grande, custa caro. | - | var list: std.ArrayList(u8) = .empty; ⏎ defer list.deinit(gpa); ⏎ try list.appendSlice(gpa, &.{ 1, 2, 3, 4 }); ⏎ _ = list.orderedRemove(0); ⏎ list.items
-Montar texto | Uma lista de bytes, com `print` e `appendSlice`. | joinWords | const line = try joinWords(gpa, &.{ "pão", "café" }); ⏎ defer gpa.free(line); ⏎ line
-Recomeçar | `clearRetainingCapacity` esvazia e guarda o espaço, para usar de novo num laço.
+Read and walk over | `for (list.items)`, `list.items[0]`. | - | var list: std.ArrayList(u8) = .empty; ⏎ defer list.deinit(gpa); ⏎ try list.appendSlice(gpa, &.{ 1, 2, 3 }); ⏎ list.items.len
+The last one | `last` looks, `pop` takes it out. Both return an optional. | - | var list: std.ArrayList(u8) = .empty; ⏎ list.pop()
+Remove without order | `swapRemove` puts the last one in the hole. It does not depend on the length. | - | var list: std.ArrayList(u8) = .empty; ⏎ defer list.deinit(gpa); ⏎ try list.appendSlice(gpa, &.{ 1, 2, 3, 4 }); ⏎ _ = list.swapRemove(0); ⏎ list.items
+Remove keeping the order | `orderedRemove` pulls all the ones that follow. In a large list, it is expensive. | - | var list: std.ArrayList(u8) = .empty; ⏎ defer list.deinit(gpa); ⏎ try list.appendSlice(gpa, &.{ 1, 2, 3, 4 }); ⏎ _ = list.orderedRemove(0); ⏎ list.items
+Build text | A list of bytes, with `print` and `appendSlice`. | joinWords | const line = try joinWords(gpa, &.{ "bread", "café" }); ⏎ defer gpa.free(line); ⏎ line
+Start over | `clearRetainingCapacity` empties it and keeps the space, to use again in a loop.
 :::
 
-## O endereço que envelhece
-:::scene 260 Guardar o endereço de um item
-tag p 90 65 endereço :dark
+## The address that gets old
+:::scene 260 Keeping the address of an item
+tag p 90 65 address :dark
 tag old 300 65 7 :dark
 tag -new 300 190 7 :blue
 arrow a 152,65 272,65
 arrow -b 300,87 300,168
-text -no 120 190 memória velha :red
-step Você guarda `&list.items[0]` | Ele aponta para o primeiro item.
-step A lista cresce | Os itens mudam para outro lugar.
+text -no 120 190 old memory :red
+step You keep `&list.items[0]` | It points to the first item.
+step The list grows | The items move to another place.
   show new b
   . old = ? :ghost
-step O endereço ficou para trás | Ler por ele é usar memória devolvida.
+step The address was left behind | Reading through it is using memory that was given back.
   p :red
   . show no
 :::
-Depois de um `append`, pegue o endereço outra vez. Se precisa guardar uma posição, guarde o índice.
+After an `append`, take the address again. If you need to keep a position, keep the index.
 
-## Parentes
+## Relatives
 :::read
-std.Deque | Entra e sai pelas duas pontas. É a fila.
-std.PriorityQueue | Sai sempre o menor, ou o maior, pela regra que você der.
-std.MultiArrayList | Guarda cada campo de uma struct num array separado. Bom quando o laço lê um campo só.
+std.Deque | In and out at both ends. It is the queue.
+std.PriorityQueue | The smallest always comes out first, or the largest, by the rule you give.
+std.MultiArrayList | Keeps each field of a struct in an array of its own. Good when the loop reads only one field.
 :::

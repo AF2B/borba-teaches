@@ -1,22 +1,22 @@
-# Achar pela chave
-topic: Mapas
-> Numa lista de um milhão de nomes, procurar um deles é olhar um por um. Num mapa, a própria chave diz onde procurar.
+# Find it by the key
+topic: Hash maps
+> In a list of a million names, finding one of them means looking one by one. In a map, the key itself says where to look.
 
-:::scene 290 A chave vira um endereço
-tag k 75 120 "sol" :dark
-cube h 210 118 hash | conta
-frame m 330 40 120 210 tabela
-tag s0 390 70 lua 1 :ghost
+:::scene 290 The key becomes an address
+tag k 75 120 "sun" :dark
+cube h 210 118 hash | math
+frame m 330 40 120 210 table
+tag s0 390 70 moon 1 :ghost
 tag s1 390 120 _ :ghost
-tag s2 390 170 sol 3 :ghost
-tag s3 390 220 mar 1 :ghost
+tag s2 390 170 sun 3 :ghost
+tag s3 390 220 sea 1 :ghost
 arrow a 120,120 142,120
 arrow -b 272,135 332,163
-step A chave entra numa conta | O hash transforma o texto num número que parece sorteado, mas é sempre o mesmo para o mesmo texto.
+step The key goes into a calculation | The hash turns the text into a number that looks random, but is always the same for the same text.
   h = 0x9e...
-step O número escolhe um lugar | A procura começa ali, e não no início.
+step The number chooses a place | The search starts there, and not at the beginning.
   show b
-step Confere e responde | Duas chaves podem cair no mesmo lugar. Por isso o mapa compara a chave, e tenta o vizinho se não for ela.
+step It checks and answers | Two keys can land on the same place. That is why the map compares the key, and tries the neighbor if it is not the one.
   . s2 :blue
 :::
 <<<
@@ -24,30 +24,30 @@ step Confere e responde | Duas chaves podem cair no mesmo lugar. Por isso o mapa
 :::
 ---
 :::run
-var counts = try countWords(gpa, "sol mar sol lua sol");
+var counts = try countWords(gpa, "sun sea sun moon sun");
  defer counts.deinit(gpa);
- .{ counts.get("sol"), counts.get("rio"), counts.count() }
+ .{ counts.get("sun"), counts.get("river"), counts.count() }
 :::
 >>>
 :::read
-StringHashMapUnmanaged(u32) | Chave de texto, valor `u32`. Compara as letras.
-AutoHashMapUnmanaged(K, V) | Chave de número, enum ou struct simples.
-Unmanaged | O mapa não guarda o allocator: você o passa, como na lista.
-getOrPut | Procura uma vez só. Se não existe, cria o lugar e espera você preencher.
-entry.value_ptr.* | O valor dentro do mapa, para mudar ali mesmo.
+StringHashMapUnmanaged(u32) | Text key, `u32` value. It compares the letters.
+AutoHashMapUnmanaged(K, V) | Key that is a number, an enum or a simple struct.
+Unmanaged | The map does not keep the allocator: you pass it, as in the list.
+getOrPut | Searches only once. If the key does not exist, it creates the place and waits for you to fill it.
+entry.value_ptr.* | The value inside the map, to change it right there.
 :::
 
-## O que fazer com ele
+## What to do with it
 :::ways
-Guardar | `put` troca o valor se a chave já existe. | - | var ages: std.StringHashMapUnmanaged(u8) = .empty; ⏎ defer ages.deinit(gpa); ⏎ try ages.put(gpa, "ana", 30); ⏎ try ages.put(gpa, "ana", 31); ⏎ ages.get("ana")
-Ler | `get` devolve um opcional. `contains` só diz se existe. | - | var ages: std.StringHashMapUnmanaged(u8) = .empty; ⏎ ages.get("ana") orelse 0
-Tirar | `remove` diz se havia algo. `fetchRemove` devolve o que saiu. | - | var ages: std.StringHashMapUnmanaged(u8) = .empty; ⏎ ages.remove("ana")
-Conjunto | Um mapa com valor `void`. Guarda só as chaves. | hasRepeated | hasRepeated(gpa, &.{ 1, 2, 1 })
-Tabela pronta | Montada na compilação. Não pede memória. | pluralOf | .{ pluralOf("pão"), pluralOf("sol") }
+Store | `put` replaces the value if the key already exists. | - | var ages: std.StringHashMapUnmanaged(u8) = .empty; ⏎ defer ages.deinit(gpa); ⏎ try ages.put(gpa, "ana", 30); ⏎ try ages.put(gpa, "ana", 31); ⏎ ages.get("ana")
+Read | `get` returns an optional. `contains` only says whether it exists. | - | var ages: std.StringHashMapUnmanaged(u8) = .empty; ⏎ ages.get("ana") orelse 0
+Remove | `remove` says whether there was something. `fetchRemove` returns what came out. | - | var ages: std.StringHashMapUnmanaged(u8) = .empty; ⏎ ages.remove("ana")
+Set | A map with a `void` value. It stores only the keys. | hasRepeated | hasRepeated(gpa, &.{ 1, 2, 1 })
+Ready table | Built while compiling. It asks for no memory. | pluralOf | .{ pluralOf("mouse"), pluralOf("sun") }
 :::
 
-## A ordem não existe
-Um mapa comum não promete ordem nenhuma ao ser percorrido, e ela pode mudar quando ele cresce. Se a ordem importa, use o `array_hash_map`, que guarda as chaves na ordem em que chegaram:
+## There is no order
+A plain map promises no order at all when you walk over it, and the order can change when it grows. If the order matters, use the `array_hash_map`, which keeps the keys in the order they arrived:
 <<<
 :::code showInOrder
 :::
@@ -56,9 +56,9 @@ Um mapa comum não promete ordem nenhuma ao ser percorrido, e ela pode mudar qua
 try showInOrder(gpa);
 :::
 >>>
-Com o mapa comum, percorra assim, e ordene depois se for mostrar a alguém:
+With the plain map, walk over it like this, and sort afterwards if you will show it to someone:
 :::run
-var counts = try countWords(gpa, "sol mar sol");
+var counts = try countWords(gpa, "sun sea sun");
  defer counts.deinit(gpa);
  var entries = counts.iterator();
  var total: u32 = 0;
@@ -66,24 +66,24 @@ var counts = try countWords(gpa, "sol mar sol");
  total
 :::
 
-## De quem é a chave
-:::scene 290 O mapa guarda o endereço do texto
-tag t 240 50 sol mar sol :dark
-cube m 110 180 chave | counts
+## Who owns the key
+:::scene 290 The map keeps the address of the text
+tag t 240 50 sun sea sun :dark
+cube m 110 180 key | counts
 arrow a 175,140 225,72
-text -ok 365 180 texto existe :green
-step O mapa não copia a chave | Uma chave `[]const u8` é um endereço e um tamanho. As letras continuam no texto.
+text -ok 365 180 text exists :green
+step The map does not copy the key | A `[]const u8` key is an address and a length. The letters are still in the text.
   show ok
-step Se o texto for devolvido | A chave aponta para memória que já não é dela. O mapa quebra sem avisar.
+step If the text is given back | The key points to memory that is no longer its own. The map breaks without a warning.
   t = ? :red
   . m :red
-  . ok = chave perdida :red
+  . ok = key lost :red
 :::
-Garanta que o texto viva mais que o mapa, ou guarde uma cópia feita com `dupe`, e devolva cada uma no fim. Com uma arena, o fim é uma linha só.
+Make sure that the text lives longer than the map, or store a copy made with `dupe`, and give each one back at the end. With an arena, the end is a single line.
 
-## Por baixo dos panos
+## Under the hood
 :::read
-Folga | O mapa cresce quando passa de 80% cheio, para achar vaga com poucas tentativas.
-Crescer | Pede uma tabela maior e põe cada chave no lugar novo. Endereços de valores antigos deixam de valer.
-Poucos itens | Com uma dúzia, procurar numa lista costuma ser tão bom quanto, e mais simples. Meça antes de trocar.
+Slack | The map grows when it is more than 80% full, so that it finds a free place in a few tries.
+Growing | It asks for a larger table and puts each key in its new place. Addresses of old values are no longer good.
+Few items | With a dozen, searching a list is usually just as good, and simpler. Measure before you change.
 :::

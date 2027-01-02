@@ -73,7 +73,7 @@ fn talk(io: Io, text: []const u8, buffer: []u8) ![]u8 {
 test "messages arrive whole, however the bytes are cut" {
     var wire: [64]u8 = undefined;
     var writer: Io.Writer = .fixed(&wire);
-    try send(&writer, "pão");
+    try send(&writer, "milk");
     try send(&writer, "");
     try send(&writer, "café");
 
@@ -86,7 +86,7 @@ test "messages arrive whole, however the bytes are cut" {
         var buffer: [longest_message]u8 = undefined;
         var source: std.testing.Reader = .init(&buffer, calls[0..amount]);
         const reader = &source.interface;
-        try std.testing.expectEqualStrings("pão", (try receive(reader)).?);
+        try std.testing.expectEqualStrings("milk", (try receive(reader)).?);
         try std.testing.expectEqualStrings("", (try receive(reader)).?);
         try std.testing.expectEqualStrings("café", (try receive(reader)).?);
         try std.testing.expectEqual(null, try receive(reader));
@@ -95,5 +95,5 @@ test "messages arrive whole, however the bytes are cut" {
 
 pub fn main(init: std.process.Init) !void {
     var buffer: [longest_message]u8 = undefined;
-    std.debug.print("{s}\n", .{try talk(init.io, "ola, servidor", &buffer)});
+    std.debug.print("{s}\n", .{try talk(init.io, "hello, server", &buffer)});
 }

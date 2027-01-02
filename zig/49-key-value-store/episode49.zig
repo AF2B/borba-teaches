@@ -259,18 +259,18 @@ fn demonstrate(io: Io, allocator: Allocator, out: *Io.Writer) !void {
     {
         var store: Store = try .open(io, allocator, directory);
         defer store.close(io, allocator);
-        try store.put(io, allocator, "gato", "miau");
-        try store.put(io, allocator, "pato", "quac");
-        try store.put(io, allocator, "gato", "ronrom");
-        try out.print("gravado: {d} bytes\n", .{store.end});
+        try store.put(io, allocator, "lion", "roar");
+        try store.put(io, allocator, "crow", "caws");
+        try store.put(io, allocator, "lion", "rumble");
+        try out.print("written: {d} bytes\n", .{store.end});
         // The power ends here, in the middle of the last record.
         try store.file.setLength(io, store.end - 3);
     }
 
     var store: Store = try .open(io, allocator, directory);
     defer store.close(io, allocator);
-    try out.print("de volta: {d} bytes, gato diz ", .{store.end});
-    try run(&store, io, allocator, &.{ "get", "gato" }, out);
+    try out.print("back again: {d} bytes, lion says ", .{store.end});
+    try run(&store, io, allocator, &.{ "get", "lion" }, out);
 }
 
 pub fn main(init: std.process.Init) !void {
@@ -283,13 +283,13 @@ pub fn main(init: std.process.Init) !void {
         return out.flush();
     }
 
-    var directory = try Io.Dir.cwd().createDirPathOpen(init.io, "banco", .{});
+    var directory = try Io.Dir.cwd().createDirPathOpen(init.io, "database", .{});
     defer directory.close(init.io);
     var store: Store = try .open(init.io, init.gpa, directory);
     defer store.close(init.io, init.gpa);
     run(&store, init.io, init.gpa, arguments[1..], out) catch |err| switch (err) {
         error.BadCommand => try out.writeAll(usage),
-        error.NotFound => try out.writeAll("(nada)\n"),
+        error.NotFound => try out.writeAll("(nothing)\n"),
         else => |other| return other,
     };
     try out.flush();

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Achar pela chave
+# Find it by the key
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-20)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-20)
 
-Numa lista de um milhão de nomes, procurar um deles é olhar um por um. Num mapa, a própria chave diz onde procurar.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-20)
 
-`episode20.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+In a list of a million names, finding one of them means looking one by one. In a map, the key itself says where to look.
+
+`episode20.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

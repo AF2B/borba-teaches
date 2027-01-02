@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Em que você confia quando Lean aceita
+# What you trust when Lean accepts
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-29)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-29)
 
-“Está provado” não quer dizer “o sistema não falha”. Quer dizer que *esta afirmação* segue *destes axiomas*. Este episódio mostra onde a garantia acaba.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-29)
 
-`Episode29.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+“It is proved” does not mean “the system does not fail”. It means that *this statement* follows from *these axioms*. This episode shows where the guarantee ends.
+
+`Episode29.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Menor à esquerda, maior à direita
+# Smaller to the left, larger to the right
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-34)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-34)
 
-O mapa acha uma chave na hora, mas não sabe quem vem antes ou depois dela. A árvore de busca mantém tudo em ordem enquanto itens entram e saem, e por isso responde perguntas como "quem está entre 25 e 65?".
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-34)
 
-`episode34.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A map finds a key at once, but does not know who comes before or after it. A search tree keeps everything in order while items come and go, and so it answers questions like "who is between 25 and 65?".
+
+`episode34.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

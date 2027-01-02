@@ -1,20 +1,20 @@
-# A condição pode ser uma afirmação
-topic: Decisões
-> O `if` de Lean aceita `true` ou `false`, como toda linguagem. Mas aceita também uma *afirmação*, como `total ≥ 10000`, desde que exista um jeito de decidir se ela vale.
+# A condition can be a statement
+topic: Decisions
+> The `if` of Lean accepts `true` or `false`, like in every language. But it also accepts a *statement*, such as `total ≥ 10000`, as long as there is a way to decide whether it holds.
 
-:::scene 250 Da afirmação à escolha
+:::scene 250 From the statement to the choice
 tag p 100 60 total ≥ 100 :dark
 cube d 260 125 | Decidable
-tag -yes 410 60 então :green
-tag -no 410 190 senão :ghost
+tag -yes 410 60 then :green
+tag -no 410 190 else :ghost
 arrow a 100,80 196,112
 arrow b 318,105 372,72
 arrow c 318,145 372,180
-step Uma afirmação | `total ≥ 100` não é `true` nem `false`. É uma frase que pode ter prova.
-step Um jeito de decidir | Para comparar números, Lean tem um procedimento que sempre responde. Isso se chama `Decidable`.
+step A statement | `total ≥ 100` is not `true` or `false`. It is a sentence that may have a proof.
+step A way to decide | To compare numbers, Lean has a procedure that always answers. This is called `Decidable`.
   d :blue
   p :blue
-step O `if` usa a resposta | Vale: segue por um lado. Não vale: segue pelo outro.
+step The `if` uses the answer | It holds: go one way. It does not: go the other way.
   show yes
   . show no
 :::
@@ -28,14 +28,14 @@ step O `if` usa a resposta | Vale: segue por um lado. Não vale: segue pelo outr
 #check 3 ≥ 2
 #eval 3 ≥ 2
 :::
-`#check` mostra a afirmação. `#eval` decide e mostra a resposta.
+`#check` shows the statement. `#eval` decides and shows the answer.
 >>>
 
-## Dois mundos: `Bool` e `Prop`
+## Two worlds: `Bool` and `Prop`
 :::read
-Bool | Um valor calculado: `true` ou `false`. Usa `==`, `&&`, `||`, `!`.
-Prop | Uma afirmação. Usa `=`, `∧`, `∨`, `¬`, `≤`. Pode ter prova.
-decide p | Passa de uma afirmação decidível para `Bool`.
+Bool | A computed value: `true` or `false`. It uses `==`, `&&`, `||`, `!`.
+Prop | A statement. It uses `=`, `∧`, `∨`, `¬`, `≤`. It may have a proof.
+decide p | Goes from a decidable statement to `Bool`.
 :::
 :::run
 #check 2 == 3
@@ -43,12 +43,12 @@ decide p | Passa de uma afirmação decidível para `Bool`.
 #eval 2 == 3 || 1 < 5
 #eval decide (2 = 3)
 :::
-Nem toda afirmação é decidível. “Este programa para com qualquer entrada” é uma frase legítima, mas não há procedimento geral que responda. O `if` recusa quando não sabe decidir:
+Not every statement is decidable. “This program stops for any input” is a legitimate sentence, but no general procedure can answer it. The `if` refuses when it does not know how to decide:
 :::run
 !#eval if ∀ n : Nat, n + 0 = n then "yes" else "no"
 :::
 
-## `match`: comparar formas
+## `match`: comparing shapes
 <<<
 :::code dayName
 :::
@@ -60,11 +60,11 @@ Nem toda afirmação é decidível. “Este programa para com qualquer entrada�
   match b with
   | true => 1
 :::
-Faltar um caso é *erro*, não aviso. Uma função sem resposta quebraria a lógica.
+A missing case is an *error*, not a warning. A function without an answer would break the logic.
 >>>
 
-## Guardar a prova do que foi testado
-Com um nome antes da condição, cada lado do `if` ganha uma prova do que se sabe ali.
+## Keeping the proof of what was tested
+With a name before the condition, each side of the `if` gets a proof of what is known there.
 <<<
 :::code share
 :::
@@ -79,17 +79,17 @@ example (people : Nat) : Nat :=
   else 0
 :::
 >>>
-`h` é um valor do tipo `people > 0`. Aqui ele ainda é pouco usado, por isso o `_h`, com sublinhado. No episódio 27, provas como essa viram argumentos de função.
+`h` is a value of the type `people > 0`. Here it is not used yet, hence `_h`, with an underscore. In episode 27, proofs like this one become arguments of functions.
 
-## Por baixo dos panos
-:::scene 200 O que sobra ao compilar
+## Under the hood
+:::scene 200 What is left after compiling
 tag a 110 60 if h : n > 0 :dark
 tag b 360 60 n > 0 :blue
-tag -c 110 140 prova h :ghost
-text -t 360 140 custo zero
+tag -c 110 140 proof h :ghost
+text -t 360 140 cost zero
 arrow x 196,60 316,60
-step O teste vira uma comparação | Uma instrução da máquina, como em qualquer linguagem.
-step A prova é apagada | Ela existe para o núcleo conferir. No programa pronto, não ocupa memória nem tempo.
+step The test becomes a comparison | One instruction of the machine, as in any language.
+step The proof is erased | It exists for the kernel to check. In the finished program, it takes no memory and no time.
   show c
   . show t
 :::

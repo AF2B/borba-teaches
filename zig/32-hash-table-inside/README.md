@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Da chave ao lugar
+# From the key to the place
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-32)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-32)
 
-Um mapa acha a chave certa entre milhões sem procurar uma por uma. O truque é simples: uma conta transforma a chave no número do lugar. O trabalho está em lidar com duas chaves que querem o mesmo lugar.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-32)
 
-`episode32.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A map finds the right key among millions without looking one by one. The trick is simple: a calculation turns the key into the number of a place. The work is in dealing with two keys that want the same place.
+
+`episode32.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

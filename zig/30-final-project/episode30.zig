@@ -123,7 +123,7 @@ fn writeReport(
     summaries: []const Summary,
     lines: []const Line,
 ) Io.Writer.Error!void {
-    try writer.print("{s:<10}{s:>8}{s:>8}{s:>8}{s:>8}\n", .{ "caminho", "pedidos", "falhas", "tempo", "pior" });
+    try writer.print("{s:<10}{s:>8}{s:>8}{s:>8}{s:>8}\n", .{ "path", "calls", "failed", "time", "worst" });
     for (summaries) |summary| {
         try writer.print("{s:<10}{d:>8}{d:>8}{d:>8}{d:>8}\n", .{
             summary.path,
@@ -135,7 +135,7 @@ fn writeReport(
     }
     for (lines) |line| switch (line) {
         .request => {},
-        .problem => |problem| try writer.print("linha {d}: {t}\n", .{
+        .problem => |problem| try writer.print("line {d}: {t}\n", .{
             problem.number,
             problem.reason,
         }),
@@ -150,7 +150,7 @@ pub fn main(init: std.process.Init) !void {
     const path = if (arguments.len > 1) arguments[1] else default_path;
 
     const text = Io.Dir.cwd().readFileAlloc(io, path, arena, .limited(max_log_size)) catch |err| {
-        std.debug.print("não deu para ler {s}: {t}\n", .{ path, err });
+        std.debug.print("could not read {s}: {t}\n", .{ path, err });
         std.process.exit(usage_exit);
     };
     const lines = try parseLog(arena, text);
@@ -208,9 +208,9 @@ test "the report has a row for each path and a line for each problem" {
     try writeReport(&writer, &summaries, &lines);
 
     try std.testing.expectEqualStrings(
-        \\caminho    pedidos  falhas   tempo    pior
+        \\path         calls  failed    time   worst
         \\/a               2       0      20      30
-        \\linha 7: TimeInvalid
+        \\line 7: TimeInvalid
         \\
     , writer.buffered());
 }

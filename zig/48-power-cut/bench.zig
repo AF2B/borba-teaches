@@ -4,12 +4,12 @@ const std = @import("std");
 const Io = std.Io;
 
 const amount = 200;
-const line = "uma linha no fim do arquivo\n";
+const line = "one line at the end of file\n";
 
 pub fn main(init: std.process.Init) !void {
-    std.debug.print("um sync por linha:    {d} us\n", .{try append(init.io, 1)});
-    std.debug.print("um sync a cada 50:    {d} us\n", .{try append(init.io, 50)});
-    std.debug.print("nenhum sync:          {d} us\n", .{try append(init.io, amount + 1)});
+    std.debug.print("one sync per line:    {d} us\n", .{try append(init.io, 1)});
+    std.debug.print("one sync every 50:    {d} us\n", .{try append(init.io, 50)});
+    std.debug.print("no sync:              {d} us\n", .{try append(init.io, amount + 1)});
 }
 
 /// The time of each line, in microseconds, with one sync for each group.

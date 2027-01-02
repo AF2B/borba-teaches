@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Arrumar a bagunça no lugar certo
+# Clean up in the right place
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-16)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-16)
 
-Quem abre, fecha. Quem pega memória, devolve. Zig não faz isso por você, mas deixa escrever a limpeza na linha seguinte à que criou a necessidade dela.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-16)
 
-`episode16.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Whoever opens, closes. Whoever takes memory gives it back. Zig does not do this for you, but it lets you write the cleanup on the line right after the one that made it necessary.
+
+`episode16.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

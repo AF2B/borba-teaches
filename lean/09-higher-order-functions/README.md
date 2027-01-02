@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# A função que recebe a regra
+# The function that receives the rule
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-09)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-09)
 
-Uma função pode receber outra e pode devolver outra. É assim que um laço vira uma palavra: `map`, `filter`, `foldl`. Nas provas, essas palavras já têm teoremas prontos.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-09)
 
-`Episode09.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A function can receive another and can return another. This is how a loop becomes a word: `map`, `filter`, `foldl`. In proofs, these words already have theorems ready.
+
+`Episode09.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

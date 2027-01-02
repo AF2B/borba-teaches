@@ -12,11 +12,11 @@ fn larger(a: i32, b: i32) i32 {
 /// The group of a person by age.
 fn ageGroup(age: u8) []const u8 {
     if (age < adult_age) {
-        return "jovem";
+        return "young";
     } else if (age < senior_age) {
-        return "adulto";
+        return "adult";
     } else {
-        return "idoso";
+        return "senior";
     }
 }
 
@@ -29,10 +29,10 @@ fn mayEnter(age: u8, has_ticket: bool) bool {
 fn gradeName(grade: u8) []const u8 {
     return switch (grade) {
         0 => "zero",
-        1...4 => "abaixo da média",
-        5, 6 => "na média",
-        7...10 => "acima da média",
-        else => "não existe",
+        1...4 => "below average",
+        5, 6 => "average",
+        7...10 => "above average",
+        else => "no such grade",
     };
 }
 
@@ -56,10 +56,10 @@ fn sign(number: i32) i32 {
 }
 
 pub fn main() void {
-    std.debug.print("maior: {d}\n", .{larger(3, 8)});
-    std.debug.print("30 anos: {s}\n", .{ageGroup(30)});
-    std.debug.print("entra: {any}\n", .{mayEnter(30, true)});
-    std.debug.print("nota 7: {s}\n", .{gradeName(7)});
-    std.debug.print("entrega: {d}\n", .{deliveryPrice(25)});
-    std.debug.print("sinal: {d}\n", .{sign(-4)});
+    std.debug.print("larger: {d}\n", .{larger(3, 8)});
+    std.debug.print("30 years: {s}\n", .{ageGroup(30)});
+    std.debug.print("gets in: {any}\n", .{mayEnter(30, true)});
+    std.debug.print("grade 7: {s}\n", .{gradeName(7)});
+    std.debug.print("shipping: {d}\n", .{deliveryPrice(25)});
+    std.debug.print("sign: {d}\n", .{sign(-4)});
 }

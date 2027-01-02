@@ -1,24 +1,24 @@
-# Cada byte no seu lugar
-topic: Formato binário
-> Texto é fácil de ler, mas ambíguo e gordo. Num formato binário, você decide o que cada byte quer dizer. Com uma soma de verificação, o arquivo ainda consegue dizer que foi estragado.
+# Each byte in its place
+topic: Binary format
+> Text is easy to read, but ambiguous and fat. In a binary format, you decide what each byte means. With a checksum, the file can even tell that it was damaged.
 
-:::scene 220 Um registro, 22 bytes
+:::scene 220 One record, 22 bytes
 tag a 65 80 check :dark
 tag b 155 80 check :dark
 tag c 225 80 4 :blue
 tag d 275 80 4 :blue
-tag e 345 80 gato :blue
-tag f 425 80 miau :blue
-text n 240 160 cabeçalho de 14 bytes, depois o corpo
-step Os tamanhos vêm antes | Quem lê sabe quantos bytes pegar. Não precisa de um sinal para marcar o fim.
-  . n = 4 bytes de chave, 4 de valor
-step Uma soma cuida do corpo | Uma conta feita com todos os bytes. Mudou um, a conta dá outro número.
+tag e 345 80 lion :blue
+tag f 425 80 roar :blue
+text n 240 160 header of 14 bytes, then the body
+step The lengths come first | The reader knows how many bytes to take. It needs no sign to mark the end.
+  . n = 4 bytes of key, 4 of value
+step One sum takes care of the body | A calculation made with all the bytes. Change one, and it gives another number.
   . b :green
   . e :green
   . f :green
   c :dark
   d :dark
-step Outra cuida do cabeçalho | Um tamanho estragado mandaria ler no lugar errado. Ele precisa ser conferido antes de ser usado.
+step Another takes care of the header | A damaged length would send the reader to the wrong place. It has to be checked before it is used.
   a :green
   b :dark
   c :green
@@ -27,7 +27,7 @@ step Outra cuida do cabeçalho | Um tamanho estragado mandaria ler no lugar erra
   f :dark
 :::
 
-## Escrever
+## Writing
 <<<
 :::code Header;write
 :::
@@ -35,20 +35,20 @@ step Outra cuida do cabeçalho | Um tamanho estragado mandaria ler no lugar erra
 :::run
 var bytes: [example_size]u8 = undefined;
  var writer: Io.Writer = .fixed(&bytes);
- try write(&writer, .{ .key = "gato", .value = "miau" });
+ try write(&writer, .{ .key = "lion", .value = "roar" });
  bytes[8..10].*
 Header.size
 @sizeOf(Header)
 :::
 :::read
-writeInt | Você escolhe a ordem dos bytes, e ela vale em qualquer computador.
-byte_order | Uma constante só. Quem escreve e quem lê usam a mesma.
-Header.size | 14 bytes no arquivo. Na memória, o struct ocupa 16, com sobras e na ordem que o compilador quiser.
+writeInt | You choose the order of the bytes, and it holds on any computer.
+byte_order | A single constant. The writer and the reader use the same one.
+Header.size | 14 bytes in the file. In memory, the struct takes 16, with leftovers and in the order that the compiler likes.
 :::
-Nunca grave um struct comum direto da memória. Escreva campo por campo.
+Never write an ordinary struct straight from memory. Write it field by field.
 >>>
 
-## Ler sem confiar
+## Reading without trusting
 <<<
 :::code Reading;read
 :::
@@ -63,30 +63,30 @@ var bytes = try exampleBytes();
  read(&bytes)
 :::
 :::read
-incomplete | Faltam bytes. Talvez cheguem, se for uma conexão. Talvez a energia tenha caído.
-corrupted | Os bytes estão aí, mas não são os que foram escritos.
+incomplete | Bytes are missing. They may still arrive, if it is a connection. The power may have gone out.
+corrupted | The bytes are there, but they are not the ones that were written.
 :::
-São duas notícias diferentes, e quem chama precisa saber qual recebeu. A ordem também importa: primeiro há bytes para o cabeçalho? Ele está certo? Só então os tamanhos são usados.
+These are two different pieces of news, and the caller needs to know which one it got. The order matters too: first, are there bytes for the header? Is it right? Only then are the lengths used.
 >>>
 
-## Uma soma boa e uma fraca
+## A good sum and a weak one
 <<<
 :::code weakSum
 :::
 ---
 :::run
-weakSum("gato") == weakSum("toga")
-Crc.hash("gato") == Crc.hash("toga")
+weakSum("lion") == weakSum("loin")
+Crc.hash("lion") == Crc.hash("loin")
 countUnseenChanges()
 :::
 :::read
-CRC-32 | Uma conta feita para achar estragos. Percebe qualquer bit trocado sozinho e qualquer sequência estragada de até 32 bits.
-CRC-32/ISCSI | Também chamado de CRC-32C. Muitos processadores têm uma instrução para ele.
+CRC-32 | A calculation made to find damage. It notices any single flipped bit and any damaged run of up to 32 bits.
+CRC-32/ISCSI | Also called CRC-32C. Many processors have an instruction for it.
 :::
-Ele protege de acidentes, não de gente. Quem quer enganar você refaz a conta. Para isso existem as assinaturas, em `std.crypto`.
+It protects from accidents, not from people. Whoever wants to fool you does the calculation again. For that there are signatures, in `std.crypto`.
 >>>
 
-## Conferir tudo
+## Checking everything
 <<<
 :::code countUnseenChanges;"every cut is seen";checkRoundTrip
 :::
@@ -94,13 +94,13 @@ Ele protege de acidentes, não de gente. Quem quer enganar você refaz a conta. 
 :::run
 $ zig test episode47.zig
 :::
-Cada bit trocado, cada corte possível, e ida e volta com valores que o fuzzer inventa.
+Each flipped bit, each possible cut, and there and back with values that the fuzzer invents.
 >>>
 
-## Pense no formato de amanhã
+## Think of the format of tomorrow
 :::ways
-Uma marca no começo | Alguns bytes fixos dizem que o arquivo é seu. Assim um arquivo trocado é recusado logo.
-Um número de versão | O programa novo sabe ler o antigo. O antigo sabe recusar o novo.
-Limites | Recuse um tamanho absurdo antes de pedir memória para ele.
-Já existe um? | Para trocar dados com outros programas, um formato conhecido poupa trabalho de todos.
+A mark at the start | A few fixed bytes say that the file is yours. This way a wrong file is refused early.
+A version number | The new program knows how to read the old one. The old one knows how to refuse the new.
+Limits | Refuse an absurd length before you ask for memory for it.
+Is there one already? | To exchange data with other programs, a known format saves work for everyone.
 :::

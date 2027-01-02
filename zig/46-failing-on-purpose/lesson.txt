@@ -1,40 +1,40 @@
-# Quebrar antes que quebre
-topic: Falha injetada
-> No seu computador a memória não acaba e o disco não enche. Na casa dos outros, acontece. O código que cuida disso quase nunca roda, e por isso quase nunca foi testado. Vamos fazer cada coisa falhar de propósito.
+# Break it before it breaks
+topic: Injected failures
+> On your computer, memory does not run out and the disk does not fill up. In other people's homes, it happens. The code that takes care of this almost never runs, and so it has almost never been tested. We will make each thing fail on purpose.
 
-:::scene 310 O segundo pedido falha
+:::scene 310 The second request fails
 frame f1 30 40 180 150 names
 frame f2 270 40 180 150 places
 tag a 120 105 ana :blue
 tag b 360 105 ana 0 :blue
 tag -c 120 150 bia :blue
 tag -d 360 150 bia 1 :green
-text n 240 260 duas listas que andam juntas
-step Entrou na primeira | `append` conseguiu memória.
+text n 240 260 two lists that go together
+step It went into the first | `append` got memory.
   show c
-step A segunda não conseguiu | `put` devolve um erro, e a função sai.
+step The second did not get any | `put` returns an error, and the function leaves.
   . c :red
-  . n = names tem 2, places tem 1
-step Ninguém percebe na hora | O erro foi tratado, o programa segue. O defeito aparece bem depois, em outro lugar.
-step Peça tudo antes | Com os lugares garantidos, as duas mudanças não têm como falhar.
+  . n = names has 2, places has 1
+step Nobody notices at once | The error was handled, the program goes on. The bug shows up much later, somewhere else.
+step Ask for everything first | With the places guaranteed, the two changes have no way to fail.
   c :green
   . show d
-  . n = ou as duas, ou nenhuma
+  . n = either both, or neither
 :::
 
-## Uma ordem muda tudo
+## The order changes everything
 <<<
 :::code addCareless;add;isConsistent
 :::
 ---
 :::read
-ensureUnusedCapacity | Pede a memória e não muda mais nada. Se falhar, tudo está como antes.
-putAssumeCapacity | Não devolve erro. O lugar já existe.
+ensureUnusedCapacity | Asks for the memory and changes nothing else. If it fails, everything is as before.
+putAssumeCapacity | Returns no error. The place already exists.
 :::
-Primeiro o que pode falhar. Depois o que muda.
+First what can fail. Then what changes things.
 >>>
 
-## Falhar em cada lugar possível
+## Failing at every possible place
 <<<
 :::code countHalfChanges
 :::
@@ -44,15 +44,15 @@ countHalfChanges(gpa, .careless)
 countHalfChanges(gpa, .careful)
 :::
 :::read
-FailingAllocator | Um allocator que obedece até o pedido de número `fail_index`, e recusa dali em diante.
-o laço | Falha no primeiro pedido, depois no segundo, e assim por diante. Termina quando nada mais falha.
-resize_fail_index | Também recusa aumentar no mesmo lugar, para forçar um pedido novo.
+FailingAllocator | An allocator that obeys until request number `fail_index`, and refuses from there on.
+the loop | Fails at the first request, then at the second, and so on. It ends when nothing fails any more.
+resize_fail_index | It also refuses to grow in place, to force a new request.
 :::
-Com nove nomes, o jeito descuidado deixou a estrutura pela metade em dois pontos.
+With nine names, the careless way left the structure half done at two points.
 >>>
-Para só conferir que nada vaza, `std.testing.checkAllAllocationFailures` já faz esse laço: foi ele que apareceu no episódio 30.
+Just to check that nothing leaks, `std.testing.checkAllAllocationFailures` already does this loop: it is the one you saw in episode 30.
 
-## Um lugar que enche
+## A place that fills up
 <<<
 :::code writeReport;reportFits
 :::
@@ -63,22 +63,22 @@ var buffer: [64]u8 = undefined;
 var buffer: [64]u8 = undefined;
  reportFits(5, &buffer)
 :::
-Quem recebe um `Writer` não sabe o que há do outro lado. No teste, um buffer pequeno faz o papel de um disco cheio.
+Whoever receives a `Writer` does not know what is on the other side. In the test, a small buffer plays the role of a full disk.
 >>>
 
-## O disco também é um parâmetro
-:::scene 280 No meio do caminho
+## The disk is a parameter too
+:::scene 280 In the middle of the way
 tag a 80 110 save :blue
-tag b 400 110 disco :dark
+tag b 400 110 disk :dark
 arrow ab 114,110 358,110
 tag -f 240 110 FaultyIo :red
-text n 240 200 io é um valor como outro
-step Todo acesso passa por `io` | É uma tabela de funções: escrever, sincronizar, trocar o nome.
-step Trocamos duas delas | As outras continuam as de verdade.
+text n 240 200 io is a value like any other
+step Every access goes through `io` | It is a table of functions: write, sync, change the name.
+step We change two of them | The others are still the real ones.
   hide ab
   . show f
-  . n = duas funções trocadas
-step A escrita de número N falha | `save` não sabe de nada, e reage como reagiria num disco cheio.
+  . n = two functions changed
+step Write number N fails | `save` knows nothing, and reacts as it would with a full disk.
   . n = error.NoSpaceLeft
 :::
 <<<
@@ -86,13 +86,13 @@ step A escrita de número N falha | `save` não sabe de nada, e reage como reagi
 :::
 ---
 :::read
-table.* = io.vtable.* | Copia a tabela inteira.
-table.fileSync = sync | Troca só uma função.
-NoSpaceLeft | O erro que o sistema daria. O código testado não percebe a diferença.
+table.* = io.vtable.* | Copies the whole table.
+table.fileSync = sync | Changes a single function.
+NoSpaceLeft | The error that the system would give. The code under test does not notice the difference.
 :::
 >>>
 
-## Salvar sem perder
+## Saving without losing
 <<<
 :::code saveOver;saveAside;contentAfter
 :::
@@ -105,10 +105,10 @@ var buffer: [16]u8 = undefined;
 var buffer: [16]u8 = undefined;
  contentAfter(saveAside, io, 2, &buffer)
 :::
-O jeito direto esvazia o arquivo antes de escrever. Se a escrita falha, o texto antigo já foi embora. Ao lado, o antigo fica inteiro até o novo estar pronto. O episódio 48 leva isso até a queda de energia.
+The direct way empties the file before writing. If the write fails, the old text is already gone. Written beside it, the old one stays whole until the new one is ready. Episode 48 takes this as far as a power cut.
 >>>
 
-## Conferir
+## Checking
 <<<
 :::code "the careful way never leaves half a change";"the file always has the old text or the new one"
 :::
@@ -118,9 +118,9 @@ $ zig test episode46.zig
 :::
 >>>
 
-## O que perguntar a cada `try`
+## What to ask at each `try`
 :::ways
-O que já mudou? | Se algo mudou, desfaça com `errdefer`, ou mude a ordem.
-Quem soltará a memória? | Um caminho de erro também precisa soltar.
-Dá para tentar de novo? | Se tentar duas vezes duplica alguma coisa, avise quem chama.
+What has already changed? | If something changed, undo it with `errdefer`, or change the order.
+Who will release the memory? | An error path has to release it too.
+Can it be tried again? | If trying twice doubles something, warn the caller.
 :::

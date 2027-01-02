@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Um nome, um corpo para cada caso
+# One name, one body for each case
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-21)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-21)
 
-Dinheiro, cartão e transferência são pagamentos diferentes, com dados diferentes. Um multimétodo tem um nome só, e o próprio dado diz qual corpo deve rodar.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-21)
 
-`episode21.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Cash, card and transfer are different payments, with different data. A multimethod has a single name, and the data itself says which body must run.
+
+`episode21.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

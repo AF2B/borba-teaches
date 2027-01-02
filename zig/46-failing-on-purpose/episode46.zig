@@ -142,15 +142,15 @@ fn contentAfter(
     calls: usize,
     buffer: []u8,
 ) ![]u8 {
-    const name = "notas.txt";
+    const name = "notes.txt";
     const here = Io.Dir.cwd();
     defer here.deleteFile(io, name) catch |err| std.log.warn("{s}: {t}", .{ name, err });
-    try saveOver(io, here, name, "antigo");
+    try saveOver(io, here, name, "before");
 
     // SAFETY: `FaultyIo.init` fills it on the next line.
     var table: Io.VTable = undefined;
     const faulty: Io = FaultyIo.init(&table, io, calls);
-    save(faulty, here, name, "novo") catch |err| switch (err) {
+    save(faulty, here, name, "after") catch |err| switch (err) {
         error.NoSpaceLeft, error.InputOutput => {}, // The fault we asked for.
         else => |other| return other,
     };
@@ -165,18 +165,18 @@ test "the file always has the old text or the new one" {
     var buffer: [16]u8 = undefined;
     for (0..4) |calls| {
         const text = try contentAfter(saveAside, std.testing.io, calls, &buffer);
-        const expected = if (calls < 2) "antigo" else "novo";
+        const expected = if (calls < 2) "before" else "after";
         try std.testing.expectEqualStrings(expected, text);
     }
 }
 
 pub fn main(init: std.process.Init) !void {
-    std.debug.print("pela metade: {d} e {d}\n", .{
+    std.debug.print("half done: {d} and {d}\n", .{
         try countHalfChanges(init.gpa, .careless),
         try countHalfChanges(init.gpa, .careful),
     });
 
     var buffer: [16]u8 = undefined;
-    std.debug.print("por cima: \"{s}\"\n", .{try contentAfter(saveOver, init.io, 0, &buffer)});
-    std.debug.print("ao lado: \"{s}\"\n", .{try contentAfter(saveAside, init.io, 0, &buffer)});
+    std.debug.print("over it: \"{s}\"\n", .{try contentAfter(saveOver, init.io, 0, &buffer)});
+    std.debug.print("beside it: \"{s}\"\n", .{try contentAfter(saveAside, init.io, 0, &buffer)});
 }

@@ -44,14 +44,14 @@ fn addFour(a: @Vector(4, i32), b: @Vector(4, i32)) @Vector(4, i32) {
 }
 
 pub fn main() void {
-    std.debug.print("tamanhos: {d} e {d}\n", .{ @sizeOf(Loose), @sizeOf(Fixed) });
+    std.debug.print("sizes: {d} and {d}\n", .{ @sizeOf(Loose), @sizeOf(Fixed) });
 
     const permissions: Permissions = .{ .read = true, .run = true };
-    std.debug.print("permissões: {b:0>8}\n", .{@backingInt(permissions)});
+    std.debug.print("permissions: {b:0>8}\n", .{@backingInt(permissions)});
 
     const header: Header = .read(&.{ 0x03, 0x20, 0x02, 0x58 });
-    std.debug.print("imagem: {d}x{d}\n", .{ header.width, header.height });
+    std.debug.print("image: {d}x{d}\n", .{ header.width, header.height });
 
-    std.debug.print("letras: {d}\n", .{lengthOf("casa")});
-    std.debug.print("somas: {any}\n", .{addFour(.{ 1, 2, 3, 4 }, .{ 10, 20, 30, 40 })});
+    std.debug.print("letters: {d}\n", .{lengthOf("home")});
+    std.debug.print("sums: {any}\n", .{addFour(.{ 1, 2, 3, 4 }, .{ 10, 20, 30, 40 })});
 }

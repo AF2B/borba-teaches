@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Dados com nome e com garantia
+# Data with a name and a guarantee
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-10)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-10)
 
-`structure` junta valores que andam juntos, como um record do Clojure. Mas um dos campos pode ser uma *prova*, e aí o valor errado não existe.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-10)
 
-`Episode10.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+`structure` joins values that go together and gives each one a name. And one of the fields can be a *proof*: then the wrong value does not exist.
+
+`Episode10.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

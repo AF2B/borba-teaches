@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Pode não ter nada aí
+# There may be nothing there
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-14)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-14)
 
-Um `usize` comum sempre tem um número. Um `?usize` pode ter um número ou `null`. Como são tipos diferentes, esquecer de conferir não compila.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-14)
 
-`episode14.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A plain `usize` always has a number. A `?usize` can have a number or `null`. They are different types, so forgetting to check does not compile.
+
+`episode14.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

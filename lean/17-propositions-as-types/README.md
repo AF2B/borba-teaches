@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# A afirmação é o tipo, a prova é o valor
+# The statement is the type, the proof is the value
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-17)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-17)
 
-Esta é a ideia central de Lean. Uma afirmação é um tipo. Uma prova é um valor desse tipo. Conferir uma demonstração vira conferir um tipo, o que o compilador já sabe fazer.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-17)
 
-`Episode17.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+This is the central idea of Lean. A statement is a type. A proof is a value of that type. Checking a proof becomes checking a type, which the compiler already knows how to do.
+
+`Episode17.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

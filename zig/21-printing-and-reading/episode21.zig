@@ -39,11 +39,11 @@ pub fn main(init: std.process.Init) !void {
     var stdout: Io.File.Writer = .init(.stdout(), init.io, &buffer);
     const out = &stdout.interface;
 
-    try writeTable(out, &.{ "pao", "leite" }, &.{ 2, 6 });
-    try out.print("agora: {f}\n", .{Temperature{ .celsius = 21.46 }});
+    try writeTable(out, &.{ "bread", "milk" }, &.{ 2, 6 });
+    try out.print("now: {f}\n", .{Temperature{ .celsius = 21.46 }});
 
     var reader: Io.Reader = .fixed("10\n20\nx\n12");
-    try out.print("soma: {d}\n", .{try sumLines(&reader)});
+    try out.print("sum: {d}\n", .{try sumLines(&reader)});
 
     try out.flush();
 }

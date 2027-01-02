@@ -1,19 +1,19 @@
-# Escolher e responder
-topic: Decisões
-> `if` e `switch` escolhem um caminho e também devolvem um valor. O `switch` faz mais: confere se você pensou em todos os casos.
+# Choose and answer
+topic: Decisions
+> `if` and `switch` choose a path and also return a value. `switch` does more: it checks that you thought of every case.
 
-:::scene 260 Um caminho só
+:::scene 260 Only one path
 pipe in 0,122 150,122
 pipe top 260,110 320,60 480,60
 pipe low 260,134 320,190 480,190
 cube if 205 120 a > b | if
 tag -x 0 0 3, 8
 tag -y 0 0 8 :blue
-text t1 400 28 verdadeiro
-text t2 400 225 falso
-step Chegam dois números | `larger(3, 8)` pergunta se 3 é maior do que 8.
+text t1 400 28 true
+text t2 400 225 false
+step Two numbers arrive | `larger(3, 8)` asks whether 3 is larger than 8.
   x >> in
-step Não é | O caminho de cima nem é calculado. A resposta é o `b`.
+step It is not | The path on top is not even computed. The answer is `b`.
   low :blue
   . y >> low
 :::
@@ -28,9 +28,9 @@ ageGroup(30)
 !if (1) {}
 :::
 >>>
-A condição fica entre parênteses e precisa ser `bool`. Número não vale como verdadeiro nem falso.
+The condition goes in parentheses and must be a `bool`. A number does not count as true or false.
 
-## Juntar condições
+## Joining conditions
 <<<
 :::code mayEnter
 :::
@@ -43,14 +43,14 @@ true and !false
 :::
 >>>
 :::read
-and | Os dois precisam ser verdadeiros. Se o primeiro é falso, o segundo nem é calculado.
-or | Basta um. Se o primeiro é verdadeiro, para ali.
-! | Inverte.
-== e != | Igual e diferente.
+and | Both must be true. If the first is false, the second is not even computed.
+or | One is enough. If the first is true, it stops there.
+! | Flips it.
+== and != | Equal and different.
 :::
 
-## switch: todos os casos
-:::scene 300 Toda nota tem um destino
+## switch: every case
+:::scene 300 Every grade has a destination
 tag n 65 150 7 :dark
 cube s 190 148 grade | switch
 tag a 390 45 0 :ghost
@@ -60,11 +60,11 @@ tag d 390 203 7...10 :ghost
 tag e 390 256 else :ghost
 arrow in 90,150 128,150
 arrow -go 252,160 332,195
-step Entra a nota 7 | O `switch` procura o caso que tem esse valor.
-step Acha a faixa | `7...10` inclui as duas pontas. Um caso só é escolhido, e não escorrega para o seguinte.
+step The grade 7 goes in | `switch` looks for the case that has this value.
+step It finds the range | `7...10` includes both ends. Only one case is chosen, and it does not fall through to the next.
   show go
   . d :blue
-step Nada fica de fora | Um `u8` vai até 255. Sem o `else`, faltariam casos, e o compilador recusaria.
+step Nothing is left out | A `u8` goes up to 255. Without the `else`, cases would be missing, and the compiler would refuse.
   e :green
 :::
 <<<
@@ -77,30 +77,30 @@ gradeName(5)
 gradeName(200)
 !const grade: u8 = 3;
  const name = switch (grade) {
-     0...4 => "baixa",
-     5...10 => "boa",
+     0...4 => "low",
+     5...10 => "good",
  };
  name
 :::
 >>>
-O `else` esconde caso novo. Quando os valores são poucos e conhecidos, escreva todos, como em `sign`. O episódio 12 mostra por quê.
+`else` hides a new case. When the values are few and known, write them all, as in `sign`. Episode 12 shows why.
 
-## Formas de decidir
+## Ways to decide
 :::ways
-`if` que responde | Precisa do `else`, senão faltaria resposta. | - | if (3 > 2) "sim" else "não"
-`if` que faz | Com chaves. O `else` é opcional. | ageGroup | ageGroup(70)
-`switch` sem sobra | Três casos possíveis, três escritos. Nenhum `else`. | sign | sign(-4)
-Bloco com nome | Para uma conta de vários passos. `break :nome` diz o valor do bloco. | deliveryPrice | deliveryPrice(25)
+`if` that answers | It needs the `else`, or an answer would be missing. | - | if (3 > 2) "yes" else "no"
+`if` that acts | With braces. The `else` is optional. | ageGroup | ageGroup(70)
+`switch` with nothing left | Three possible cases, three written. No `else`. | sign | sign(-4)
+Named block | For a computation with several steps. `break :name` says the value of the block. | deliveryPrice | deliveryPrice(25)
 :::
 
-## unreachable: isto não acontece
+## unreachable: this does not happen
 :::run
 !var count: u8 = 3;
  count += 1;
  if (count != 3) unreachable;
 :::
 :::read
-unreachable | Você promete que o programa nunca chega ali. No modo debug, chegar para o programa.
-No modo mais rápido | O compilador acredita na promessa e não confere nada. Promessa falsa vira defeito sem aviso.
+unreachable | You promise that the program never gets there. In debug mode, getting there stops the program.
+In the fastest mode | The compiler believes the promise and checks nothing. A false promise becomes a silent bug.
 :::
-Na dúvida, devolva um erro. `unreachable` é para o que a própria conta garante.
+When in doubt, return an error. `unreachable` is for what the computation itself guarantees.

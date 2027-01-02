@@ -1,8 +1,8 @@
-# Atender todo mundo
-topic: Servidor HTTP
-> Fechamos o bloco com um servidor que atende dezenas de clientes ao mesmo tempo. Ele junta tudo: tarefas, contadores divididos, um limite de quem entra, prazo para quem demora e mensagens por TCP.
+# Serve everyone
+topic: HTTP server
+> We close this part with a server that attends to dozens of clients at the same time. It joins everything: tasks, shared counters, a limit on who gets in, a deadline for whoever is slow and messages over TCP.
 
-:::scene 320 Um ouvido, muitas bocas
+:::scene 320 One ear, many mouths
 tag r 80 150 accept :dark
 frame g 200 40 250 220 clients
 tag -c1 325 85 attend :blue
@@ -11,21 +11,21 @@ tag -c3 325 215 attend :red
 arrow -a1 124,138 274,92
 arrow -a2 124,150 274,150
 arrow -a3 124,162 274,208
-text n 240 290 lugares livres: 64
-step Uma tarefa só aceita | Ela dorme até alguém chamar, e não conversa com ninguém.
-step Cada cliente ganha a sua | Um cliente lento não segura os outros.
+text n 240 290 free places: 64
+step One task only accepts | It sleeps until someone calls, and talks to nobody.
+step Each client gets its own | A slow client does not hold the others.
   show a1 c1
   . show a2 c2
-  . n = lugares livres: 62
-step Um deles não diz nada | Ele ocupa um lugar. Se muitos fizerem isso, ninguém mais entra.
+  . n = free places: 62
+step One of them says nothing | It takes a place. If many do this, nobody else gets in.
   show a3 c3
-  . n = lugares livres: 61
-step O prazo acaba, e ele sai | O lugar volta a ficar livre.
+  . n = free places: 61
+step Time runs out, and it has to leave | The place is free again.
   hide a3 c3
-  . n = lugares livres: 62
+  . n = free places: 62
 :::
 
-## Decidir sem saber da rede
+## Deciding without knowing about the network
 <<<
 :::code Counters;Answer;route
 :::
@@ -44,42 +44,42 @@ var counters: Counters = .{};
  route(&counters, .DELETE, "/count/cats", &buffer).status
 :::
 :::read
-route | Entra um pedido, sai uma resposta. Nenhuma conexão por perto, e por isso se testa numa linha.
-stringToEnum | O texto do endereço vira uma das palavras conhecidas, ou `null`. Daqui para dentro não há mais texto de estranhos.
-fetchAdd | Dois clientes podem contar ao mesmo tempo sem perder nada.
-GET e POST | `GET` só olha. `POST` muda alguma coisa.
+route | A request goes in, a response comes out. No connection in sight, and so you can test it in one line.
+stringToEnum | The text of the address becomes one of the known words, or `null`. From here on, there is no more text from strangers.
+fetchAdd | Two clients can count at the same time without losing anything.
+GET and POST | `GET` only looks. `POST` changes something.
 :::
 >>>
 
-## A conversa com um cliente
+## The conversation with a client
 <<<
 :::code converse
 :::
 ---
 :::read
-http.Server | Lê e escreve o formato do HTTP por cima de um `Reader` e de um `Writer`.
-receiveHead | Espera o próximo pedido: o método, o endereço e os cabeçalhos.
-head_size | O cabeçalho precisa caber no buffer. Se não couber, vem um erro, e não mais memória.
-while (true) | Uma conexão faz vários pedidos. Abrir uma nova para cada um seria lento.
-keep_alive | O cliente diz se pretende continuar.
+http.Server | Reads and writes the HTTP format on top of a `Reader` and a `Writer`.
+receiveHead | Waits for the next request: the method, the address and the headers.
+head_size | The header has to fit in the buffer. If it does not, you get an error, and not more memory.
+while (true) | One connection makes several requests. Opening a new one for each would be slow.
+keep_alive | The client says whether it means to go on.
 :::
 >>>
 
-## Limites em tudo
+## Limits on everything
 <<<
 :::code Service
 :::
 ---
 :::read
-places | Um semáforo com 64 senhas. Com todas em uso, `run` nem chama `accept`, e os novos esperam na fila do sistema.
-clients | O grupo dono de todas as conversas. Cancelar o servidor cancela todas.
-patience | Quem não termina em cinco segundos perde a conexão. É a corrida contra o relógio do episódio 38.
-errdefer | Se algo falhar entre aceitar e começar a tarefa, a conexão e a senha são devolvidas.
-std.log.info | Um cliente com problema vira uma linha no registro. O servidor continua.
+places | A semaphore with 64 tickets. With all of them in use, `run` does not even call `accept`, and the new ones wait in the queue of the system.
+clients | The group that owns all the conversations. Canceling the server cancels them all.
+patience | Whoever does not finish in five seconds loses the connection. It is the race against the clock of episode 38.
+errdefer | If something fails between accepting and starting the task, the connection and the ticket are given back.
+std.log.info | A client with a problem becomes a line in the log. The server goes on.
 :::
 >>>
 
-## Ligar, perguntar, desligar
+## Turn on, ask, turn off
 <<<
 :::code ask;demonstrate;stop
 :::
@@ -90,10 +90,10 @@ var buffer: [256]u8 = undefined;
  try demonstrate(io, gpa, &writer);
  writer.buffered()
 :::
-Para deixar ligado, rode `zig run episode40.zig -- 8080` e abra `http://127.0.0.1:8080/health` no navegador. Para contar, use `curl -X POST http://127.0.0.1:8080/count/cats`.
+To leave it on, run `zig run episode40.zig -- 8080` and open `http://127.0.0.1:8080/health` in the browser. To count, use `curl -X POST http://127.0.0.1:8080/count/cats`.
 >>>
 
-## Quarenta de uma vez
+## Forty at once
 <<<
 :::code "forty clients at the same time, and no count is lost";"a silent client does not keep its place"
 :::
@@ -102,12 +102,12 @@ Para deixar ligado, rode `zig run episode40.zig -- 8080` e abra `http://127.0.0.
 $ zig test episode40.zig
 :::
 >>>
-O primeiro teste confere que nenhuma contagem se perde. O segundo abre uma conexão, fica calado e espera ser posto para fora.
+The first test checks that no count gets lost. The second opens a connection, stays silent and waits to be put out.
 
-## O que falta para valer
+## What is missing for real use
 :::ways
-Desligar com calma | Parar de aceitar, deixar as conversas terminarem até um prazo, e só então cancelar.
-Conexão cifrada | O comum é deixar o TLS com um programa na frente, que repassa para o seu.
-Saber como está | Contar pedidos, erros e tempo de resposta. Um número médio esconde os piores casos: olhe o tempo que 99% dos pedidos não passam.
-Quem pode pedir | Este servidor responde a qualquer programa do seu computador. Antes de abrir para fora, é preciso saber quem está pedindo.
+Turning off calmly | Stop accepting, let the conversations end up to a deadline, and only then cancel.
+Encrypted connection | The usual way is to leave TLS to a program in front, which passes things on to yours.
+Knowing how it is doing | Count requests, errors and response time. An average hides the worst cases: look at the time that 99% of the requests stay under.
+Who may ask | This server answers any program on your computer. Before you open it to the outside, you need to know who is asking.
 :::

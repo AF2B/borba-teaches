@@ -1,0 +1,111 @@
+# Rodar antes de rodar
+topic: comptime
+> O compilador de Zig também executa Zig. Uma conta que só depende de valores conhecidos pode ser feita na compilação, e o programa já nasce com a resposta.
+
+:::scene 260 Duas horas de rodar
+frame a 30 50 200 160 compilação
+frame b 260 50 190 160 execução
+tag f 130 105 fibonacci(10) :dark
+tag -r 130 170 55 :blue
+tag -u 355 140 55 :blue
+arrow -go 170,166 316,146
+step A função é comum | Não há nada especial nela. Ela serve nas duas horas.
+step O compilador a executa | `const tenth` fica fora das funções, então precisa de valor já.
+  f :blue
+  . show r
+step O programa recebe o número pronto | Quando ele roda, não há conta a fazer. Só o 55 escrito lá dentro.
+  show go
+  . show u
+:::
+<<<
+:::code fibonacci;tenth
+:::
+---
+:::run
+tenth
+fibonacci(10)
+comptime fibonacci(10)
+:::
+>>>
+:::read
+fibonacci(10) | Roda quando o programa roda.
+comptime fibonacci(10) | Pede que seja na compilação. Se não der, é erro.
+const fora das funções | Sempre na compilação.
+:::
+
+## Conferir o próprio programa
+Um bloco `comptime` roda na compilação. Se algo estiver errado, você impede que o programa exista:
+:::run
+!comptime {
+     if (fibonacci(5) != 6) @compileError("expected 6");
+ }
+:::
+É diferente de um teste: ninguém precisa lembrar de rodar.
+
+## Uma tabela pronta
+<<<
+:::code squares;makeSquares
+:::
+---
+:::run
+squares
+squares[7]
+:::
+>>>
+
+## O que a compilação não sabe
+:::scene 240 De um lado e do outro
+tag c1 120 60 "ab" :blue
+tag c2 120 110 42 :blue
+tag c3 120 160 u32 :blue
+tag r1 360 60 argumento :dark
+tag r2 360 110 arquivo :dark
+tag r3 360 160 relógio :dark
+text a 120 215 compilação
+text b 360 215 só ao rodar
+step O que está escrito no código | Números, textos e tipos já são conhecidos.
+step O que vem de fora | Só existe quando alguém usa o programa. O compilador não pode adivinhar.
+  r1 :red
+  r2 :red
+  r3 :red
+step A passagem tem mão única | Valor da compilação serve ao programa. O contrário é erro.
+:::
+:::run
+!var size: usize = 3;
+ size += 1;
+ const numbers: [size]u8 = @splat(0);
+ numbers.len
+:::
+O tamanho de um array faz parte do tipo, e tipo se decide na compilação.
+
+## Parâmetros que precisam ser conhecidos
+:::ways
+Um valor | `comptime exponent` faz parte da função gerada. | power | power(2, 10)
+Um texto | O tamanho da resposta sai do tamanho dele. | repeat | repeat("ab", 3)
+Um tipo | Tipo é valor, só que existe apenas na compilação. | bitsOf | .{ bitsOf(i32), bitsOf(bool) }
+Escolher um tipo | Um `if` comum serve. | - | @as(if (@sizeOf(usize) == 8) u64 else u32, 7)
+:::
+
+## inline for: o laço que some
+:::scene 250 `power(base, 3)`
+tag loop 110 100 inline for :dark
+tag -a 350 60 result *= base :blue
+tag -b 350 110 result *= base :blue
+tag -c 350 160 result *= base :blue
+arrow -go 182,100 244,100
+step Um laço com fim conhecido | `exponent` é `comptime`, então o compilador sabe quantas voltas são.
+step Ele escreve as voltas | No programa pronto não há laço, só as três linhas.
+  show go
+  . show a b c
+:::
+Serve, sobretudo, para percorrer listas de tipos ou os campos de uma struct, que o laço comum não consegue. O próximo episódio usa isso.
+
+## Os limites
+:::read
+Não há entrada nem saída | A compilação não abre arquivo nem olha o relógio. Para pôr um arquivo dentro do programa, use `@embedFile("nome.txt")`.
+Há um contador de voltas | Um laço sem fim pararia o compilador. Passou do limite, é erro. `@setEvalBranchQuota` aumenta.
+comptime var | Uma variável que muda só durante a compilação.
+:::
+:::run
+!comptime fibonacci(25)
+:::

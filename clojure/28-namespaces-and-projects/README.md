@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Dividir o programa em arquivos
+# Split the program into files
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-28)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-28)
 
-Um namespace é um arquivo com nome. Ele diz do que precisa, o que oferece e o que é só dele. E um arquivo `deps.edn` transforma uma pasta em projeto.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-28)
 
-`episode28.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A namespace is a file with a name. It says what it needs, what it offers and what is only its own. And a `deps.edn` file turns a folder into a project.
+
+`episode28.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

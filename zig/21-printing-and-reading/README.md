@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Escrever sem saber onde
+# Write without knowing where
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-21)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-21)
 
-`std.debug.print` serve para espiar. Para a saída de verdade do programa, existe o `Writer`: a função escreve nele e não sabe se o destino é a tela, um arquivo ou um teste.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-21)
 
-`episode21.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+`std.debug.print` is for taking a peek. For the real output of the program there is the `Writer`: the function writes to it and does not know whether the destination is the screen, a file or a test.
+
+`episode21.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

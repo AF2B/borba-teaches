@@ -92,12 +92,12 @@ pub fn main(init: std.process.Init) !void {
     const numbers = try init.gpa.alloc(u32, 1_000_000);
     defer init.gpa.free(numbers);
     for (numbers, 1..) |*number, index| number.* = @intCast(index);
-    std.debug.print("soma: {d}\n", .{try sumTogether(numbers)});
+    std.debug.print("sum: {d}\n", .{try sumTogether(numbers)});
 
-    std.debug.print("vendidos: {d}\n", .{try sellFromTwoPlaces(1000)});
+    std.debug.print("sold: {d}\n", .{try sellFromTwoPlaces(1000)});
 
     var mailbox: Mailbox = .{};
     const writer = try Thread.spawn(.{}, Mailbox.deliver, .{ &mailbox, 42 });
-    std.debug.print("carta: {d}\n", .{mailbox.collect()});
+    std.debug.print("letter: {d}\n", .{mailbox.collect()});
     writer.join();
 }

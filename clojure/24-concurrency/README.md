@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Várias coisas ao mesmo tempo
+# Many things at the same time
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-24)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-24)
 
-Como os dados não mudam, dividi-los entre threads é seguro. Falta escolher a ferramenta: esperar um resultado, mudar duas coisas juntas, ou deixar o trabalho para depois.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-24)
 
-`episode24.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Since data does not change, sharing it between threads is safe. What is left is choosing the tool: waiting for a result, changing two things together, or leaving the work for later.
+
+`episode24.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

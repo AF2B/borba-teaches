@@ -1,26 +1,26 @@
-# Em que você confia quando Lean aceita
-topic: Confiança e limites
-> “Está provado” não quer dizer “o sistema não falha”. Quer dizer que *esta afirmação* segue *destes axiomas*. Este episódio mostra onde a garantia acaba.
+# What you trust when Lean accepts
+topic: Trust and limits
+> “It is proved” does not mean “the system does not fail”. It means that *this statement* follows from *these axioms*. This episode shows where the guarantee ends.
 
-:::scene 280 As camadas de uma garantia
-tag spec 240 45 o enunciado :dark
-tag proof 240 110 a prova :dark
-tag kernel 240 175 o núcleo :dark
-tag ax 240 240 os axiomas :dark
+:::scene 280 The layers of a guarantee
+tag spec 240 45 the statement :dark
+tag proof 240 110 the proof :dark
+tag kernel 240 175 the kernel :dark
+tag ax 240 240 the axioms :dark
 arrow a 240,65 240,90
 arrow b 240,130 240,155
 arrow c 240,195 240,220
-step A prova não precisa de confiança | O núcleo confere cada passo. Não importa se foi escrita por você, por uma tática ou por uma IA.
+step The proof does not need trust | The kernel checks each step. It does not matter whether you, a tactic or an AI wrote it.
   proof :green
-step O núcleo, sim | É um programa pequeno, muito revisado, e há verificadores independentes. Pode ter defeito, mas é a parte menos provável.
+step The kernel does | It is a small program, reviewed many times, and there are independent checkers. It may have a bug, but it is the least likely part.
   kernel :blue
-step Os axiomas também | São poucos e conhecidos. Um axioma falso estraga tudo.
+step So do the axioms | They are few and well known. A false axiom spoils everything.
   ax :blue
-step E o enunciado é com você | Ninguém confere se você escreveu o que queria dizer. É aqui que mais se erra.
+step And the statement is up to you | Nobody checks whether you wrote what you meant. This is where most mistakes are made.
   spec :red
 :::
 
-## O enunciado fraco
+## The weak statement
 <<<
 :::code Sorted;badSort;badSort_sorted
 :::
@@ -29,9 +29,9 @@ step E o enunciado é com você | Ninguém confere se você escreveu o que queri
 #eval badSort [3, 1, 2]
 #check badSort_sorted
 :::
-A função joga tudo fora. Uma lista vazia está em ordem, então o teorema é verdadeiro, e inútil.
+The function throws everything away. An empty list is in order, so the theorem is true, and useless.
 >>>
-O que faltou dizer: os *mesmos* elementos.
+What it forgot to say: the *same* elements.
 <<<
 :::code SortsWell
 :::
@@ -39,17 +39,17 @@ O que faltou dizer: os *mesmos* elementos.
 :::code badSort_is_bad
 :::
 >>>
-Um hábito que ajuda: antes de provar, tente imaginar a pior função que cumpre o enunciado. Se ela for ruim, falta uma condição.
+A habit that helps: before you prove it, try to imagine the worst function that meets the statement. If it is a bad one, a condition is missing.
 
-## `sorry`: a prova que falta
+## `sorry`: the missing proof
 :::run
 theorem later (n : Nat) : n < n + 1 := by
   sorry
 #print axioms later
 :::
-`sorry` aceita qualquer coisa. Serve para rascunhar o caminho antes dos detalhes. Lean avisa, e `#print axioms` denuncia com `sorryAx`, mesmo que ele esteja escondido em outro teorema.
+`sorry` accepts anything. It is good for sketching the path before the details. Lean warns you, and `#print axioms` gives it away with `sorryAx`, even if it is hidden in another theorem.
 
-## Axiomas
+## Axioms
 :::run
 theorem small : 2 < 3 := by decide
 #print axioms small
@@ -57,12 +57,12 @@ theorem small : 2 < 3 := by decide
 #print axioms Classical.em
 :::
 :::read
-propext | Afirmações equivalentes são iguais.
-Quot.sound | Permite tratar como iguais coisas equivalentes. Dele sai que funções iguais em todo ponto são iguais.
-Classical.choice | De “existe”, escolhe um. Dele sai “todo enunciado vale ou não vale”.
-sorryAx | Prova incompleta. *Nunca* aceite num trabalho pronto.
+propext | Equivalent statements are equal.
+Quot.sound | Lets you treat equivalent things as equal. From it follows that functions that are equal at every point are equal.
+Classical.choice | From “exists”, it chooses one. From it follows “every statement holds or does not hold”.
+sorryAx | Incomplete proof. *Never* accept it in finished work.
 :::
-Os três primeiros são o padrão, usados em quase toda a matemática feita em Lean. Você também pode declarar um, e é por isso que se deve conferir:
+The first three are the standard, used in almost all the mathematics done in Lean. You can also declare one, and that is why you have to check:
 <<<
 :::run
 axiom wrong : ∀ n : Nat, n < 5
@@ -70,34 +70,34 @@ theorem absurd_result : 1 = 2 := absurd (wrong 7) (by decide)
 #print axioms absurd_result
 :::
 ---
-Um axioma falso prova qualquer coisa. Lean não reclama: só anota. No fim de um projeto, fixe a lista de axiomas num teste, como faz o episódio 30.
+A false axiom proves anything. Lean does not complain: it only takes note. At the end of a project, fix the list of axioms in a test, as episode 30 does.
 >>>
 
-## Do modelo ao sistema
-:::scene 260 O que a prova cobre
-frame p 20 60 190 130 provado
-tag m 115 125 modelo :green
-frame s 270 60 190 130 rodando
-tag r 365 125 sistema :dark
+## From the model to the system
+:::scene 260 What the proof covers
+frame p 20 60 190 130 proved
+tag m 115 125 model :green
+frame s 270 60 190 130 running
+tag r 365 125 system :dark
 arrow -g 214,125 266,125
-text n 240 225 são o mesmo?
-step A prova fala do modelo | A função em Lean, com `Nat` sem limite, sem rede e sem disco.
-step O sistema é outra coisa | Outra linguagem, inteiros de 64 bits, falha de energia, dois pedidos ao mesmo tempo.
+text n 240 225 the same?
+step The proof talks about the model | The function in Lean, with `Nat` without a limit, without network and without disk.
+step The system is something else | Another language, 64-bit integers, power cuts, two requests at the same time.
   r :red
-step A ligação é outra tarefa | Ou você roda o próprio código Lean, ou testa o sistema contra o modelo, ou prova a tradução. Diga qual foi.
+step The link is another task | Either you run the Lean code itself, or you test the system against the model, or you prove the translation. Say which one it was.
   show g
   . r :blue
-  . n = testado contra o modelo
+  . n = tested against the model
 :::
 :::read
-Está provado | A frase exata, com as hipóteses.
-Está testado | O sistema contra o modelo, com entradas geradas.
-É suposto | O compilador, as bibliotecas, a máquina, a rede.
+It is proved | The exact sentence, with its hypotheses.
+It is tested | The system against the model, with generated inputs.
+It is assumed | The compiler, the libraries, the machine, the network.
 :::
-Escrever essas três listas junto do projeto é mais honesto, e mais útil, do que dizer “verificado”.
+Writing these three lists next to the project is more honest, and more useful, than saying “verified”.
 
-## `native_decide`: rápido, com um preço
-`decide` calcula dentro do núcleo. Para contas grandes, `native_decide` compila e roda. Mas aí você passa a confiar também no compilador, e isso aparece nos axiomas:
+## `native_decide`: fast, at a price
+`decide` computes inside the kernel. For large computations, `native_decide` compiles and runs. But then you start to trust the compiler too, and this shows up in the axioms:
 :::run
 theorem big : (List.range 10000).length = 10000 := by native_decide
 #print axioms big

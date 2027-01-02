@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# A pergunta já tem uma função
+# The question already has a function
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-17)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-17)
 
-Agrupar, contar, ordenar, combinar, dividir em blocos: antes de escrever um `reduce`, veja se a função pronta já existe. Quase sempre existe.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-17)
 
-`episode17.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Grouping, counting, sorting, combining, splitting into blocks: before you write a `reduce`, see whether the ready function already exists. It almost always does.
+
+`episode17.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

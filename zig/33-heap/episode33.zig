@@ -89,10 +89,10 @@ const Agenda = std.PriorityQueue(Task, void, Task.compare);
 fn showAgenda(allocator: Allocator, writer: *std.Io.Writer) !void {
     var agenda: Agenda = .empty;
     defer agenda.deinit(allocator);
-    try agenda.push(allocator, .{ .due = 9, .arrival = 0, .name = "regar" });
-    try agenda.push(allocator, .{ .due = 3, .arrival = 1, .name = "assar" });
-    try agenda.push(allocator, .{ .due = 9, .arrival = 2, .name = "ler" });
-    try agenda.push(allocator, .{ .due = 1, .arrival = 3, .name = "sair" });
+    try agenda.push(allocator, .{ .due = 9, .arrival = 0, .name = "water" });
+    try agenda.push(allocator, .{ .due = 3, .arrival = 1, .name = "bake" });
+    try agenda.push(allocator, .{ .due = 9, .arrival = 2, .name = "read" });
+    try agenda.push(allocator, .{ .due = 1, .arrival = 3, .name = "leave" });
 
     while (agenda.pop()) |task| {
         try writer.print("{d}h {s}\n", .{ task.due, task.name });
@@ -125,12 +125,12 @@ pub fn main(init: std.process.Init) !void {
     var heap: Heap = .empty;
     defer heap.deinit(gpa);
     for ([_]u32{ 7, 3, 9, 1 }) |number| try heap.push(gpa, number);
-    std.debug.print("por dentro: {any}\n", .{heap.items.items});
-    while (heap.pop()) |number| std.debug.print("saiu {d}\n", .{number});
+    std.debug.print("inside: {any}\n", .{heap.items.items});
+    while (heap.pop()) |number| std.debug.print("out came {d}\n", .{number});
 
     const best = try largest(gpa, &.{ 40, 8, 99, 15, 73, 2 }, 2);
     defer gpa.free(best);
-    std.debug.print("maiores: {any}\n", .{best});
+    std.debug.print("largest: {any}\n", .{best});
 
     var buffer: [256]u8 = undefined;
     var out = std.Io.File.stdout().writer(init.io, &buffer);

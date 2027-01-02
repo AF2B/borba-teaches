@@ -1,0 +1,89 @@
+# Achar pela chave
+topic: Mapas
+> Numa lista de um milhão de nomes, procurar um deles é olhar um por um. Num mapa, a própria chave diz onde procurar.
+
+:::scene 290 A chave vira um endereço
+tag k 75 120 "sun" :dark
+cube h 210 118 hash | conta
+frame m 330 40 120 210 tabela
+tag s0 390 70 moon 1 :ghost
+tag s1 390 120 _ :ghost
+tag s2 390 170 sun 3 :ghost
+tag s3 390 220 sea 1 :ghost
+arrow a 120,120 142,120
+arrow -b 272,135 332,163
+step A chave entra numa conta | O hash transforma o texto num número que parece sorteado, mas é sempre o mesmo para o mesmo texto.
+  h = 0x9e...
+step O número escolhe um lugar | A procura começa ali, e não no início.
+  show b
+step Confere e responde | Duas chaves podem cair no mesmo lugar. Por isso o mapa compara a chave, e tenta o vizinho se não for ela.
+  . s2 :blue
+:::
+<<<
+:::code countWords
+:::
+---
+:::run
+var counts = try countWords(gpa, "sun sea sun moon sun");
+ defer counts.deinit(gpa);
+ .{ counts.get("sun"), counts.get("river"), counts.count() }
+:::
+>>>
+:::read
+StringHashMapUnmanaged(u32) | Chave de texto, valor `u32`. Compara as letras.
+AutoHashMapUnmanaged(K, V) | Chave de número, enum ou struct simples.
+Unmanaged | O mapa não guarda o allocator: você o passa, como na lista.
+getOrPut | Procura uma vez só. Se não existe, cria o lugar e espera você preencher.
+entry.value_ptr.* | O valor dentro do mapa, para mudar ali mesmo.
+:::
+
+## O que fazer com ele
+:::ways
+Guardar | `put` troca o valor se a chave já existe. | - | var ages: std.StringHashMapUnmanaged(u8) = .empty; ⏎ defer ages.deinit(gpa); ⏎ try ages.put(gpa, "ana", 30); ⏎ try ages.put(gpa, "ana", 31); ⏎ ages.get("ana")
+Ler | `get` devolve um opcional. `contains` só diz se existe. | - | var ages: std.StringHashMapUnmanaged(u8) = .empty; ⏎ ages.get("ana") orelse 0
+Tirar | `remove` diz se havia algo. `fetchRemove` devolve o que saiu. | - | var ages: std.StringHashMapUnmanaged(u8) = .empty; ⏎ ages.remove("ana")
+Conjunto | Um mapa com valor `void`. Guarda só as chaves. | hasRepeated | hasRepeated(gpa, &.{ 1, 2, 1 })
+Tabela pronta | Montada na compilação. Não pede memória. | pluralOf | .{ pluralOf("mouse"), pluralOf("sun") }
+:::
+
+## A ordem não existe
+Um mapa comum não promete ordem nenhuma ao ser percorrido, e ela pode mudar quando ele cresce. Se a ordem importa, use o `array_hash_map`, que guarda as chaves na ordem em que chegaram:
+<<<
+:::code showInOrder
+:::
+---
+:::run
+try showInOrder(gpa);
+:::
+>>>
+Com o mapa comum, percorra assim, e ordene depois se for mostrar a alguém:
+:::run
+var counts = try countWords(gpa, "sun sea sun");
+ defer counts.deinit(gpa);
+ var entries = counts.iterator();
+ var total: u32 = 0;
+ while (entries.next()) |entry| total += entry.value_ptr.*;
+ total
+:::
+
+## De quem é a chave
+:::scene 290 O mapa guarda o endereço do texto
+tag t 240 50 sun sea sun :dark
+cube m 110 180 chave | counts
+arrow a 175,140 225,72
+text -ok 365 180 texto existe :green
+step O mapa não copia a chave | Uma chave `[]const u8` é um endereço e um tamanho. As letras continuam no texto.
+  show ok
+step Se o texto for devolvido | A chave aponta para memória que já não é dela. O mapa quebra sem avisar.
+  t = ? :red
+  . m :red
+  . ok = chave perdida :red
+:::
+Garanta que o texto viva mais que o mapa, ou guarde uma cópia feita com `dupe`, e devolva cada uma no fim. Com uma arena, o fim é uma linha só.
+
+## Por baixo dos panos
+:::read
+Folga | O mapa cresce quando passa de 80% cheio, para achar vaga com poucas tentativas.
+Crescer | Pede uma tabela maior e põe cada chave no lugar novo. Endereços de valores antigos deixam de valer.
+Poucos itens | Com uma dúzia, procurar numa lista costuma ser tão bom quanto, e mais simples. Meça antes de trocar.
+:::

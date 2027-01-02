@@ -1,8 +1,8 @@
-# Dividir o programa em arquivos
-topic: Namespaces e projeto
-> Um namespace é um arquivo com nome. Ele diz do que precisa, o que oferece e o que é só dele. E um arquivo `deps.edn` transforma uma pasta em projeto.
+# Split the program into files
+topic: Namespaces and projects
+> A namespace is a file with a name. It says what it needs, what it offers and what is only its own. And a `deps.edn` file turns a folder into a project.
 
-:::scene 280 `shop.price` por dentro e por fora
+:::scene 280 `shop.price` from inside and from outside
 frame module 10 50 285 200 shop.price
 tag parse 215 90 parse :green
 tag render 215 150 render :green
@@ -11,20 +11,20 @@ tag units 95 190 cents-... :ghost
 cube main 400 145 episode28
 arrow a 258,90 338,125
 arrow b 265,150 338,150
-text -no 395 40 não enxerga :red
-step As funções públicas saem | Quem importa vê `parse` e `render`.
-step O resto fica dentro | `price-form` é detalhe, marcado com `^:private`. Pode mudar amanhã sem quebrar ninguém.
+text -no 395 40 cannot see it :red
+step The public functions go out | Whoever imports it sees `parse` and `render`.
+step The rest stays inside | `price-form` is a detail, marked with `^:private`. It can change tomorrow without breaking anyone.
   form :dark
   . units :dark
-step De fora, o que é privado não existe | Tentar usar é erro na compilação.
+step From outside, what is private does not exist | Trying to use it is a compile error.
   form :red
   . show no
 :::
 :::file shop/src/shop/price.clj
 :::
-O nome segue a pasta: `shop.price` mora em `shop/price.clj`. Hífen no nome vira sublinhado no arquivo: `price-list` mora em `price_list.clj`.
+The name follows the folder: `shop.price` lives in `shop/price.clj`. A hyphen in the name becomes an underscore in the file: `price-list` lives in `price_list.clj`.
 
-## Usar o outro arquivo
+## Using the other file
 <<<
 :::code total
 :::
@@ -37,31 +37,31 @@ O nome segue a pasta: `shop.price` mora em `shop/price.clj`. Hífen no nome vira
 :::
 >>>
 :::read
-(:require [shop.price :as price]) | Carrega o arquivo e dá um apelido a ele.
-price/parse | O nome do apelido, uma barra, a função. Quem lê sabe de onde veio.
-:refer [parse] | Traz o nome sem apelido. Deixe para casos como os testes.
-(:import (java.time LocalDate)) | Para classes do Java, não para arquivos do Clojure.
+(:require [shop.price :as price]) | Loads the file and gives it a nickname.
+price/parse | The nickname, a slash, the function. Whoever reads it knows where it came from.
+:refer [parse] | Brings the name without a nickname. Leave it for cases like tests.
+(:import (java.time LocalDate)) | For Java classes, not for Clojure files.
 :::
-Para rodar este episódio, salve também o `shop/price.clj` dentro de `src`.
+To run this episode, also save `shop/price.clj` inside `src`.
 
-## O projeto: `deps.edn`
-Ele diz onde está o código, de que bibliotecas ele depende e quais são os modos de rodar.
-:::scene 270 O que o `deps.edn` liga
+## The project: `deps.edn`
+It says where the code is, which libraries it depends on and which are the ways to run it.
+:::scene 270 What `deps.edn` connects
 tag edn 240 50 deps.edn :blue
 tag src 80 140 src :dark
 tag test 240 140 test :dark
-tag lib 390 140 bibliotecas :dark
+tag lib 390 140 libraries :dark
 arrow a 190,68 100,120
 arrow b 240,68 240,120
 arrow c 290,68 370,120
 text t 240 225 classpath
-step `:paths` | As pastas onde o Clojure procura os arquivos.
+step `:paths` | The folders where Clojure looks for the files.
   src :green
-step `:deps` | Bibliotecas com nome e versão exata. A ferramenta baixa e guarda no seu computador.
+step `:deps` | Libraries with a name and an exact version. The tool downloads them and keeps them on your computer.
   lib :green
-step `:aliases` | Modos com nome. O `:test` acrescenta a pasta de testes e as bibliotecas de teste, só quando você pede.
+step `:aliases` | Modes with a name. `:test` adds the folder of tests and the test libraries, only when you ask for it.
   test :green
-step Tudo vira uma lista de lugares | O *classpath*. Quando algo “não foi encontrado”, é nessa lista que falta.
+step Everything becomes a list of places | The *classpath*. When something “was not found”, this is the list where it is missing.
   t :green
 :::
 <<<
@@ -72,19 +72,19 @@ step Tudo vira uma lista de lugares | O *classpath*. Quando algo “não foi enc
 :::
 >>>
 :::read
-clj | Abre o REPL com o projeto carregado.
-clojure -M -m shop.main | Roda a função `-main` daquele namespace.
-clojure -M:test | Roda com o modo `:test`, que aqui executa os testes.
-clojure -Stree | Mostra as bibliotecas e de onde cada uma veio.
+clj | Opens the REPL with the project loaded.
+clojure -M -m shop.main | Runs the function `-main` of that namespace.
+clojure -M:test | Runs with the mode `:test`, which here runs the tests.
+clojure -Stree | Shows the libraries and where each one came from.
 :::
 
-## Como dividir
+## How to divide
 <<<
-### Por assunto
-Um arquivo por ideia do problema: `price`, `order`, `report`. Não um arquivo “funções” e outro “constantes”.
+### By subject
+One file for each idea of the problem: `price`, `order`, `report`. Not one file “functions” and another “constants”.
 ---
-### Numa direção só
-Se `order` usa `price`, então `price` não usa `order`. O Clojure recusa dois arquivos que dependem um do outro.
+### In one direction only
+If `order` uses `price`, then `price` does not use `order`. Clojure refuses two files that depend on each other.
 >>>
-### Recarregar sem fechar
-Mudou o arquivo? No REPL, `(require 'shop.price :reload)` carrega de novo. O editor faz isso por você com um atalho, e é assim que se programa em Clojure: com o programa vivo ao lado.
+### Reloading without closing
+Did the file change? In the REPL, `(require 'shop.price :reload)` loads it again. The editor does this for you with a shortcut, and this is how people program in Clojure: with the living program at their side.

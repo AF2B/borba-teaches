@@ -1,30 +1,30 @@
-# O código também é um dado
+# Code is data too
 topic: Macros
-> `(+ 1 2)` é uma lista com três itens. Se código é lista, um programa pode montar e transformar código com as funções que você já conhece. Uma macro faz isso antes de o programa rodar.
+> `(+ 1 2)` is a list with three items. If code is a list, a program can build and transform code with the functions that you already know. A macro does this before the program runs.
 
-:::scene 260 Três tempos
-cube read 90 108 ler
-cube expand 240 108 expandir
-cube eval 390 108 executar
+:::scene 260 Three stages
+cube read 90 108 read
+cube expand 240 108 expand
+cube eval 390 108 run
 arrow a 148,108 182,108
 arrow b 298,108 332,108
 tag v 110 225 "(unless x y)" :dark
-step Ler | O texto vira dados: listas, símbolos, números. Ainda não há programa.
+step Read | The text becomes data: lists, symbols, numbers. There is no program yet.
   read :blue
-step Expandir | Se o primeiro item é uma macro, ela recebe os *dados* e devolve outros dados.
+step Expand | If the first item is a macro, it receives the *data* and returns other data.
   read :white
   expand :blue
   v @ 240 225
   . v = (if x nil (do y)) :dark
-step Executar | O compilador só vê o resultado. A macro já não existe.
+step Run | The compiler sees only the result. The macro is already gone.
   expand :white
   eval :blue
   v @ 360 225
-  . v = resposta :green
+  . v = answer :green
 :::
 
-## Código em pedaços
-O apóstrofo diz “não execute, me dê o dado”.
+## Code in pieces
+The quote mark says “do not run this, give me the data”.
 :::run
 (first '(+ 1 2))
 (count '(+ 1 (* 2 3)))
@@ -32,7 +32,7 @@ O apóstrofo diz “não execute, me dê o dado”.
 (map type '(+ 1 "a" :b))
 :::
 <<<
-Como é dado, dá para escrever uma função que simplifica contas, sem macro nenhuma:
+Since it is data, you can write a function that simplifies sums, without any macro:
 :::code simplify
 :::
 ---
@@ -41,10 +41,10 @@ Como é dado, dá para escrever uma função que simplifica contas, sem macro ne
 (simplify '(+ x 0))
 :::
 >>>
-Na segunda, `x` é só um símbolo: ninguém perguntou quanto ele vale. Por isso a função compara com `(= 0 %)`, que aceita qualquer coisa. `zero?` só aceita número e falharia aqui.
+In the second one, `x` is only a symbol: nobody asked what it is worth. That is why the function compares with `(= 0 %)`, which accepts anything. `zero?` accepts only numbers and would fail here.
 
-## Por que uma função não basta
-`unless` deve rodar o corpo só quando o teste falha. Uma função recebe os valores *já calculados*:
+## Why a function is not enough
+`unless` must run the body only when the test fails. A function receives the values *already computed*:
 <<<
 :::code unless-function
 :::
@@ -59,22 +59,22 @@ Na segunda, `x` é só um símbolo: ninguém perguntou quanto ele vale. Por isso
 (unless false :ran)
 :::
 >>>
-A função tentou dividir por zero antes de olhar o teste. A macro recebeu o *código* `(/ 1 0)` e decidiu onde colocá-lo.
+The function tried to divide by zero before looking at the test. The macro received the *code* `(/ 1 0)` and decided where to put it.
 
-## Ler uma macro
-Uma macro é um molde de código com buracos.
+## Reading a macro
+A macro is a template of code with holes.
 :::read
-` | A crase abre o molde. Tudo dentro é copiado como está.
-~condition | Um buraco: aqui entra o código que veio em `condition`.
-~@body | Um buraco para vários: a lista é aberta, sem os parênteses.
-value# | Um nome novo a cada uso, para não bater com um nome seu.
+` | The backquote opens the template. Everything inside is copied as it is.
+~condition | A hole: the code that came in `condition` goes here.
+~@body | A hole for several: the list is opened, without the parentheses.
+value# | A new name at each use, so that it does not clash with a name of yours.
 :::
 :::run
 (macroexpand-1 '(unless ready (println "wait") :later))
 :::
-`macroexpand-1` mostra o código que a macro devolveu. É a primeira ferramenta quando uma macro se comporta mal.
+`macroexpand-1` shows the code that the macro returned. It is the first tool when a macro misbehaves.
 
-## Um exemplo que só macro faz
+## An example that only a macro can do
 <<<
 :::code timed
 :::
@@ -83,25 +83,25 @@ value# | Um nome novo a cada uso, para não bater com um nome seu.
 (timed "sum" (+ 1 2))
 :::
 >>>
-O resultado inclui o *próprio código* que foi executado. Uma função nunca saberia que o 3 veio de `(+ 1 2)`. É assim que os testes do episódio 29 mostram a conta que falhou.
+The result includes the *code itself* that was run. A function would never know that the 3 came from `(+ 1 2)`. This is how the tests of episode 29 show the sum that failed.
 
-## Você já usa macros
+## You already use macros
 :::run
 (macroexpand-1 '(when ready :go))
 (macroexpand-1 '(defn one [] 1))
 (macroexpand-1 '(-> 5 inc str))
 :::
-`when`, `cond`, `defn`, `->`, `and`, `or`, `for`: quase toda a linguagem é feita de macros sobre poucas formas básicas.
+`when`, `cond`, `defn`, `->`, `and`, `or`, `for`: almost the whole language is made of macros on top of a few basic forms.
 
-## Quando escrever uma
-:::scene 200 Da mais simples à mais cara
-tag a 80 90 dados :green
-tag b 240 90 funções :blue
+## When to write one
+:::scene 200 From the simplest to the most expensive
+tag a 80 90 data :green
+tag b 240 90 functions :blue
 tag c 400 90 macros :red
-arrow x 124,90 184,90
-arrow y 296,90 346,90
-text t 240 160 pare no primeiro que resolver
-step Dados resolvem? | Um mapa de configuração é mais fácil de ler, testar e mudar.
-step Uma função resolve? | Ela pode ser passada adiante e composta. Uma macro não pode.
-step Só então uma macro | Quando precisa controlar *se* ou *quando* algo roda, ou precisa do código em si.
+arrow x 124,90 174,90
+arrow y 306,90 346,90
+text t 240 160 stop at the first one that solves it
+step Does data solve it? | A map of settings is easier to read, test and change.
+step Does a function solve it? | It can be passed along and composed. A macro cannot.
+step Only then a macro | When you need to control *whether* or *when* something runs, or need the code itself.
 :::

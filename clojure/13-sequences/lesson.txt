@@ -1,8 +1,8 @@
-# Uma interface para percorrer tudo
-topic: Sequências
-> Vetor, lista, mapa, conjunto, texto, arquivo: todos viram uma *sequência*, com um primeiro e um resto. Por isso as mesmas funções servem para todos.
+# One interface to walk through everything
+topic: Sequences
+> Vector, list, map, set, text, file: they all become a *sequence*, with a first and a rest. That is why the same functions work for all of them.
 
-:::scene 300 Três coleções, a mesma forma
+:::scene 300 Three collections, the same shape
 tag v 80 50 [1 2 3] :dark
 tag m 80 130 {:a 1} :dark
 tag s 80 210 "abc" :dark
@@ -10,15 +10,15 @@ cube seq 245 128 seq
 arrow x 136,50 186,92
 arrow y 136,130 186,130
 arrow z 120,210 186,168
-frame out 335 60 130 140 sequência
+frame out 335 60 130 140 sequence
 text f 400 95 first
 text r 400 160 rest
-text t 240 275 depois daqui, tudo é igual
-step Cada coleção é guardada do seu jeito | Árvore, tabela, bloco de letras.
-step `seq` dá um jeito comum de andar | Devolve algo que responde a duas perguntas.
+text t 240 275 from here on, all the same
+step Each collection is stored in its own way | Tree, table, block of letters.
+step `seq` gives a common way to walk | It returns something that answers two questions.
   seq :blue
   . out :white
-step `first` e `rest` | Quem é o primeiro? O que vem depois? Com isso se escreve `map`, `filter`, `take` e as outras cem.
+step `first` and `rest` | Who is the first? What comes next? With this you write `map`, `filter`, `take` and the other hundred.
   f :green
   . r :green
 :::
@@ -29,10 +29,10 @@ step `first` e `rest` | Quem é o primeiro? O que vem depois? Com isso se escrev
 (seq "abc")
 (first #{7})
 :::
-Um mapa, visto como sequência, é uma fila de pares `[chave valor]`.
+A map, seen as a sequence, is a row of pairs `[key value]`.
 
-## Vazio é `nil`
-`seq` de uma coleção vazia devolve `nil`, e `nil` é falso no `if`. Daí o costume de perguntar “tem algo aqui?” com `seq`:
+## Empty is `nil`
+`seq` of an empty collection returns `nil`, and `nil` is false in the `if`. This is where the custom of asking “is there anything here?” with `seq` comes from:
 <<<
 :::code describe
 :::
@@ -44,29 +44,29 @@ Um mapa, visto como sequência, é uma fila de pares `[chave valor]`.
 (describe nil)
 :::
 >>>
-`if-let` dá nome ao valor e já testa se ele existe. E repare que `nil` se comporta como coleção vazia: `(first nil)` é `nil`, `(count nil)` é 0.
+`if-let` gives a name to the value and already tests whether it exists. And notice that `nil` behaves like an empty collection: `(first nil)` is `nil`, `(count nil)` is 0.
 :::read
-rest | O resto, sempre uma sequência. Vazia quando acabou: `()`.
-next | O resto, ou `nil` quando acabou. Equivale a `(seq (rest x))`.
-cons | Põe um item na frente de uma sequência.
+rest | The rest, always a sequence. Empty when it is over: `()`.
+next | The rest, or `nil` when it is over. It is the same as `(seq (rest x))`.
+cons | Puts an item in front of a sequence.
 :::
 :::run
 [(rest [1]) (next [1])]
 (cons 0 [1 2])
 :::
 
-## As funções que valem decorar
+## The functions worth learning by heart
 :::ways
-Pegar ou pular | Por quantidade. | - | [(take 2 [1 2 3 4]) (drop 2 [1 2 3 4])]
-Enquanto vale | Para no primeiro que falha. | - | [(take-while pos? [3 1 -1 2]) (drop-while pos? [3 1 -1 2])]
-Ordenar | `sort-by` ordena por um critério. | - | (sort-by count ["bread" "tea" "coffee"])
-Juntar | Uma depois da outra. | - | (concat [1 2] [3] [4 5])
-Achar um | O primeiro resultado que não seja `nil` nem `false`. | - | (some #(when (> % 2) %) [1 2 3 4])
-Todos passam? | `not-any?` e `not-every?` completam. | - | (every? pos? [1 2 3])
-Cada um com o próximo | `map` com a coleção e ela mesma adiantada. | pairs | (pairs [1 2 3 4])
+Take or skip | By quantity. | - | [(take 2 [1 2 3 4]) (drop 2 [1 2 3 4])]
+As long as it holds | Stops at the first one that fails. | - | [(take-while pos? [3 1 -1 2]) (drop-while pos? [3 1 -1 2])]
+Sort | `sort-by` sorts by a criterion. | - | (sort-by count ["bread" "tea" "coffee"])
+Join | One after the other. | - | (concat [1 2] [3] [4 5])
+Find one | The first result that is not `nil` or `false`. | - | (some #(when (> % 2) %) [1 2 3 4])
+Do they all pass? | `not-any?` and `not-every?` complete the set. | - | (every? pos? [1 2 3])
+Each one with the next | `map` with the collection and itself moved ahead. | pairs | (pairs [1 2 3 4])
 :::
 <<<
-Com peças pequenas se responde muita coisa:
+With small pieces you can answer a lot:
 :::code rising?
 :::
 ---
@@ -76,21 +76,21 @@ Com peças pequenas se responde muita coisa:
 (rising? [])
 :::
 >>>
-A coleção vazia dá `true`: não há nenhum par fora de ordem.
+The empty collection gives `true`: there is no pair out of order.
 
-## Entrou vetor, saiu sequência
-:::scene 220 O tipo muda no caminho
+## A vector went in, a sequence came out
+:::scene 220 The type changes on the way
 tag v 70 100 [1 2 3] :dark
 cube f 230 98 map inc
 tag -s 390 100 (2 3 4) :blue
 arrow a 126,100 168,100
 arrow -b 292,100 332,100
 tag -back 390 185 [2 3 4] :green
-text -w 170 185 mapv, ou into []
-step Um vetor entra | Ele tem acesso por posição e cresce no fim.
-step Sai uma sequência | Ela serve para percorrer. `conj` nela põe na *frente*.
+text -w 170 185 mapv, or into []
+step A vector goes in | It has access by position and grows at the end.
+step A sequence comes out | It is good for walking over. `conj` on it puts the item at the *front*.
   show s b
-step Precisa de um vetor? | `mapv` e `filterv` já devolvem vetor. `into` converte para a coleção que você quiser.
+step Do you need a vector? | `mapv` and `filterv` already return a vector. `into` converts to whichever collection you want.
   show back
   . show w
 :::
@@ -99,4 +99,4 @@ step Precisa de um vetor? | `mapv` e `filterv` já devolvem vetor. `into` conver
 (conj (mapv inc [1 2 3]) 0)
 (into #{} (map inc [1 1 2]))
 :::
-Esse é um engano comum: fazer `conj` no resultado de um `map` esperando o fim e achar o item no começo.
+This is a common mistake: doing `conj` on the result of a `map`, expecting the end and finding the item at the start.

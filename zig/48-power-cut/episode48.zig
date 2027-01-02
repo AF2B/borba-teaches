@@ -124,20 +124,20 @@ test "save changes the file" {
     var temporary = std.testing.tmpDir(.{});
     defer temporary.cleanup();
     var buffer: [16]u8 = undefined;
-    for ([_][]const u8{ "um texto", "outro" }) |text| {
-        try save(io, temporary.dir, "notas.txt", text);
+    for ([_][]const u8{ "one text", "another" }) |text| {
+        try save(io, temporary.dir, "notes.txt", text);
         try std.testing.expectEqualStrings(
             text,
-            try temporary.dir.readFile(io, "notas.txt", &buffer),
+            try temporary.dir.readFile(io, "notes.txt", &buffer),
         );
     }
 }
 
 pub fn main() void {
     const ways = [_]struct { name: []const u8, steps: []const Step }{
-        .{ .name = "por cima", .steps = over_the_old },
-        .{ .name = "ao lado, com pressa", .steps = aside_in_a_hurry },
-        .{ .name = "ao lado", .steps = aside },
+        .{ .name = "over it", .steps = over_the_old },
+        .{ .name = "beside it, in a hurry", .steps = aside_in_a_hurry },
+        .{ .name = "beside it", .steps = aside },
     };
     for (ways) |way| {
         var buffer: [4]Found = undefined;

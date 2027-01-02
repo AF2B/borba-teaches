@@ -1,0 +1,114 @@
+# Trinta e dois por vez
+topic: SIMD
+> O processador tem registradores largos, em que cabem muitos valores pequenos. Uma instrução só faz a mesma conta em todos eles. Em Zig, isso é um tipo comum da linguagem: `@Vector`.
+
+:::scene 300 Procurar uma letra
+text l 65 70 texto
+tag a 150 70 c :dark
+tag b 220 70 a :dark
+tag c 290 70 s :dark
+tag d 360 70 a :dark
+text l2 65 140 busca
+tag p 150 140 s :blue
+tag -p2 220 140 s :blue
+tag -p3 290 140 s :blue
+tag -p4 360 140 s :blue
+text -l3 65 210 igual
+tag -r1 150 210 0 :ghost
+tag -r2 220 210 0 :ghost
+tag -r3 290 210 1 :green
+tag -r4 360 210 0 :ghost
+text -n 240 270 achou na posição 2
+step Repita o que você procura | `@splat` copia a letra para todas as posições.
+  show p2 p3 p4
+step Compare tudo de uma vez | Uma instrução. A resposta é um sim ou não para cada posição.
+  show l3 r1 r2 r3 r4
+step Houve algum sim? | Quase sempre não, e o laço segue para o próximo pedaço. Só quando há um é preciso saber onde.
+  show n
+:::
+<<<
+:::code findOne;findMany
+:::
+---
+:::run
+findOne("one line\nend", '\n')
+findMany("a line that is long enough to go past one whole register\nend", '\n')
+findMany("no break", '\n')
+:::
+:::read
+@Vector(lanes, u8) | `lanes` bytes num valor só. Soma, comparação e as outras contas valem para todos.
+suggestVectorLength | Quantos cabem no registrador do processador de destino. No computador das medidas abaixo são 32.
+text[index..][0..lanes].* | Copia um pedaço de tamanho conhecido para o registrador.
+@reduce(.Or, equal) | Junta todas as respostas em uma: algum foi sim?
+a última linha | Sobra um resto menor que o registrador. Ele vai pelo caminho simples. Esquecê-lo é o erro mais comum.
+:::
+>>>
+
+## Quanto ganha
+<<<
+:::file bench.zig
+:::
+---
+:::read
+findOne, 1 MiB de texto | 147 µs
+findMany | 9 µs
+std.mem.findScalar, da biblioteca | 9 a 10 µs
+sumPlain, um milhão de números | 105 µs
+sumByHand | 66 µs
+:::
+Medido num Intel i5-12400F, com `-O ReleaseFast`.
+A busca ficou dezesseis vezes mais rápida. A soma, menos de duas. O limite mais provável é outro: quatro milhões de bytes não cabem na parte mais rápida do cache, e a conta espera os números chegarem.
+E a biblioteca já faz o mesmo que o nosso `findMany`. Procure nela antes de escrever o seu.
+>>>
+
+## O compilador não faz isso sozinho?
+<<<
+:::code sumPlain;sumByHand
+:::
+---
+:::run
+sumPlain(&.{ 7, 3, 9 })
+sumByHand(&.{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 })
+:::
+:::read
+@Vector(8, u64) | Oito somas andando juntas. No fim, `@reduce(.Add, ...)` soma as oito.
+sumPlain(resto) | Os que sobram, um por um.
+:::
+>>>
+Às vezes faz. Não conte com isso sem olhar. Para ver o que virou instrução, peça o assembly:
+:::read
+zig build-obj -O ReleaseFast -fno-emit-bin -femit-asm=saida.s arquivo.zig | Escreve as instruções num arquivo de texto.
+cmp byte ptr [rdi + rax], 10 | De `findOne`: compara um byte com 10, que é o `\n`.
+vpcmpeqb ymm2, ymm1, ymm0 | De `findMany`: compara 32 bytes de uma vez. `ymm` é um registrador de 32 bytes.
+add r8, rax | De `sumPlain`: uma soma comum. O laço foi desenrolado de oito em oito, mas cada número ainda vai sozinho.
+:::
+Só funções com `export`, ou usadas por uma delas, aparecem no arquivo.
+
+## Sem if
+<<<
+:::code limit
+:::
+---
+:::run
+limit(.{ -5, 20, 130, 99 }, 0, 100)
+const sizes: @Vector(4, u32) = .{ 3, 8, 1, 9 };
+ const limits: @Vector(4, u32) = @splat(5);
+ @select(u32, sizes > limits, limits, sizes)
+:::
+:::read
+@min, @max | Funcionam em cada posição.
+@select(T, condição, sim, não) | Escolhe posição por posição. Calcula os dois lados e fica com um.
+:::
+>>>
+As posições andam juntas, então não há como uma entrar no `if` e a outra não. Troque o desvio por uma conta.
+
+## O resto é onde mora o erro
+<<<
+:::code "the fast way agrees with the simple one"
+:::
+---
+:::run
+$ zig test episode43.zig
+:::
+>>>
+Vinte mil pedaços de texto, de todos os tamanhos e começando em qualquer lugar. A versão simples serve de gabarito.

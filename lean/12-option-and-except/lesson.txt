@@ -1,6 +1,6 @@
-# A falha também é um valor
-topic: Option e Except
-> `Option` diz que pode não haver resposta. `Except` diz também o motivo. Fazem o papel do `nil` e do mapa de erro do Clojure, com uma diferença: o compilador não deixa esquecer de conferir.
+# Failure is a value too
+topic: Option and Except
+> `Option` says that there may be no answer. `Except` also says why. The type warns the caller, and the compiler does not let you forget to check.
 
 :::scene 250 `totalOf "cake" 2`
 cube find 110 110 findPrice
@@ -10,13 +10,13 @@ arrow b 370,110 400,110
 tag name 110 25 "coffee" :blue
 tag end 440 110 ? :dark
 text note 240 215 some 1250
-step Com `"coffee"`, há preço | `findPrice` devolve `some 1250`, e o valor segue.
+step With `"coffee"`, there is a price | `findPrice` returns `some 1250`, and the value goes on.
   find :blue
-step O próximo passo usa o valor | 1250 vezes 2.
+step The next step uses the value | 1250 times 2.
   mul :blue
   . end = 2500
   . note = some 2500
-step Com `"cake"`, para ali | `findPrice` devolve `none`. O segundo passo nem roda, e a resposta é `none`.
+step With `"cake"`, it stops there | `findPrice` returns `none`. The second step does not even run, and the answer is `none`.
   name = "cake"
   find :red
   mul :ghost
@@ -35,11 +35,11 @@ step Com `"cake"`, para ali | `findPrice` devolve `none`. O segundo passo nem ro
 :::
 >>>
 :::read
-let price ← findPrice name | Se houver valor, dá nome a ele. Se não, termina com `none`.
-return x | Responde com `x` dentro de `some`. Digite `\l` para a seta.
+let price ← findPrice name | If there is a value, gives it a name. If not, ends with `none`.
+return x | Answers with `x` inside `some`. Type `\l` for the arrow.
 :::
 
-## Com o motivo
+## With the reason
 <<<
 :::code Problem;parseQuantity
 :::
@@ -54,27 +54,27 @@ return x | Responde com `x` dentro de `some`. Digite `\l` para a seta.
 :::
 >>>
 :::read
-Except Problem Nat | Ou um `Nat`, ou um `Problem`. O erro vem primeiro.
-throw (.outOfRange value) | Termina aqui, com este motivo. Não é exceção: é um valor de retorno.
-let some value := ... | Se vier `none`, faz o que está depois da barra, aqui o `throw`.
+Except Problem Nat | Either a `Nat`, or a `Problem`. The error comes first.
+throw (.outOfRange value) | Ends here, with this reason. It is not an exception: it is a return value.
+let some value := ... | If `none` comes, does what is after the bar, here the `throw`.
 :::
 
-## Muitos itens de uma vez
+## Many items at once
 :::scene 220 `["1", "x", "3"].mapM parseQuantity`
 tag a 90 60 "1"
 tag b 240 60 "x"
 tag c 390 60 "3"
 text -ra 90 130 1
-text -rb 240 130 erro
-text r 240 185 juntando...
-step O primeiro passa | Vira o número 1.
+text -rb 240 130 error
+text r 240 185 joining...
+step The first one passes | It becomes the number 1.
   a :green
   . show ra
-step O segundo falha | A lista inteira vira um erro, com o motivo do primeiro que falhou.
+step The second one fails | The whole list becomes an error, with the reason of the first one that failed.
   b :red
   . show rb
   . r = notANumber "x"
-step O terceiro nem é visto | Para juntar todos os erros, use outra estratégia, como a do episódio 19 de Clojure.
+step The third one is not even seen | To gather all the errors, check each field on its own and join the answers at the end.
   c :ghost
 :::
 :::run
@@ -83,19 +83,19 @@ step O terceiro nem é visto | Para juntar todos os erros, use outra estratégia
 #eval ["1", "x", "3"].filterMap String.toNat?
 :::
 
-## Usar o resultado
+## Using the result
 :::ways
-Com valor padrão | Para `Option`. | - | #eval (findPrice "cake").getD 0
-Tentar outro | O segundo só é calculado se o primeiro faltar. | - | #eval findPrice "cake" <|> findPrice "tea"
-Mudar o de dentro | A ausência continua ausência. | - | #eval (findPrice "tea").map (· + 100)
-Perguntar | Só se o valor não interessa. | - | #eval (findPrice "tea").isSome
+With a default value | For `Option`. | - | #eval (findPrice "cake").getD 0
+Try another one | The second is computed only if the first is missing. | - | #eval findPrice "cake" <|> findPrice "tea"
+Change what is inside | The absence is still an absence. | - | #eval (findPrice "tea").map (· + 100)
+Ask | Only if the value does not matter. | - | #eval (findPrice "tea").isSome
 :::
-Para tratar os dois casos com calma, use `match`. É o jeito mais claro quando cada lado faz uma coisa diferente:
+To handle both cases calmly, use `match`. It is the clearest way when each side does something different:
 :::run
 #eval match findPrice "tea" with
   | some price => s!"costs {price}"
   | none => "not for sale"
 :::
 
-## Terceira opção: provar que não falha
-`Option` empurra a dúvida para quem chama. Em Lean existe outra saída: exigir a prova como argumento, e a falha deixa de ser possível. É o que `stock[1]` faz no episódio 05, e o episódio 27 mostra como fazer nas suas funções.
+## A third option: prove that it does not fail
+`Option` pushes the doubt to the caller. Lean has another way out: demand the proof as an argument, and failing is no longer possible. This is what `stock[1]` does in episode 05, and episode 27 shows how to do it in your own functions.

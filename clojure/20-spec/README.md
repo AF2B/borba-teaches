@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Confira na entrada, confie depois
+# Check at the door, trust afterwards
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-20)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-20)
 
-Sem tipos declarados, quem garante que o dado de fora tem a forma certa? Você descreve a forma com `clojure.spec` e confere uma vez, na porta. Daí para dentro, o código confia.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-20)
 
-`episode20.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Without declared types, who guarantees that the data from outside has the right shape? You describe the shape with `clojure.spec` and check it once, at the door. From there on, the code trusts it.
+
+`episode20.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

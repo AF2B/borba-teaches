@@ -157,7 +157,7 @@ test "the queue loses nothing" {
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
-    std.debug.print("soma: {d}\n", .{try sumThrough(io, 100)});
-    std.debug.print("caixas: {d}\n", .{try moveBothWays(io, 2000)});
-    std.debug.print("no máximo três juntos: {any}\n", .{try mostInside(io, 12, 3) <= 3});
+    std.debug.print("sum: {d}\n", .{try sumThrough(io, 100)});
+    std.debug.print("boxes: {d}\n", .{try moveBothWays(io, 2000)});
+    std.debug.print("at most three together: {any}\n", .{try mostInside(io, 12, 3) <= 3});
 }

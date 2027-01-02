@@ -1,78 +1,78 @@
-# Um banco de dados de verdade
-topic: Banco chave-valor
-> O projeto que fecha o bloco. Um banco que guarda chaves e valores num arquivo, responde depressa, e abre com tudo no lugar mesmo que a energia tenha caído no meio de uma gravação.
+# A real database
+topic: Key-value store
+> The project that closes this part. A store that keeps keys and values in a file, answers fast, and opens with everything in place even if the power went out in the middle of a write.
 
-:::scene 350 Só se escreve no fim
-frame f1 20 30 440 90 memória
-tag -k1 150 80 gato :blue
-tag -k2 240 80 pato :blue
+:::scene 350 You only write at the end
+frame f1 20 30 440 90 memory
+tag -k1 150 80 lion :blue
+tag -k2 240 80 crow :blue
 frame f2 20 190 440 90 data.log
-tag -r1 150 232 miau :dark
-tag -r2 240 232 quac :dark
-tag -r3 350 232 ronrom :dark
+tag -r1 150 232 roar :dark
+tag -r2 240 232 caws :dark
+tag -r3 350 232 rumble :dark
 arrow -p1 150,100 150,211
 arrow -p2 240,100 240,211
 arrow -p3 350,100 350,211
-step gato diz miau | O valor vai para o fim do arquivo. A memória guarda só onde ele está.
+step `lion` says `roar` | The value goes to the end of the file. The memory keeps only where it is.
   show r1
   . show k1 p1
-step pato diz quac | Mais um no fim. Nada do que já foi escrito é tocado.
+step `crow` says `caws` | One more at the end. Nothing that was already written is touched.
   show r2
   . show k2 p2
-step gato agora diz ronrom | O antigo continua lá, mas ninguém mais aponta para ele.
+step `lion` now says `rumble` | The old one is still there, but nobody points to it any more.
   hide p1
   . show r3
   . k1 @ 350 80
   . show p3
   . r1 :ghost
-step Ler é um salto só | A memória diz o lugar. Uma leitura no disco traz o valor.
+step Reading is a single jump | The memory says the place. One read from the disk brings the value.
   . r3 :green
 :::
-Esse desenho tem nome: Bitcask, descrito em 2010 por Justin Sheehy e David Smith. Foi usado no banco Riak.
+This design has a name: Bitcask, described in 2010 by Justin Sheehy and David Smith. It was used in the Riak database.
 
-## 1. O registro
+## 1. The record
 <<<
 :::file record.zig
 :::
 ---
-É o do episódio 47, com uma novidade: um registro pode dizer que a chave foi removida. Num arquivo em que só se acrescenta, apagar também é escrever.
+It is the one from episode 47, with something new: a record can say that the key was removed. In a file where you only add, deleting is writing too.
 :::read
-value: ?[]const u8 | `null` quer dizer removida. Um valor vazio é outra coisa, e continua existindo.
-longest_key, longest_value | Um tamanho maior que isso é recusado, mesmo que a soma confira.
+value: ?[]const u8 | `null` means removed. An empty value is something else, and still exists.
+longest_key, longest_value | A length larger than this is refused, even if the checksum is right.
 :::
 >>>
 
-## 2. Gravar
+## 2. Storing
 <<<
 :::code put;append;remove
 :::
 ---
 :::read
-reserve | Pede a memória antes de tocar no disco: episódio 46.
-file.sync | Quando `put` volta sem erro, o valor está no disco: episódio 48.
-uncertain | Se a escrita ou o `sync` falhou, não se sabe o que ficou gravado. O banco para de aceitar mudanças até ser aberto de novo.
+reserve | Asks for the memory before touching the disk: episode 46.
+file.sync | When `put` returns without an error, the value is on the disk: episode 48.
+uncertain | If the write or the `sync` failed, nobody knows what was stored. The store stops accepting changes until it is opened again.
 :::
-Um erro em `put` não quer dizer “não gravou”. Quer dizer “não sei”. Ao reabrir, a mudança está lá inteira, ou não está.
+An error in `put` does not mean “it was not stored”. It means “I do not know”. When you open it again, the change is either there, whole, or not there.
 >>>
 
-## 3. Abrir depois do desastre
-:::scene 300 O fim do arquivo pode estar quebrado
+## 3. Opening after the disaster
+:::scene 300 The end of the file may be broken
 pipe p 30,90 450,90
-tag a 100 90 miau :green
-tag b 220 90 quac :green
-tag c 360 90 ronr :red
-text n 240 180 o último registro não terminou
-step Lê do começo | Cada registro inteiro e certo diz onde está a sua chave.
-step O último está pela metade | A energia caiu durante aquela gravação. O `put` nunca chegou a dizer que deu certo.
-  . n = corta aqui
-step Corta a sobra e segue | O próximo registro entra no lugar dela.
+tag a 100 90 roar :green
+tag b 220 90 caws :green
+tag c 360 90 rumb :red
+text n 240 180 the last record did not finish
+step It reads from the start | Each record that is whole and right says where its key is.
+step The last one is half done | The power went out during that write. The `put` never got to say that it worked.
+  . n = cut here
+step It cuts what is left and goes on | The next record goes in its place.
   hide c
-  . n = pronto para usar
-step Mas, se há algo bom depois do estrago | Não foi queda de energia, que só estraga o fim. O banco se recusa a abrir, e não toca no arquivo.
+  . n = ready to use
+step But, if there is something good after the damage | It was not a power cut, which damages only the end. The store refuses to open, and does not touch the file.
   show c
   . c = ???
   . b :red
-  . c = vaca :green
+  . c = fish :green
   . n = error.Damaged
 :::
 <<<
@@ -80,44 +80,44 @@ step Mas, se há algo bom depois do estrago | Não foi queda de energia, que só
 :::
 ---
 :::read
-.lock = .exclusive | Dois programas gravando no mesmo arquivo o destruiriam. O segundo recebe `error.WouldBlock`.
-.record | Inteiro e certo. Anota o lugar e anda.
-.incomplete | Busca mais bytes. Se acabaram, é o fim.
-.corrupted | Procura um registro bom mais adiante, para saber se é o fim estragado ou algo pior.
+.lock = .exclusive | Two programs writing to the same file would destroy it. The second one gets `error.WouldBlock`.
+.record | Whole and right. Note the place and move on.
+.incomplete | Fetch more bytes. If there are no more, it is the end.
+.corrupted | Look for a good record further ahead, to know whether it is the damaged end or something worse.
 :::
-Cortar sempre seria mais simples, e apagaria dados bons em silêncio.
+Always cutting would be simpler, and would silently delete good data.
 >>>
 
-## 4. Ler
+## 4. Reading
 <<<
 :::code get;load
 :::
 ---
-Cada leitura confere a soma outra vez. Um disco pode estragar um dado que foi gravado certo. Melhor um erro do que um valor errado.
+Each read checks the sum again. A disk can damage data that was stored right. An error is better than a wrong value.
 :::run
 var words: std.array_hash_map.String(Place) = .empty;
  defer words.deinit(gpa);
- try words.put(gpa, "gato", .{ .offset = 44, .size = 24 });
- words.get("gato")
+ try words.put(gpa, "lion", .{ .offset = 44, .size = 24 });
+ words.get("lion")
 $ zig run episode49.zig
 :::
 >>>
-O programa grava três registros, corta os últimos três bytes do arquivo e abre de novo. O `ronrom` não tinha terminado, então o gato volta a dizer `miau`.
+The program stores three records, cuts the last three bytes of the file and opens it again. The `rumble` had not finished, so the lion says `roar` again.
 
-## 5. Jogar fora o que não serve mais
+## 5. Throwing away what is no longer needed
 <<<
 :::code compact
 :::
 ---
 :::read
-createFileAtomic | Um arquivo novo, ao lado, só com o que ainda vale.
-offsets | Os lugares novos só passam a valer depois da troca. Se algo falhar antes, o banco continua como estava.
-folder.sync | Sem isso, a troca poderia se perder.
+createFileAtomic | A new file, beside it, only with what still counts.
+offsets | The new places start to count only after the swap. If something fails before that, the store stays as it was.
+folder.sync | Without this, the swap could get lost.
 :::
-O arquivo só cresce. De vez em quando, vale a pena escrever um novo sem os valores antigos.
+The file only grows. From time to time, it is worth writing a new one without the old values.
 >>>
 
-## 6. A prova
+## 6. The proof
 <<<
 :::code "cut the file at every byte";"damage every byte"
 :::
@@ -129,42 +129,42 @@ $ zig test episode49.zig
 :::
 >>>
 :::read
-Cortar em cada byte | O banco sempre abre, com tudo o que estava inteiro antes do corte.
-Estragar cada byte | Ou o banco recusa o arquivo, ou perde só o último registro. Nunca devolve um valor errado.
-Trezentas mudanças sorteadas | A cada uma, o banco e uma lista simples precisam concordar.
-Cada chamada ao disco falha | Ao gravar e ao compactar. Depois de reabrir, a mudança existe inteira ou não existe.
-Cada pedido de memória falha | Nada vaza.
+Cutting at each byte | The store always opens, with everything that was whole before the cut.
+Damaging each byte | Either the store refuses the file, or it loses only the last record. It never returns a wrong value.
+Three hundred random changes | After each one, the store and a simple list have to agree.
+Each call to the disk fails | While storing and while compacting. After opening again, the change exists whole or does not exist.
+Each memory request fails | Nothing leaks.
 :::
-O resto dos testes está em `tests.zig`, na pasta do episódio. E eles também foram testados: tiramos a conferência do estrago, a marca `uncertain` e o corte da sobra, e um deles ficou vermelho a cada vez. Trocar a ordem entre `replace` e `folder.sync` não deixa nenhum vermelho, porque nenhum teste corta a energia de verdade. Essa ordem vem do raciocínio do episódio 48.
+The rest of the tests are in `tests.zig`, in the folder of the episode. And they were tested too: we took out the check for damage, the `uncertain` mark and the cut of the leftover, and one of them turned red each time. Changing the order between `replace` and `folder.sync` turns none of them red, because no test really cuts the power. That order comes from the reasoning of episode 48.
 
-## 7. Usar
+## 7. Using it
 :::read
-zig run episode49.zig -- put gato miau | Cria a pasta `banco` e grava.
-zig run episode49.zig -- get gato | Mostra `miau`, mesmo depois de desligar o computador.
-zig run episode49.zig -- list | As chaves que existem.
-zig run episode49.zig -- compact | Escreve o arquivo de novo, sem sobras.
+zig run episode49.zig -- put lion roar | Creates the folder `database` and stores it.
+zig run episode49.zig -- get lion | Shows `roar`, even after you turn the computer off.
+zig run episode49.zig -- list | The keys that exist.
+zig run episode49.zig -- compact | Writes the file again, without leftovers.
 :::
 
-## O que ele não faz
+## What it does not do
 :::ways
-Chaves que não cabem na memória | Todas ficam lá, com o lugar de cada uma.
-Procurar por faixa | Um mapa hash não tem ordem. Para isso servem as árvores: episódio 34.
-Mudar duas chaves juntas | Cada `put` é independente. Juntar várias mudanças num registro só resolveria.
-Muitos escritores | Uma mudança por vez, e cada uma espera o disco.
+Keys that do not fit in memory | They all stay there, with the place of each one.
+Searching by range | A hash map has no order. Trees are for that: episode 34.
+Changing two keys together | Each `put` is independent. Joining several changes in a single record would solve it.
+Many writers | One change at a time, and each one waits for the disk.
 :::
 
-## De onde veio cada parte
+## Where each part came from
 :::read
-Mapa hash | Episódios 32 e 35.
-Ler e escrever arquivos | Episódios 21 e 22.
-Falhar em cada chamada | Episódio 46.
-Registro com soma | Episódio 47.
-Sync e troca de arquivos | Episódio 48.
+Hash map | Episodes 32 and 35.
+Reading and writing files | Episodes 21 and 22.
+Failing at each call | Episode 46.
+Record with a checksum | Episode 47.
+Sync and swapping files | Episode 48.
 :::
 
-## Para continuar sozinho
+## To go on by yourself
 :::read
-Fácil | Um comando `count`, que diz quantas chaves existem.
-Médio | Compactar sozinho, quando mais da metade do arquivo for sobra.
-Difícil | Um `sync` para vários `put` de threads diferentes. Dica: uma thread espera o disco, e as outras esperam por ela.
+Easy | A command `count`, which says how many keys exist.
+Medium | Compacting by itself, when more than half of the file is leftover.
+Hard | One `sync` for several `put` from different threads. Hint: one thread waits for the disk, and the others wait for it.
 :::

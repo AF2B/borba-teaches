@@ -1,20 +1,20 @@
-# Um tipo como argumento
-topic: Genéricos
-> Não há linguagem à parte para genéricos em Zig. Há funções, e um tipo é um valor que elas podem receber e devolver durante a compilação.
+# A type as an argument
+topic: Generics
+> Zig has no separate language for generics. It has functions, and a type is a value that they can receive and return while compiling.
 
-:::scene 320 Uma função, duas versões
+:::scene 320 One function, two versions
 cube f 110 160 T | larger
 tag -a 110 50 u32 :blue
 tag -b 110 290 f64 :green
-tag -x 350 90 larger com u32 :blue
-tag -y 350 225 larger com f64 :green
+tag -x 350 90 larger with u32 :blue
+tag -y 350 225 larger with f64 :green
 arrow -p 170,140 240,105
 arrow -q 170,180 240,212
-step Uma função com um buraco | `T` é um tipo que só quem chama conhece.
-step `larger(u32, 3, 8)` | O compilador escreve uma versão para `u32`.
+step A function with a gap | `T` is a type that only the caller knows.
+step `larger(u32, 3, 8)` | The compiler writes a version for `u32`.
   show a
   . show p x
-step `larger(f64, 2.5, 1.5)` | E outra para `f64`. Cada versão é tão rápida quanto uma escrita à mão.
+step `larger(f64, 2.5, 1.5)` | And another for `f64`. Each version is as fast as one written by hand.
   show b
   . show q y
 :::
@@ -28,10 +28,10 @@ larger(f64, 2.5, 1.5)
 !larger(bool, true, false)
 :::
 >>>
-O erro aparece dentro da função, na linha que tentou comparar. A função não tinha dito o que exige de `T`. Mais abaixo, um jeito de dizer.
+The error shows up inside the function, on the line that tried to compare. The function had not said what it demands of `T`. Further down there is a way to say it.
 
-## Uma função que devolve um tipo
-`std.ArrayList(u32)` é isto: uma chamada de função, com `u32` como argumento, que responde um tipo.
+## A function that returns a type
+`std.ArrayList(u32)` is this: a function call, with `u32` as the argument, that answers a type.
 <<<
 :::code Stack
 :::
@@ -39,43 +39,43 @@ O erro aparece dentro da função, na linha que tentou comparar. A função não
 :::run
 var words: Stack([]const u8) = .{};
  defer words.deinit(gpa);
- try words.push(gpa, "um");
- try words.push(gpa, "dois");
+ try words.push(gpa, "one");
+ try words.push(gpa, "two");
  .{ words.pop(), words.pop(), words.pop() }
 :::
 >>>
 :::read
-fn Stack | Função que devolve tipo começa com maiúscula, como os tipos.
-return struct { ... } | O tipo nasce aqui, com `T` já preenchido.
-@This() | “O tipo em que estou.” Ele ainda não tem nome, então se chama assim.
-Stack(u8) == Stack(u8) | É verdade: a mesma chamada dá o mesmo tipo.
+fn Stack | A function that returns a type starts with a capital letter, like types.
+return struct { ... } | The type is born here, with `T` already filled in.
+@This() | “The type I am in.” It has no name yet, so this is what you call it.
+Stack(u8) == Stack(u8) | This is true: the same call gives the same type.
 :::
 :::run
 Stack(u8) == Stack(u8)
 Stack(u8) == Stack(u16)
 :::
 
-## Formas de aceitar qualquer tipo
+## Ways to accept any type
 :::ways
-O tipo primeiro | `comptime T: type`. Quem lê a chamada vê o tipo. | larger | larger(i8, -1, 1)
-Um tipo com vários buracos | Cada um com seu nome. | Pair | Pair(u8, bool){ .first = 7, .second = true }
-Descobrir pelo valor | `anytype` aceita tudo, e `@TypeOf` diz o que veio. Use só quando o tipo não dá para escrever. | double | .{ double(@as(i8, -4)), double(1.5) }
+The type first | `comptime T: type`. Whoever reads the call sees the type. | larger | larger(i8, -1, 1)
+A type with several gaps | Each one with its own name. | Pair | Pair(u8, bool){ .first = 7, .second = true }
+Finding it from the value | `anytype` accepts everything, and `@TypeOf` says what came. Use it only when you cannot write the type. | double | .{ double(@as(i8, -4)), double(1.5) }
 :::
 
-## Perguntar sobre um tipo
-:::scene 250 `@typeInfo` abre o tipo
-cube t 100 120 Settings | tipo :dark
+## Asking about a type
+:::scene 250 `@typeInfo` opens the type
+cube t 100 120 Settings | type :dark
 arrow go 160,120 222,120
 frame i 235 45 220 150 @typeInfo
 tag -a 300 90 port :blue
 tag -b 395 90 u16 :ghost
 tag -c 300 150 name :blue
-tag -d 395 150 texto :ghost
-step Um tipo fechado | Na execução, os nomes dos campos já não existem.
-step Na compilação, dá para olhar dentro | `@typeInfo` devolve uma union marcada que descreve o tipo.
+tag -d 395 150 text :ghost
+step A closed type | When the program runs, the names of the fields no longer exist.
+step While compiling, you can look inside | `@typeInfo` returns a tagged union that describes the type.
   show a b
   show c d
-step E usar o que achou | `@field(value, "port")` chega no campo pelo nome.
+step And use what you found | `@field(value, "port")` gets to the field by its name.
   a :green
   . c :green
 :::
@@ -90,9 +90,9 @@ showFields(Settings{});
 @hasField(Settings, "host")
 :::
 >>>
-O `inline for` é necessário porque cada campo pode ter um tipo diferente, e cada volta é compilada à parte. É assim que `{any}` mostra qualquer struct, e que um leitor de JSON preenche a sua.
+The `inline for` is necessary because each field can have a different type, and each round is compiled on its own. This is how `{any}` shows any struct, and how a JSON reader fills yours.
 
-## Dizer o que você espera
+## Saying what you expect
 <<<
 :::code sum
 :::
@@ -102,11 +102,11 @@ sum(u32, &.{ 1, 2, 3 })
 !sum(f64, &.{ 1.5, 2.5 })
 :::
 >>>
-Com `@compileError`, a mensagem fala do problema, e não de uma linha interna que quem chamou nunca viu. O `comptime` na pergunta é o que faz a resposta sair na compilação: sem ele, o erro apareceria sempre, até com `u32`.
+With `@compileError`, the message talks about the problem, and not about an internal line that the caller has never seen. The `comptime` in the question is what makes the answer come while compiling: without it, the error would always show up, even with `u32`.
 
-## O preço
+## The price
 :::read
-Ganha | Nenhum custo ao rodar. Tudo se resolve antes.
-Paga | Uma versão para cada tipo usado deixa o programa maior e a compilação mais longa.
-Cuidado | Uma versão que ninguém pediu não é conferida. Teste com os tipos que você promete aceitar.
+You gain | No cost when the program runs. Everything is solved before that.
+You pay | One version for each type in use makes the program larger and the compilation longer.
+Watch out | A version that nobody asked for is not checked. Test with the types that you promise to accept.
 :::

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Cada byte no seu lugar
+# Each byte in its place
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-47)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-47)
 
-Texto é fácil de ler, mas ambíguo e gordo. Num formato binário, você decide o que cada byte quer dizer. Com uma soma de verificação, o arquivo ainda consegue dizer que foi estragado.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-47)
 
-`episode47.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Text is easy to read, but ambiguous and fat. In a binary format, you decide what each byte means. With a checksum, the file can even tell that it was damaged.
+
+`episode47.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

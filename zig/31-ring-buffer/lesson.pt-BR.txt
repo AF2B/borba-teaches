@@ -1,0 +1,136 @@
+# Uma fila que dá a volta
+topic: Fila circular
+> Numa fila, quem chegou primeiro sai primeiro. Fazer isso com uma lista comum custa caro: cada saída puxa todo mundo. A fila circular não move ninguém. Ela só anda com o começo.
+
+:::scene 300 O fim encontra o começo
+text l 70 60 places
+tag p0 90 110 a :dark
+tag p1 180 110 b :dark
+tag p2 270 110 c :dark
+tag p3 360 110 - :ghost
+text i0 90 145 0
+text i1 180 145 1
+text i2 270 145 2
+text i3 360 145 3
+tag f 90 205 first :blue
+arrow a0 90,186 90,160
+arrow -a1 180,186 180,160
+text n 240 265 len 3
+step Três na fila, quatro lugares | `first` diz onde está o mais antigo. `len` diz quantos há.
+step Sai um | O valor é lido, e `first` anda. Nada muda de lugar.
+  hide a0
+  . p0 = - :ghost
+  . f @ 180 205
+  . show a1
+  . n = len 2
+step Entra um | Vai para `first + len`, o lugar 3.
+  p3 = d :dark
+  . n = len 3
+step Entra outro, e dá a volta | O lugar seria o 4, que não existe. O resto de 4 por 4 é 0, e ele está livre.
+  p0 = e :blue
+  . n = len 4
+:::
+<<<
+:::code Ring
+:::
+---
+:::run
+var queue: Ring(u32, 3) = .empty;
+ try queue.push(7);
+ try queue.push(3);
+ queue.pop()
+var queue: Ring(u32, 2) = .empty;
+ try queue.push(7);
+ try queue.push(3);
+ queue.push(9)
+var queue: Ring(u32, 2) = .empty;
+ queue.pop()
+:::
+>>>
+:::read
+Ring(u32, 3) | O tamanho faz parte do tipo. A fila inteira cabe na pilha e nunca pede memória.
+(first + len) % capacity | O lugar do próximo. O resto da divisão faz a volta.
+pushAssumeCapacity | Para quem já sabe que cabe. Se a promessa for falsa, o programa para no modo debug.
+error{Full}!void | Uma fila com limite precisa dizer quando não cabe. Quem chama decide o que fazer.
+:::
+
+## Quanto custa com uma lista
+<<<
+:::code copiesToDrain
+:::
+---
+:::run
+copiesToDrain(gpa, 10)
+copiesToDrain(gpa, 1000)
+copiesToDrain(gpa, 2000)
+:::
+>>>
+O dobro de itens, o quádruplo de cópias. Na fila circular, esvaziar mil itens não copia ninguém: só lê cada um uma vez.
+
+## Encheu. E agora?
+Essa é a decisão mais importante de uma fila. Não existe resposta boa para todos os casos.
+:::ways
+Recusar | Quem chama fica sabendo e tenta depois. Bom para pedidos de fora. | - | var queue: Ring(u32, 1) = .empty; ⏎ try queue.push(7); ⏎ queue.push(3)
+Largar o mais antigo | Só interessa o que é recente, como as últimas mensagens de um registro. | - | var queue: Ring(u32, 2) = .empty; ⏎ for ([_]u32{ 7, 3, 9 }) |number| queue.pushOver(number); ⏎ queue.pop()
+Esperar | Quem produz dorme até abrir lugar. Precisa de mais de uma tarefa: episódio 37.
+Crescer | `std.Deque` pede um espaço maior. Se ninguém tirar, a memória acaba. | - | var queue: std.Deque(u32) = .empty; ⏎ defer queue.deinit(gpa); ⏎ try queue.pushBack(gpa, 7); ⏎ try queue.pushBack(gpa, 3); ⏎ try queue.pushFront(gpa, 9); ⏎ queue.popFront()
+:::
+
+## O mais perto primeiro
+:::scene 290 Uma onda no labirinto
+tag a 90 70 0 :blue
+tag b 180 70 - :ghost
+tag w 270 70 # :dark
+tag c 90 130 - :ghost
+tag w2 180 130 # :dark
+tag d 90 190 - :ghost
+tag e 180 190 - :ghost
+tag g 270 190 E :green
+text q 240 250 fila: 0
+step Começa por um lugar | Zero passos. Ele entra na fila.
+step Seus vizinhos entram | Todos a um passo.
+  b = 1 :blue
+  c = 1 :blue
+  . q = fila: 1 1
+step Depois os vizinhos deles | A fila garante: ninguém a dois passos é visto antes de alguém a um.
+  d = 2 :blue
+  . q = fila: 2
+step E assim por diante | Quando a saída aparece, o caminho até ela é o mais curto.
+  e = 3 :blue
+  . q = fila: 3
+  . g = 4 :green
+:::
+<<<
+:::code fewestSteps;maze
+:::
+---
+:::run
+fewestSteps(maze)
+fewestSteps(.{
+     "E...",
+     "....",
+     "....",
+     "....",
+ })
+fewestSteps(.{
+     ".#..",
+     "#...",
+     "....",
+     "...E",
+ })
+:::
+>>>
+:::read
+seen | Quem já entrou não entra de novo. Sem isso, o programa andaria em círculos.
+-% | Zero menos um dá a volta e vira um número enorme, que não cabe no mapa. Uma comparação só cuida dos dois lados.
+null | A fila acabou e a saída não apareceu. Não há caminho.
+:::
+Trocando a fila por uma pilha, o programa ainda acharia a saída, mas não pelo caminho mais curto.
+
+## Conferir a volta
+:::code "the oldest item leaves first, also after the end of the array"
+:::
+:::run
+$ zig test episode31.zig
+:::
+O erro clássico aqui só aparece depois que o começo passa do fim do array. Por isso o teste dá várias voltas.

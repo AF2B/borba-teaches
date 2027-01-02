@@ -1,26 +1,26 @@
-# Repetir e saber parar
-topic: Laços
-> Zig tem dois laços. O `for` anda por algo que já tem tamanho. O `while` repete enquanto uma condição vale. Os dois podem devolver um valor.
+# Repeat, and know when to stop
+topic: Loops
+> Zig has two loops. `for` walks over something that already has a size. `while` repeats as long as a condition holds. Both can return a value.
 
-:::scene 290 `for` entrega um de cada vez
+:::scene 290 `for` hands over one at a time
 tag a 80 50 7 :dark
 tag b 150 50 3 :dark
 tag c 220 50 9 :dark
 tag d 290 50 5 :dark
 cube sum 240 180 0 | sum
-step A soma começa em 0 | A lista tem quatro números. O `for` já sabe disso.
-step Pega o primeiro | `number` vale 7 nesta volta. A soma vira 7.
+step The sum starts at 0 | The list has four numbers. `for` already knows that.
+step It takes the first | `number` is 7 in this round. The sum becomes 7.
   a :blue
   . sum = 7
-step Depois o segundo | O nome é o mesmo, o valor é outro.
+step Then the second | The name is the same, the value is another.
   a :ghost
   b :blue
   . sum = 10
-step E os outros | Cada volta soma mais um.
+step And the others | Each round adds one more.
   b :ghost
   c :blue
   . sum = 19
-step Acabou a lista | O laço termina sozinho. Não há índice para errar.
+step The list is over | The loop ends by itself. There is no index to get wrong.
   c :ghost
   d :blue
   . sum = 24 :green
@@ -36,13 +36,13 @@ for ("abc") |letter| std.debug.print("{c}.", .{letter});
 :::
 >>>
 :::read
-(numbers) | O que percorrer.
-|number| | O nome de cada item, uma volta por vez. É `const`.
-0..3 | Uma faixa: 0, 1, 2. O fim fica de fora.
-&scores | “O endereço da lista.” Episódios 08 e 09.
+(numbers) | What to walk over.
+|number| | The name of each item, one round at a time. It is a `const`.
+0..3 | A range: 0, 1, 2. The end stays out.
+&scores | “The address of the list.” Episodes 08 and 09.
 :::
 
-## Andar por vários ao mesmo tempo
+## Walking over several at once
 <<<
 :::code showScores
 :::
@@ -54,25 +54,25 @@ showScores();
  }
 :::
 >>>
-`1..` é uma faixa sem fim: acompanha a lista e serve de contador. As listas precisam ter o mesmo tamanho, e isso é conferido.
+`1..` is a range without an end: it goes along with the list and works as a counter. The lists must have the same length, and this is checked.
 
-## while: enquanto valer
-:::scene 275 O teste vem antes de cada volta
-cube t 110 105 number <= 3 | teste
-cube w 370 105 sum += 1 | corpo
+## while: as long as it holds
+:::scene 275 The test comes before each round
+cube t 110 105 number <= 3 | test
+cube w 370 105 sum += 1 | body
 arrow go 196,80 302,80
 arrow back 302,130 196,130
 text -inc 240 215 number += 1
 tag -end 240 252 sum = 6 :green
-step A condição vale? | `number` é 1. Entra.
+step Does the condition hold? | `number` is 1. In it goes.
   t :blue
-step Faz o corpo | Soma o número atual.
+step It runs the body | It adds the current number.
   w :blue
   . t :white
-step Anda | A parte depois dos dois-pontos roda no fim de cada volta, mesmo com `continue`.
+step It moves on | The part after the colon runs at the end of each round, even with `continue`.
   show inc
   . w = sum += 2 :white
-step Até não valer mais | Com `number` em 4, o laço acaba. A soma deu 6.
+step Until it no longer holds | With `number` at 4, the loop is over. The sum is 6.
   t :red
   . show end
 :::
@@ -87,7 +87,7 @@ sumUpTo(0)
 :::
 >>>
 
-## Pular e sair
+## Skipping and leaving
 <<<
 :::code sumEven;contains
 :::
@@ -99,18 +99,18 @@ contains(&scores, 8)
 :::
 >>>
 :::read
-continue | Pula para a próxima volta.
-break | Sai do laço.
-break true | Sai e diz qual é o valor do laço.
-else | Roda quando o laço chega ao fim sem `break`. É a resposta de “não achei”.
+continue | Skips to the next round.
+break | Leaves the loop.
+break true | Leaves and says what the value of the loop is.
+else | Runs when the loop gets to the end without a `break`. It is the answer for “not found”.
 :::
 
-## Formas de repetir
+## Ways to repeat
 :::ways
-`for` numa lista | O mais comum. | sumAll
-`for` com contador | Junte uma faixa. | showScores
-`while` com passo | Quando o fim não é uma lista. | sumUpTo
-Laço com nome | `break :outer` sai dos dois de uma vez. | findFactors | .{ findFactors(21), findFactors(23) }
-Recursão | A função chama ela mesma. Cada chamada ocupa um pedaço da pilha, então prefira o laço. | factorial | factorial(20)
-`switch` que se repete | `continue :state` escolhe o caso de novo. Serve para máquina de estados. Episódio 12. | - | state: switch (@as(u8, 3)) { 0 => "fim", else => |n| continue :state n - 1 }
+`for` over a list | The most common one. | sumAll
+`for` with a counter | Add a range. | showScores
+`while` with a step | When the end is not a list. | sumUpTo
+Named loop | `break :outer` leaves both at once. | findFactors | .{ findFactors(21), findFactors(23) }
+Recursion | The function calls itself. Each call takes a piece of the stack, so prefer the loop. | factorial | factorial(20)
+`switch` that repeats | `continue :state` chooses the case again. It is good for state machines. Episode 12. | - | state: switch (@as(u8, 3)) { 0 => "end", else => |n| continue :state n - 1 }
 :::

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Um programa inteiro, com tudo o que você aprendeu
+# A whole program, with everything you learned
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-30)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-30)
 
-Ler um arquivo de pedidos, recusar as linhas ruins com motivo, somar por cliente e conferir que nenhum centavo sumiu.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-30)
 
-`episode30.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Read a file of orders, refuse the bad lines with a reason, add by customer and check that no cent disappeared.
+
+`episode30.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

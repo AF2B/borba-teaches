@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Desenhe a forma e pegue as partes
+# Draw the shape and take the parts
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-07)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-07)
 
-Parece a desestruturação do Clojure, mas também escolhe o caminho pela forma. E esquecer um caso não compila. Essa mesma escrita vai servir para provar por casos.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-07)
 
-`Episode07.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A pattern takes the value apart and chooses the path by its shape, all on one line. And forgetting a case does not compile. This same way of writing will be used for proofs by cases.
+
+`Episode07.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

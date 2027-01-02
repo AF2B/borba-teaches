@@ -1,23 +1,23 @@
-# Provar sobre listas de qualquer tamanho
-topic: Indução em listas
-> Uma lista é vazia, ou é um item na frente de outra lista. Os mesmos dois casos servem para provar. No fim deste episódio, a versão rápida de uma função é trocada pela simples, com garantia.
+# Proofs about lists of any size
+topic: Induction on lists
+> A list is empty, or it is an item in front of another list. The same two cases work for proving. At the end of this episode, the simple version of a function is replaced by the fast one, with a guarantee.
 
 :::scene 260 `total (xs ++ ys)`
 frame a 20 60 200 80 xs
 tag x 70 105 5 :blue
-tag rest 155 105 resto :dark
+tag rest 155 105 rest :dark
 frame b 260 60 200 80 ys
 tag y 360 105 ... :dark
-text n 240 200 total de tudo
-step Duas listas juntas | Queremos: o total das duas é a soma dos totais.
-step Caso `nil` | Com `xs` vazia, sobra só `ys`. Zero mais o total dela.
+text n 240 200 total of all
+step Two lists together | We want: the total of both is the sum of the totals.
+step Case `nil` | With `xs` empty, only `ys` is left. Zero plus its total.
   x :ghost
   rest :ghost
   n = 0 + total ys
-step Caso `cons` | O 5 sai da soma. Para o resto, menor, o `ih` já garante.
+step Case `cons` | The 5 comes out of the sum. For the rest, which is smaller, the `ih` already guarantees it.
   x :blue
   rest :green
-  n = 5 + total resto + total ys :green
+  n = 5 + total rest + total ys :green
 :::
 <<<
 :::code total;total_append
@@ -33,10 +33,10 @@ example (xs ys : List Nat) : total (xs ++ ys) = total xs + total ys := by
     rw [ih, Nat.add_assoc]
 :::
 >>>
-É uma lei de *conservação*: dividir em partes e somar cada uma dá o mesmo total. Em Clojure, você testaria com duzentas listas sorteadas. Aqui vale para todas.
+It is a law of *conservation*: splitting into parts and adding each one gives the same total. In a test, you would check two hundred random lists. Here it holds for all of them.
 
-## Trocar a versão lenta pela rápida
-A versão simples espera na pilha. A versão com acumulador é um laço. Fazem o mesmo?
+## Changing the slow version for the fast one
+The simple version waits on the stack. The version with an accumulator is a loop. Do they do the same?
 <<<
 :::code totalFrom
 :::
@@ -44,7 +44,7 @@ A versão simples espera na pilha. A versão com acumulador é um laço. Fazem o
 :::code fast_is_right
 :::
 >>>
-Tentar provar `totalFrom 0 values = total values` direto por indução trava: o `ih` fala do acumulador zero, e no passo seguinte ele já não é zero.
+Trying to prove `totalFrom 0 values = total values` directly by induction gets stuck: the `ih` talks about the accumulator zero, and at the next step it is no longer zero.
 :::run
 !example (values : List Nat) : totalFrom 0 values = total values := by
   induction values with
@@ -53,18 +53,18 @@ Tentar provar `totalFrom 0 values = total values` direto por indução trava: o 
     simp only [totalFrom, total]
     rw [ih]
 :::
-:::scene 260 Prove algo mais forte
+:::scene 260 Prove something stronger
 tag weak 120 70 totalFrom 0 :red
-text w2 120 120 só o zero
+text w2 120 120 only zero
 tag -strong 350 70 totalFrom sum :green
-text -s2 350 120 qualquer começo
-text n 240 210 ih não serve
-step O enunciado fraco | Só fala do acumulador igual a zero. A segunda volta já começa com outro número.
-step O enunciado forte | Para *qualquer* `sum`, o resultado é `sum` mais o total.
+text -s2 350 120 any start
+text n 240 210 ih does not work
+step The weak statement | It talks only about the accumulator being zero. The second round already starts with another number.
+step The strong statement | For *any* `sum`, the result is `sum` plus the total.
   show strong
   . show s2
-  . n = ih serve em toda volta :green
-step O fraco vira um caso | Com `sum` igual a zero, sai o que se queria.
+  . n = ih works in every round :green
+step The weak one becomes a case | With `sum` equal to zero, you get what you wanted.
   weak :green
 :::
 <<<
@@ -72,14 +72,14 @@ step O fraco vira um caso | Com `sum` igual a zero, sai o que se queria.
 :::
 ---
 :::read
-generalizing sum | O `ih` passa a valer para todo `sum`, e não só para o atual.
-simp [..., ih] | Abre as definições e usa a hipótese.
+generalizing sum | The `ih` now holds for every `sum`, and not only for the current one.
+simp [..., ih] | Opens the definitions and uses the hypothesis.
 :::
 >>>
-Fortalecer o enunciado é o truque mais útil da indução. Ele aparece sempre que há um acumulador.
+Making the statement stronger is the most useful trick of induction. It shows up whenever there is an accumulator.
 
-## O que a biblioteca já provou
-Antes de provar algo sobre listas, procure. Quase sempre existe.
+## What the library has already proved
+Before you prove something about lists, search. It almost always exists.
 :::run
 #check @List.length_append
 #check @List.map_map
@@ -87,12 +87,12 @@ Antes de provar algo sobre listas, procure. Quase sempre existe.
 example (xs : List Nat) : (xs.map (· + 1)).length = xs.length := by simp
 example (f g : Nat → Nat) (xs : List Nat) : (xs.map f).map g = xs.map (g ∘ f) := by simp
 :::
-A última linha diz que dois `map` seguidos valem por um só, com as funções compostas. Em Clojure, é o que você espera do `map`. Aqui é um teorema.
+The last line says that two `map` in a row are worth a single one, with the functions composed. Many people count on this without checking. Here it is a theorem.
 
-## Os dois casos valem para qualquer tipo indutivo
+## The two cases work for any inductive type
 :::ways
-`Nat` | `zero` e `succ n ih`. | - | example (n : Nat) : n * 0 = 0 := by induction n <;> rfl
-`List` | `nil` e `cons first rest ih`. | - | example (xs : List Nat) : xs ++ [] = xs := by induction xs <;> simp
-`Bool` | Dois casos, sem `ih`: nenhum contém outro `Bool`. | - | example (b : Bool) : (!!b) = b := by cases b <;> rfl
+`Nat` | `zero` and `succ n ih`. | - | example (n : Nat) : n * 0 = 0 := by induction n <;> rfl
+`List` | `nil` and `cons first rest ih`. | - | example (xs : List Nat) : xs ++ [] = xs := by induction xs <;> simp
+`Bool` | Two cases, without `ih`: neither contains another `Bool`. | - | example (b : Bool) : (!!b) = b := by cases b <;> rfl
 :::
-Com um tipo seu é igual: um caso por construtor, e um `ih` para cada parte que é do mesmo tipo. Na árvore de expressões do episódio 11, `add` traria dois.
+With a type of your own it is the same: one case for each constructor, and one `ih` for each part that has the same type. In the expression tree of episode 11, `add` would bring two.

@@ -1,6 +1,6 @@
-# Desenhe o dado e pegue as partes
-topic: Desestruturação
-> Em vez de receber um mapa e ir buscar campo por campo, você escreve a forma dele no lugar do parâmetro. Os nomes já chegam prontos.
+# Draw the data and take the parts
+topic: Destructuring
+> Instead of receiving a map and fetching field by field, you write its shape in the place of the parameter. The names arrive ready.
 
 :::scene 290 `[{:keys [id total]}]`
 frame map 20 50 190 190 order
@@ -11,14 +11,14 @@ tag -id 340 85 id = 7 :blue
 tag -total 340 135 total = 2500 :blue
 arrow -x 148,85 284,85
 arrow -y 184,135 250,135
-text t 240 265 a função recebe o mapa
-step Chega um mapa inteiro | Com mais campos do que a função precisa.
-step `:keys` lista o que interessa | Cada nome procura a keyword igual a ele.
+text t 240 265 the function receives the map
+step A whole map arrives | With more fields than the function needs.
+step `:keys` lists what matters | Each name looks for the keyword equal to it.
   show x y
   t = :keys [id total]
-step Os nomes já existem no corpo | `id` vale 7 e `total` vale 2500. Ninguém escreveu `(:id order)`.
+step The names already exist in the body | `id` is 7 and `total` is 2500. Nobody wrote `(:id order)`.
   show id total
-step O resto é ignorado | Campo a mais não atrapalha. Por isso dá para acrescentar dados sem quebrar quem já usa.
+step The rest is ignored | An extra field does not get in the way. That is why you can add data without breaking whoever already uses it.
   c :ghost
 :::
 <<<
@@ -31,9 +31,9 @@ step O resto é ignorado | Campo a mais não atrapalha. Por isso dá para acresc
 (summary {:id 9})
 :::
 >>>
-Na última, faltou `:total`. Não é erro: o nome recebe `nil`, e `str` mostra nada. Quando a falta importa, confira na entrada.
+In the last one, `:total` was missing. It is not an error: the name gets `nil`, and `str` shows nothing. When the absence matters, check it at the entrance.
 
-## Vetor: pela posição
+## Vector: by position
 <<<
 :::code distance
 :::
@@ -44,7 +44,7 @@ Na última, faltou `:total`. Não é erro: o nome recebe `nil`, e `str` mostra n
 (let [[a b] [1]] [a b])
 :::
 >>>
-O `_` é o nome de costume para “não vou usar”. Posição que não existe também vira `nil`.
+The `_` is the usual name for “I will not use this”. A position that does not exist also becomes `nil`.
 <<<
 :::code first-and-others
 :::
@@ -55,41 +55,41 @@ O `_` é o nome de costume para “não vou usar”. Posição que não existe t
 :::
 >>>
 
-## Mapa: todas as opções
+## Map: all the options
 :::ways
-Mesmo nome da chave | O uso comum. | summary
-Outro nome | O nome novo vem na frente, a chave depois. | - | (let [{n :total} order] n)
-Dentro de outro mapa, com valor padrão | O desenho pode ter desenhos dentro. `:or` cobre a falta. | shipping-label | (shipping-label order)
-O mapa inteiro também | `:as` dá nome ao todo. | - | (let [{:keys [id] :as all} order] [id (count all)])
-Opções com nome na chamada | O `&` junta os pares num mapa. | resize | (resize "cat.png" :width 200)
-Chave com sobrenome | O sobrenome vai na keyword. | - | (let [{:order/keys [id]} #:order{:id 7}] id)
+Same name as the key | The common use. | summary
+Another name | The new name goes in front, and the key after it. | - | (let [{n :total} order] n)
+Inside another map, with a default value | The shape can have shapes inside. `:or` covers the absence. | shipping-label | (shipping-label order)
+The whole map too | `:as` gives a name to the whole. | - | (let [{:keys [id] :as all} order] [id (count all)])
+Named options in the call | The `&` gathers the pairs in a map. | resize | (resize "cat.png" :width 200)
+Key with a family name | The family name goes in the keyword. | - | (let [{:order/keys [id]} #:order{:id 7}] id)
 :::
 
-O `:or` só vale quando a chave *não existe*. Se ela existe e vale `nil`, o nome recebe `nil`.
+`:or` counts only when the key *does not exist*. If it exists and is `nil`, the name gets `nil`.
 
-## Onde funciona
-Em todo lugar que dá nome a um valor: parâmetros de `defn` e `fn`, `let`, `loop`, `for` e `doseq`.
+## Where it works
+Everywhere you give a name to a value: parameters of `defn` and `fn`, `let`, `loop`, `for` and `doseq`.
 :::run
 (for [[item amount] (:items order)] (str amount "x " item))
 (map (fn [[k v]] [v k]) {:a 1, :b 2})
 :::
 
-## Três parâmetros ou mais? Use um mapa
-:::scene 230 Qual é qual?
+## Three parameters or more? Use a map
+:::scene 230 Which one is which?
 tag call 240 50 (send "a" "b" "c") :dark
-text q 240 100 quem é o remetente?
+text q 240 100 who is the sender?
 tag -one 240 145 (send {:from "a" :to "b"}) :blue
-text -ok 240 195 cada valor diz o que é :green
-step Três textos seguidos | Trocar dois de lugar passa em silêncio, e o erro aparece longe.
+text -ok 240 195 each value says what it is :green
+step Three texts in a row | Swapping two of them goes by in silence, and the error shows up far away.
   q :red
-step Um mapa com nomes | A ordem deixa de importar, e quem lê a chamada entende.
+step A map with names | The order no longer matters, and whoever reads the call understands it.
   show one
   . show ok
 :::
 
-## Por baixo dos panos: é o `let` de sempre
-Não existe mágica quando o programa roda. Antes disso, o compilador troca o desenho por buscas comuns.
+## Under the hood: it is the same old `let`
+There is no magic when the program runs. Before that, the compiler changes the shape for ordinary lookups.
 :::run
 (destructure '[[a b] point])
 :::
-O nome estranho com números é inventado na hora, para não bater com os seus. O `nth` com `nil` no fim explica por que posição que falta não é erro.
+The strange name with numbers is invented on the spot, so that it does not clash with yours. The `nth` with `nil` at the end explains why a missing position is not an error.

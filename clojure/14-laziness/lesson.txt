@@ -1,6 +1,6 @@
-# Só o que alguém pediu é calculado
-topic: Preguiça
-> `map` não percorre nada quando você chama. Ele devolve uma promessa de sequência, e cada pedaço só nasce quando alguém olha. Por isso uma sequência pode nem ter fim.
+# Only what someone asked for is computed
+topic: Laziness
+> `map` walks over nothing when you call it. It returns the promise of a sequence, and each piece is born only when someone looks. That is why a sequence may not even have an end.
 
 :::scene 230 `(take 3 powers)`
 tag a 60 90 ? :ghost
@@ -10,17 +10,17 @@ tag d 360 90 ... :ghost
 arrow x 80,90 138,90
 arrow y 180,90 238,90
 arrow z 280,90 328,90
-text who 240 180 ninguém pediu ainda
-step A sequência sem fim é uma promessa | `powers` sabe produzir o próximo valor. Ainda não produziu.
-step Alguém pede o primeiro | Uma peça é calculada. A próxima continua como promessa.
-  who = pediram 1
+text who 240 180 nobody has asked yet
+step The endless sequence is a promise | `powers` knows how to produce the next value. It has not produced it yet.
+step Someone asks for the first | One piece is computed. The next one is still a promise.
+  who = asked for 1
   . a = 1 :blue
-step Pedem mais dois | Cada valor nasce do anterior, na hora.
-  who = pediram 3
+step They ask for two more | Each value is born from the one before, on the spot.
+  who = asked for 3
   b = 2 :blue
   . c = 4 :blue
-step E para | O resto nunca é calculado.
-  who = o resto não existe
+step And it stops | The rest is never computed.
+  who = the rest does not exist
 :::
 <<<
 :::code powers;first-above
@@ -31,10 +31,10 @@ step E para | O resto nunca é calculado.
 (first-above 1000)
 :::
 >>>
-Não digite só `powers` no REPL: ele tentaria mostrar todos, para sempre.
+Do not type only `powers` in the REPL: it would try to show them all, forever.
 
-## Ver acontecer
-`noisy-inc` imprime cada vez que roda. Assim dá para saber *quando*.
+## Seeing it happen
+`noisy-inc` prints each time it runs. This way you can know *when*.
 <<<
 :::code noisy-inc
 :::
@@ -45,38 +45,38 @@ Não digite só `powers` no REPL: ele tentaria mostrar todos, para sempre.
 (second later)
 :::
 >>>
-A definição não imprimiu nada. O primeiro pedido imprimiu os *três*, e o segundo nenhum. Por quê?
-:::scene 250 Trabalho em blocos
-frame block 30 50 300 90 bloco de até 32
+The definition printed nothing. The first request printed *all three*, and the second none. Why?
+:::scene 250 Work in blocks
+frame block 30 50 300 90 block of up to 32
 tag a 80 100 2 :ghost
 tag b 180 100 3 :ghost
 tag c 280 100 4 :ghost
-tag more 410 100 resto :ghost
-text t 240 200 pediram o primeiro
-step Pedir um calcula o bloco | Quando a origem é um vetor ou um `range`, o Clojure calcula até 32 itens de uma vez, para andar mais rápido.
+tag more 410 100 rest :ghost
+text t 240 200 asked for the first
+step Asking for one computes the block | When the source is a vector or a `range`, Clojure computes up to 32 items at once, to go faster.
   a :blue
   . b :blue
   . c :blue
-step O resultado fica guardado | O segundo pedido acha o valor pronto. A conta não se repete.
-  t = pediram o segundo
+step The result is kept | The second request finds the value ready. The sum is not repeated.
+  t = asked for the second
   b :green
-step O próximo bloco espera | Só é calculado se alguém chegar até ele.
-  t = ninguém chegou lá
+step The next block waits | It is computed only if someone gets to it.
+  t = nobody got there
 :::
-Conclusão prática: não conte com “calcula exatamente um por vez”. Conte com “pode calcular menos do que tudo”.
+The practical conclusion: do not count on “computes exactly one at a time”. Count on “may compute less than everything”.
 
-## Criar as suas
+## Creating your own
 :::ways
-Repetir uma função | Cada valor vem do anterior. | - | (take 5 (iterate inc 10))
-Números | Sem argumento, `range` não tem fim. | - | (take 3 (range))
-Girar uma coleção | Recomeça quando acaba. | - | (take 5 (cycle [:a :b]))
-Repetir um valor | Com ou sem quantidade. | - | (repeat 3 :x)
-Com `lazy-seq` | O corpo só roda quando alguém pede. A recursão não estoura a pilha. | fibonacci | (take 10 (fibonacci 0 1))
+Repeat a function | Each value comes from the one before. | - | (take 5 (iterate inc 10))
+Numbers | Without an argument, `range` has no end. | - | (take 3 (range))
+Go around a collection | It starts again when it is over. | - | (take 5 (cycle [:a :b]))
+Repeat a value | With or without a quantity. | - | (repeat 3 :x)
+With `lazy-seq` | The body runs only when someone asks. The recursion does not blow up the stack. | fibonacci | (take 10 (fibonacci 0 1))
 :::
 
-## O que a preguiça cobra
-### Efeito dentro de `map` pode não acontecer
-Se ninguém olhar o resultado, nada roda. Para *fazer* algo com cada item, use `run!` ou `doseq`.
+## What laziness charges
+### An effect inside `map` may not happen
+If nobody looks at the result, nothing runs. To *do* something with each item, use `run!` or `doseq`.
 <<<
 :::run
 (do (map println [1 2]) :done)
@@ -86,20 +86,20 @@ Se ninguém olhar o resultado, nada roda. Para *fazer* algo com cada item, use `
 (do (run! println [1 2]) :done)
 :::
 >>>
-### O erro aparece longe
-A falha só acontece quando alguém usa o valor.
+### The error shows up far away
+The failure happens only when someone uses the value.
 :::run
 (def broken (map #(/ 10 %) [1 0]))
 !(vec broken)
 :::
-### Segurar o começo segura tudo
-Se um nome aponta para o início de uma sequência enorme, ela fica inteira na memória, mesmo depois de percorrida. Em função, passe a sequência adiante em vez de dar nome e guardar.
+### Holding the start holds everything
+If a name points to the start of a huge sequence, all of it stays in memory, even after you walk over it. In a function, pass the sequence on instead of giving it a name and keeping it.
 
-## Quando tirar a preguiça
+## When to take the laziness away
 :::read
-mapv, filterv | Fazem tudo agora e devolvem vetor.
-(into [] ...) | Junta tudo agora.
-(doall itens) | Calcula tudo e devolve a sequência.
-(run! f itens) | Só pelo efeito. Devolve `nil`.
+mapv, filterv | They do everything now and return a vector.
+(into [] ...) | Joins everything now.
+(doall items) | Computes everything and returns the sequence.
+(run! f items) | Only for the effect. Returns `nil`.
 :::
-Regra prática: preguiça no meio da conta, vetor na resposta que você entrega ou guarda.
+A practical rule: laziness in the middle of the work, a vector in the answer that you hand over or keep.

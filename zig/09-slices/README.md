@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Uma janela para a memória
+# A window into memory
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-09)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-09)
 
-Uma slice não guarda itens: guarda o endereço do primeiro e quantos são. Com ela, a mesma função serve para qualquer tamanho, e ninguém copia nada.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-09)
 
-`episode09.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A slice holds no items: it holds the address of the first one and how many there are. With it, the same function works for any length, and nobody copies anything.
+
+`episode09.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

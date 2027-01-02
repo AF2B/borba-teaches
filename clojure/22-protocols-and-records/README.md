@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Um contrato que vários tipos cumprem
+# A contract that many types fulfill
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-22)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-22)
 
-Um protocolo é uma lista de funções que um tipo promete ter. Quem usa só conhece o contrato. Quem cumpre pode ser um tipo seu, um texto do Java e até `nil`.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-22)
 
-`episode22.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A protocol is a list of functions that a type promises to have. Whoever uses it knows only the contract. Whoever fulfills it can be a type of yours, a Java text and even `nil`.
+
+`episode22.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

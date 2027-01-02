@@ -101,14 +101,14 @@ test "the two layouts give the same sum" {
 }
 
 pub fn main(init: std.process.Init) !void {
-    std.debug.print("um Player: {d} bytes\n", .{@sizeOf(Player)});
-    std.debug.print("linhas para mil notas: {d} e {d}\n", .{
+    std.debug.print("one Player: {d} bytes\n", .{@sizeOf(Player)});
+    std.debug.print("lines for a thousand scores: {d} and {d}\n", .{
         linesRead(1000, @sizeOf(u32), @sizeOf(Player)),
         linesRead(1000, @sizeOf(u32), @sizeOf(u32)),
     });
 
     var players = try addPlayers(init.gpa, 1000);
     defer players.deinit(init.gpa);
-    std.debug.print("soma: {d}\n", .{sumInColumn(&players)});
-    std.debug.print("contadores: {d} e {d} bytes\n", .{ @sizeOf(Together), @sizeOf(Apart) });
+    std.debug.print("sum: {d}\n", .{sumInColumn(&players)});
+    std.debug.print("counters: {d} and {d} bytes\n", .{ @sizeOf(Together), @sizeOf(Apart) });
 }

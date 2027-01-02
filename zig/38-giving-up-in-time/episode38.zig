@@ -125,12 +125,12 @@ test "the wait grows and never passes the limit" {
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
-    std.debug.print("rápido: {any}\n", .{askWithin(io, 1, 5000)});
-    std.debug.print("lento: {any}\n", .{askWithin(io, 60_000, 20)});
-    std.debug.print("portas: {any}\n", .{try cancelHalfway(io)});
+    std.debug.print("fast: {any}\n", .{askWithin(io, 1, 5000)});
+    std.debug.print("slow: {any}\n", .{askWithin(io, 60_000, 20)});
+    std.debug.print("doors: {any}\n", .{try cancelHalfway(io)});
 
     var task = try io.concurrent(countForever, .{io});
-    std.debug.print("conta: {any}\n", .{task.cancel(io)});
+    std.debug.print("calculation: {any}\n", .{task.cancel(io)});
 
     for (0..6) |attempt| std.debug.print("{d} ", .{ceilingFor(@intCast(attempt))});
     std.debug.print("ms\n", .{});

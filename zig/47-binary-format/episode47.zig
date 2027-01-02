@@ -91,7 +91,7 @@ pub fn read(bytes: []const u8) Reading {
     } };
 }
 
-const example: Record = .{ .key = "gato", .value = "miau" };
+const example: Record = .{ .key = "lion", .value = "roar" };
 const example_size = Header.size + example.key.len + example.value.len;
 
 fn exampleBytes() (Io.Writer.Error || error{TooLong})![example_size]u8 {
@@ -153,9 +153,9 @@ test "what is written comes back" {
 pub fn main() !void {
     const bytes = try exampleBytes();
     std.debug.print("{x}\n", .{&bytes});
-    std.debug.print("{s} diz {s}\n", .{
+    std.debug.print("{s} says {s}\n", .{
         read(&bytes).record.record.key,
         read(&bytes).record.record.value,
     });
-    std.debug.print("mudanças que passaram: {d}\n", .{try countUnseenChanges()});
+    std.debug.print("changes that got through: {d}\n", .{try countUnseenChanges()});
 }

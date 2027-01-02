@@ -124,12 +124,12 @@ pub fn main(init: std.process.Init) !void {
     var queue: Ring([]const u8, 3) = .empty;
     try queue.push("ana");
     try queue.push("bia");
-    std.debug.print("primeiro: {s}\n", .{queue.pop().?});
+    std.debug.print("first: {s}\n", .{queue.pop().?});
 
     try queue.push("caio");
     try queue.push("davi");
-    std.debug.print("cheia: {any}\n", .{queue.push("eva")});
+    std.debug.print("full: {any}\n", .{queue.push("eva")});
 
-    std.debug.print("cópias: {d}\n", .{try copiesToDrain(init.gpa, 1000)});
-    std.debug.print("passos: {?d}\n", .{fewestSteps(maze)});
+    std.debug.print("copies: {d}\n", .{try copiesToDrain(init.gpa, 1000)});
+    std.debug.print("steps: {?d}\n", .{fewestSteps(maze)});
 }

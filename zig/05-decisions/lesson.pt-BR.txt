@@ -1,0 +1,106 @@
+# Escolher e responder
+topic: Decisões
+> `if` e `switch` escolhem um caminho e também devolvem um valor. O `switch` faz mais: confere se você pensou em todos os casos.
+
+:::scene 260 Um caminho só
+pipe in 0,122 150,122
+pipe top 260,110 320,60 480,60
+pipe low 260,134 320,190 480,190
+cube if 205 120 a > b | if
+tag -x 0 0 3, 8
+tag -y 0 0 8 :blue
+text t1 400 28 verdadeiro
+text t2 400 225 falso
+step Chegam dois números | `larger(3, 8)` pergunta se 3 é maior do que 8.
+  x >> in
+step Não é | O caminho de cima nem é calculado. A resposta é o `b`.
+  low :blue
+  . y >> low
+:::
+<<<
+:::code larger;ageGroup
+:::
+---
+:::run
+larger(3, 8)
+ageGroup(12)
+ageGroup(30)
+!if (1) {}
+:::
+>>>
+A condição fica entre parênteses e precisa ser `bool`. Número não vale como verdadeiro nem falso.
+
+## Juntar condições
+<<<
+:::code mayEnter
+:::
+---
+:::run
+mayEnter(30, true)
+mayEnter(30, false)
+true and !false
+3 != 4 or 1 > 2
+:::
+>>>
+:::read
+and | Os dois precisam ser verdadeiros. Se o primeiro é falso, o segundo nem é calculado.
+or | Basta um. Se o primeiro é verdadeiro, para ali.
+! | Inverte.
+== e != | Igual e diferente.
+:::
+
+## switch: todos os casos
+:::scene 300 Toda nota tem um destino
+tag n 65 150 7 :dark
+cube s 190 148 grade | switch
+tag a 390 45 0 :ghost
+tag b 390 97 1...4 :ghost
+tag c 390 150 5, 6 :ghost
+tag d 390 203 7...10 :ghost
+tag e 390 256 else :ghost
+arrow in 90,150 128,150
+arrow -go 252,160 332,195
+step Entra a nota 7 | O `switch` procura o caso que tem esse valor.
+step Acha a faixa | `7...10` inclui as duas pontas. Um caso só é escolhido, e não escorrega para o seguinte.
+  show go
+  . d :blue
+step Nada fica de fora | Um `u8` vai até 255. Sem o `else`, faltariam casos, e o compilador recusaria.
+  e :green
+:::
+<<<
+:::code gradeName
+:::
+---
+:::run
+gradeName(7)
+gradeName(5)
+gradeName(200)
+!const grade: u8 = 3;
+ const name = switch (grade) {
+     0...4 => "low",
+     5...10 => "good",
+ };
+ name
+:::
+>>>
+O `else` esconde caso novo. Quando os valores são poucos e conhecidos, escreva todos, como em `sign`. O episódio 12 mostra por quê.
+
+## Formas de decidir
+:::ways
+`if` que responde | Precisa do `else`, senão faltaria resposta. | - | if (3 > 2) "yes" else "no"
+`if` que faz | Com chaves. O `else` é opcional. | ageGroup | ageGroup(70)
+`switch` sem sobra | Três casos possíveis, três escritos. Nenhum `else`. | sign | sign(-4)
+Bloco com nome | Para uma conta de vários passos. `break :nome` diz o valor do bloco. | deliveryPrice | deliveryPrice(25)
+:::
+
+## unreachable: isto não acontece
+:::run
+!var count: u8 = 3;
+ count += 1;
+ if (count != 3) unreachable;
+:::
+:::read
+unreachable | Você promete que o programa nunca chega ali. No modo debug, chegar para o programa.
+No modo mais rápido | O compilador acredita na promessa e não confere nada. Promessa falsa vira defeito sem aviso.
+:::
+Na dúvida, devolva um erro. `unreachable` é para o que a própria conta garante.

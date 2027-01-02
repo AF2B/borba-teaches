@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# A ação vem primeiro
+# The action comes first
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-01)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-01)
 
-Clojure tem uma regra de escrita só: abre parêntese, a ação, depois os valores. Com ela você soma, dá nome a um valor e cria funções.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-01)
 
-`episode01.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Clojure has only one writing rule: open a parenthesis, the action, then the values. With it you add, give a name to a value and create functions.
+
+`episode01.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

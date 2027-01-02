@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Diga todas as formas possíveis
+# Say every possible form
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-11)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-11)
 
-`inductive` lista os jeitos de construir um valor. O que não está na lista não existe. `Nat`, `List`, `Bool` e até o “e” da lógica são definidos assim.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-11)
 
-`Episode11.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+`inductive` lists the ways to build a value. What is not in the list does not exist. `Nat`, `List`, `Bool` and even the “and” of logic are defined this way.
+
+`Episode11.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Atender todo mundo
+# Serve everyone
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-40)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-40)
 
-Fechamos o bloco com um servidor que atende dezenas de clientes ao mesmo tempo. Ele junta tudo: tarefas, contadores divididos, um limite de quem entra, prazo para quem demora e mensagens por TCP.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-40)
 
-`episode40.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+We close this part with a server that attends to dozens of clients at the same time. It joins everything: tasks, shared counters, a limit on who gets in, a deadline for whoever is slow and messages over TCP.
+
+`episode40.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

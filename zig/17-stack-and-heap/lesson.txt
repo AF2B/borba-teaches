@@ -1,29 +1,29 @@
-# Quem guarda e quem devolve
-topic: Pilha e heap
-> Um valor mora em algum lugar da memória, por algum tempo. Zig tem três lugares, e em nenhum deles alguém limpa escondido. Saber qual é qual é metade da linguagem.
+# Who keeps it and who gives it back
+topic: Stack and heap
+> A value lives somewhere in memory, for some time. Zig has three places, and in none of them does anyone clean up in secret. Knowing which is which is half of the language.
 
-:::scene 310 A pilha sobe e desce
-frame box 55 40 180 250 pilha
+:::scene 310 The stack goes up and down
+frame box 55 40 180 250 stack
 tag m 145 260 main :dark
 tag -s 145 205 sumOfSquares :dark
 tag -q 145 150 squares :blue
-text -t 360 150 topo
-text -n 360 90 tudo some junto :red
-step O programa começa | Cada função que roda ganha um espaço para as variáveis dela.
-step Uma chama a outra | O espaço novo fica por cima. Pegar esse espaço é só mover um número: não custa quase nada.
+text -t 360 150 top
+text -n 360 90 all gone together :red
+step The program starts | Each function that runs gets a space for its variables.
+step One calls another | The new space goes on top. Taking this space is only moving a number: it costs almost nothing.
   show s
-step E outra | A pilha cresce a cada chamada.
+step And another | The stack grows with each call.
   show q t
-step A função termina | O espaço dela volta na hora, com tudo que havia nele. Por isso não se devolve endereço de variável local.
+step The function ends | Its space goes back at once, with everything that was in it. That is why you do not return the address of a local variable.
   hide q t
   . show n
 :::
 
-## Os três lugares
+## The three places
 :::read
-Pilha | Variáveis das funções. Nasce e morre com a chamada. O tamanho precisa ser conhecido na compilação, e o total é pequeno: poucos megabytes.
-Memória fixa | Constantes e variáveis fora das funções. Existe do começo ao fim do programa.
-Heap | O que você pede enquanto roda, do tamanho que precisar. Vive até você devolver.
+Stack | Variables of the functions. It is born and dies with the call. The size must be known while compiling, and the total is small: a few megabytes.
+Fixed memory | Constants and variables outside functions. It exists from the start to the end of the program.
+Heap | What you ask for while running, of any size you need. It lives until you give it back.
 :::
 <<<
 :::code visits;visit
@@ -36,21 +36,21 @@ _ = visit();
 :::
 >>>
 
-## Pedir memória
-:::scene 290 Pedir, usar, devolver
-cube f 100 130 squares | função
+## Asking for memory
+:::scene 290 Ask, use, give back
+cube f 100 130 squares | function
 cube a 370 130 alloc | allocator
 arrow -ask 165,105 305,105
 arrow -got 305,155 165,155
-text -t1 236 70 4 números
+text -t1 236 70 4 numbers
 text -t2 236 185 []u64
 tag -back 236 255 free :green
-step A função não sabe o tamanho antes | `count` só chega quando o programa roda. Não cabe na pilha com segurança.
-step Ela pede ao allocator | Quatro lugares para `u64`. Pode não haver, e por isso a resposta pode ser `error.OutOfMemory`.
+step The function does not know the size before | `count` arrives only when the program runs. It does not fit on the stack safely.
+step It asks the allocator | Four places for `u64`. There may be none, so the answer can be `error.OutOfMemory`.
   show ask t1
-step Recebe uma slice | A memória continua valendo depois que a função termina.
+step It receives a slice | The memory is still good after the function ends.
   show got t2
-step Alguém devolve | Quem ficou com a slice chama `free`. Uma vez, e só uma.
+step Someone gives it back | Whoever ended up with the slice calls `free`. Once, and only once.
   show back
 :::
 <<<
@@ -65,23 +65,23 @@ sumOfSquares(gpa, 10)
 :::
 >>>
 :::read
-allocator: Allocator | Quem pede memória recebe de fora o responsável por ela. É o primeiro parâmetro, por costume.
-“The caller frees it” | Zig não tem como dizer no tipo quem devolve. Diga no comentário.
-defer allocator.free(numbers) | Na linha seguinte ao pedido. Assim ninguém esquece.
-gpa | O allocator que o `main` recebe pronto: `pub fn main(init: std.process.Init)` e depois `init.gpa`.
+allocator: Allocator | Whoever asks for memory receives from outside the one responsible for it. By custom, it is the first parameter.
+“The caller frees it” | Zig has no way to say in the type who gives it back. Say it in the comment.
+defer allocator.free(numbers) | On the line after the request. That way nobody forgets.
+gpa | The allocator that `main` receives ready: `pub fn main(init: std.process.Init)` and then `init.gpa`.
 :::
 
-## Formas de pedir
+## Ways to ask
 :::ways
-Vários | `alloc` devolve uma slice. Devolva com `free`. | sumOfSquares
-Um só | `create` devolve um ponteiro. Devolva com `destroy`. | createPoint | const point = try createPoint(gpa, 3, 4); ⏎ defer gpa.destroy(point); ⏎ point.x + point.y
-Uma cópia | `dupe` pede e copia de uma vez. | - | const copy = try gpa.dupe(u8, "oi"); ⏎ defer gpa.free(copy); ⏎ copy
-Um texto montado | `print` mede, pede e escreve. | - | const text = try gpa.print("{d}%", .{42}); ⏎ defer gpa.free(text); ⏎ text
+Several | `alloc` returns a slice. Give it back with `free`. | sumOfSquares
+Only one | `create` returns a pointer. Give it back with `destroy`. | createPoint | const point = try createPoint(gpa, 3, 4); ⏎ defer gpa.destroy(point); ⏎ point.x + point.y
+A copy | `dupe` asks and copies at once. | - | const copy = try gpa.dupe(u8, "hi"); ⏎ defer gpa.free(copy); ⏎ copy
+A built text | `print` measures, asks and writes. | - | const text = try gpa.print("{d}%", .{42}); ⏎ defer gpa.free(text); ⏎ text
 :::
 
-## Os quatro enganos
-### Esquecer de devolver
-O programa funciona, mas a memória usada só cresce. O `SafeAllocator` conta quantos pedaços ninguém devolveu:
+## The four mistakes
+### Forgetting to give back
+The program works, but the memory in use only grows. `SafeAllocator` counts how many pieces nobody gave back:
 <<<
 :::code countLeaks
 :::
@@ -91,20 +91,20 @@ countLeaks(true)
 countLeaks(false)
 :::
 >>>
-No modo debug, o `init.gpa` já é um desses, e avisa quando o programa termina.
-### Devolver duas vezes, e usar depois de devolver
+In debug mode, `init.gpa` is already one of these, and it warns you when the program ends.
+### Giving back twice, and using after giving back
 :::run
 !const numbers = try gpa.alloc(u8, 4);
  gpa.free(numbers);
  gpa.free(numbers);
 :::
-Usar depois de devolver é o pior dos quatro: às vezes funciona. O `SafeAllocator` evita reaproveitar endereços, o que ajuda a fazer o defeito aparecer.
-### Devolver ao allocator errado
-Quem emprestou é quem recebe de volta. Guarde o allocator junto, ou receba o mesmo outra vez.
+Using after giving back is the worst of the four: sometimes it works. `SafeAllocator` avoids reusing addresses, which helps the bug show up.
+### Giving back to the wrong allocator
+Whoever lent it is the one who takes it back. Keep the allocator next to it, or receive the same one again.
 
-## Quando usar cada um
+## When to use each one
 :::read
-Cabe e é temporário | Pilha: uma variável comum. É sempre a primeira opção.
-Tamanho vem de fora | Heap.
-Precisa viver mais que a função | Heap, ou um espaço que quem chamou emprestou, como o `buffer` do episódio 10.
+It fits and is temporary | Stack: a plain variable. It is always the first option.
+The size comes from outside | Heap.
+It must live longer than the function | Heap, or a space that the caller lent, like the `buffer` of episode 10.
 :::

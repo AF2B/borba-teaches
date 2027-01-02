@@ -1,23 +1,23 @@
-# Um contrato que Lean preenche sozinho
-topic: Classes de tipos
-> Uma classe diz o que um tipo precisa oferecer. A instância cumpre. E quem procura a instância certa é o compilador, inclusive montando uma a partir de outras.
+# A contract that Lean fills in by itself
+topic: Type classes
+> A class says what a type must offer. The instance delivers it. And the one who looks for the right instance is the compiler, which can even build one out of others.
 
-:::scene 290 Quem descreve `[1, 2]`?
+:::scene 290 Who describes `[1, 2]`?
 tag need 240 40 List Nat :blue
 cube list 130 145 List α
 cube nat 350 145 Nat
 arrow -a 210,60 160,82
 arrow -b 188,145 292,145
-text note 240 250 procurando...
-step Falta uma instância | `label [1, 2]` precisa de `Describe (List Nat)`.
-step Existe uma regra para listas | Ela serve para `List α`, *se* houver uma para `α`.
+text note 240 250 searching...
+step An instance is missing | `label [1, 2]` needs `Describe (List Nat)`.
+step There is a rule for lists | It works for `List α`, *if* there is one for `α`.
   show a
   . list :blue
-  . note = e para Nat?
-step Existe uma para `Nat` | As duas se encaixam e formam a que faltava. Você não escreveu nada.
+  . note = and for Nat?
+step There is one for `Nat` | The two fit together and make the one that was missing. You wrote nothing.
   show b
   . nat :green
-  . note = instância montada
+  . note = instance built
 :::
 <<<
 :::code Describe
@@ -36,31 +36,31 @@ step Existe uma para `Nat` | As duas se encaixam e formam a que faltava. Você n
 :::
 >>>
 :::read
-class ... where | O contrato: nomes e tipos do que é exigido.
-instance : Describe Nat | Como `Nat` cumpre.
-[Describe α] | Colchetes: argumento que Lean procura entre as instâncias.
-shout ... := ... | Um item com resposta padrão. A instância pode não falar dele.
+class ... where | The contract: names and types of what is demanded.
+instance : Describe Nat | How `Nat` delivers it.
+[Describe α] | Square brackets: an argument that Lean looks for among the instances.
+shout ... := ... | An item with a default answer. The instance may leave it out.
 :::
 
-## Três tipos de parênteses
-:::scene 220 Quem fornece cada argumento
+## Three kinds of brackets
+:::scene 220 Who supplies each argument
 tag a 80 60 (x : α) :blue
 tag b 240 60 {α : Type} :dark
 tag c 400 60 [Add α] :dark
-text ra 80 130 você
-text -rb 240 130 dedução
-text -rc 400 130 busca
-step Parênteses | Quem chama escreve.
-step Chaves | Lean deduz pelos outros argumentos.
+text ra 80 130 you
+text -rb 240 130 deduction
+text -rc 400 130 search
+step Parentheses | The caller writes it.
+step Braces | Lean works it out from the other arguments.
   b :blue
   . show rb
-step Colchetes | Lean procura uma instância registrada.
+step Square brackets | Lean looks for a registered instance.
   c :blue
   . show rc
 :::
 
-## Os símbolos também são classes
-O `+` funciona no seu tipo quando existe `Add`. O número escrito, quando existe `OfNat`.
+## Symbols are classes too
+`+` works on your type when there is an `Add`. A written number does, when there is an `OfNat`.
 <<<
 :::code Cents;instance : Add Cents;instance {n : Nat} : OfNat Cents n
 :::
@@ -71,22 +71,22 @@ O `+` funciona no seu tipo quando existe `Add`. O número escrito, quando existe
 :::
 >>>
 
-## As classes que você mais vai usar
+## The classes you will use the most
 :::ways
-`ToString` | Texto para pessoas. Usada em `s!"..."`. | - | #eval toString [1, 2]
-`Repr` | Texto que imita o código. Usada por `#eval`. | - | #eval repr "a"
-`BEq` | O `==`, que responde `Bool`. | - | #eval [1, 2] == [1, 2]
-`DecidableEq` | Decide o `=`, e a resposta vem com prova. | - | #eval decide ("a" = "b")
-`Inhabited` | Um valor padrão do tipo. | - | #eval (default : Nat)
+`ToString` | Text for people. Used in `s!"..."`. | - | #eval toString [1, 2]
+`Repr` | Text that imitates the code. Used by `#eval`. | - | #eval repr "a"
+`BEq` | The `==`, which answers `Bool`. | - | #eval [1, 2] == [1, 2]
+`DecidableEq` | Decides the `=`, and the answer comes with a proof. | - | #eval decide ("a" = "b")
+`Inhabited` | A default value of the type. | - | #eval (default : Nat)
 `LT` e `LE` | O `<` e o `≤`. | largest | #eval largest 3 8
 :::
-`deriving` escreve várias delas por você.
+`deriving` writes several of them for you.
 
-## Por baixo dos panos
-Uma classe é uma `structure`, e a instância é um valor dela. O que chega em `label` é esse valor, como argumento comum:
+## Under the hood
+A class is a `structure`, and the instance is a value of it. What arrives at `label` is that value, as an ordinary argument:
 :::run
 #check @label
 #synth Describe (List Nat)
 #print Add
 :::
-`#synth` mostra o que a busca encontrou. É o comando para quando a mensagem diz que falta uma instância.
+`#synth` shows what the search found. It is the command for when the message says that an instance is missing.

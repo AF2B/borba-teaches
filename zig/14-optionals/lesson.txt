@@ -1,8 +1,8 @@
-# Pode não ter nada aí
-topic: Opcionais
-> Um `usize` comum sempre tem um número. Um `?usize` pode ter um número ou `null`. Como são tipos diferentes, esquecer de conferir não compila.
+# There may be nothing there
+topic: Optionals
+> A plain `usize` always has a number. A `?usize` can have a number or `null`. They are different types, so forgetting to check does not compile.
 
-:::scene 260 A caixa precisa ser aberta
+:::scene 260 The box has to be opened
 pipe in 0,104 175,104
 pipe out 305,104 480,104
 cube box 240 102 orelse | portOr
@@ -10,13 +10,13 @@ tag -some 0 0 3000
 tag -none 0 0 null :red
 tag -got 0 0 3000 :blue
 tag -def 0 0 8080 :blue
-step Chega um valor | `?u16` com 3000 dentro.
+step A value arrives | `?u16` with 3000 inside.
   some >> in
-step Sai o que estava dentro | O `orelse` não precisou agir.
+step What was inside comes out | `orelse` did not need to act.
   got >> out
-step Chega nada | `null` é a ausência, e está prevista no tipo.
+step Nothing arrives | `null` is the absence, and the type expects it.
   none >> in
-step Sai o plano B | `orelse` diz o que usar quando não há valor. A resposta é `u16`, sem a interrogação.
+step Plan B comes out | `orelse` says what to use when there is no value. The answer is a `u16`, without the question mark.
   def >> out
 :::
 <<<
@@ -33,22 +33,22 @@ findUser("davi")
  name
 :::
 >>>
-Um tipo sem `?` nunca é `null`. Isso vale para ponteiros também: um `*Node` sempre aponta para um `Node`.
+A type without `?` is never `null`. This holds for pointers too: a `*Node` always points to a `Node`.
 
-## Formas de abrir
+## Ways to open it
 :::ways
-Com plano B | `orelse` e um valor do mesmo tipo. | - | findUser("davi") orelse 0
-Saindo da função | `orelse return null` passa a ausência adiante. | userAfter | userAfter("caio")
-Com `if` | O nome entre barras só existe onde há valor. | greet | greet("ana")
-Com `while` | Repete até vir `null`. É como se percorre um iterador. | - | var words = std.mem.tokenizeScalar(u8, "um dois três", ' '); ⏎ while (words.next()) |word| std.debug.print("[{s}]", .{word});
-Com certeza | `.?` abre direto. Se for `null`, o programa para no modo debug. | - | findUser("ana").?
+With a plan B | `orelse` and a value of the same type. | - | findUser("davi") orelse 0
+Leaving the function | `orelse return null` passes the absence on. | userAfter | userAfter("caio")
+With `if` | The name between bars exists only where there is a value. | greet | greet("ana")
+With `while` | Repeats until `null` comes. This is how you walk an iterator. | - | var words = std.mem.tokenizeScalar(u8, "one two three", ' '); ⏎ while (words.next()) |word| std.debug.print("[{s}]", .{word});
+Being certain | `.?` opens it directly. If it is `null`, the program stops in debug mode. | - | findUser("ana").?
 :::
 :::run
 !const index = findUser("davi");
  index.?
 :::
 
-## O if que abre a caixa
+## The if that opens the box
 <<<
 :::code greet
 :::
@@ -63,29 +63,29 @@ var score: ?u32 = 5;
 :::
 >>>
 :::read
-if (findUser(name)) |index| | “Se veio um valor, chame de `index`.” Ali dentro ele é um `usize` comum.
-else | O caminho do `null`.
-|*value| | O endereço do que está dentro, para mudar no lugar.
+if (findUser(name)) |index| | “If a value came, call it `index`.” In there it is a plain `usize`.
+else | The path of `null`.
+|*value| | The address of what is inside, to change it in place.
 :::
 
-## Uma lista ligada
-:::scene 240 O `next` do último é null
+## A linked list
+:::scene 240 The `next` of the last one is null
 cube a 85 110 1 | first
 cube b 240 110 2 | middle
 cube c 395 110 3 | last
 arrow x 142,110 182,110
 arrow y 297,110 337,110
-text sum 240 30 soma: 0
-step Cada nó aponta para o próximo | `?*const Node`: um endereço, ou nada.
-step Visita o primeiro | `node` existe só enquanto há um nó.
+text sum 240 30 sum: 0
+step Each node points to the next | `?*const Node`: an address, or nothing.
+step Visit the first | `node` exists only while there is a node.
   a :blue
-  . sum = soma: 1
-step Anda pelo `next` | O passo do `while` troca o atual.
+  . sum = sum: 1
+step Walk through `next` | The step of the `while` changes the current one.
   b :blue
-  . sum = soma: 3
-step O último não tem próximo | `current` vira `null`, e o laço acaba.
+  . sum = sum: 3
+step The last one has no next | `current` becomes `null`, and the loop ends.
   c :blue
-  . sum = soma: 6 :green
+  . sum = sum: 6 :green
 :::
 <<<
 :::code Node
@@ -98,15 +98,15 @@ const last: Node = .{ .value = 3 };
 :::
 >>>
 
-## Por baixo dos panos: quanto custa
+## Under the hood: what it costs
 :::run
 .{ @sizeOf(u32), @sizeOf(?u32) }
 .{ @sizeOf(*u32), @sizeOf(?*u32) }
 :::
 :::read
-?u32 | O número e mais uma marca de “tem ou não tem”. Com o alinhamento, dobra.
-?*u32 | Nenhum byte a mais. O endereço zero nunca é usado por um `*u32`, então ele serve de `null`.
+?u32 | The number plus a mark for “there is one or not”. With the alignment, it doubles.
+?*u32 | Not one byte more. The address zero is never used by a `*u32`, so it works as the `null`.
 :::
 
-## null ou erro?
-Use opcional quando a falta é normal e não precisa de motivo: não achei, acabou a lista. Use erro, no próximo episódio, quando quem chamou precisa saber *por que* não deu.
+## null or an error?
+Use an optional when the absence is normal and needs no reason: not found, end of the list. Use an error, in the next episode, when the caller needs to know *why* it did not work.

@@ -24,14 +24,16 @@
      :folder   path
      :file     (first (filter #(str/ends-with? % (str number extension))
                               (.list (io/file path))))
-     :lesson   (lesson/parse (slurp (str path "/lesson.txt")))}))
+     :lessons  {:en (lesson/parse (slurp (str path "/lesson.txt")))}}))
 
 (deftest points-to-the-page-of-the-episode
-  (is (str/includes? (signpost/text {:language :lean
-                                     :number   7
-                                     :file     "Episode07.lean"
-                                     :lesson   {:title "T", :lede "L"}})
-                     "(https://af2b.github.io/borba-teaches/#lean-07)")))
+  (let [text (signpost/text {:language :lean
+                             :number   7
+                             :file     "Episode07.lean"
+                             :lessons  {:en {:title "T", :lede "L"}}})]
+    (doseq [place ["#lean-07" "pt-BR/#lean-07"]]
+      (is (str/includes? text (str "(https://af2b.github.io/borba-teaches/"
+                                   place ")"))))))
 
 (deftest every-folder-has-its-signpost-up-to-date
   (doseq [[language extension] {:clojure ".clj", :lean ".lean", :zig ".zig"}

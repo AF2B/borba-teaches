@@ -37,9 +37,9 @@ const Payment = union(enum) {
 /// A line that explains how somebody paid.
 fn describe(buffer: []u8, payment: Payment) ![]u8 {
     return switch (payment) {
-        .cash => std.mem.print(buffer, "em dinheiro", .{}),
-        .card => |last_digits| std.mem.print(buffer, "cartão {s}", .{last_digits}),
-        .transfer => |to| std.mem.print(buffer, "banco {d}", .{to.bank}),
+        .cash => std.mem.print(buffer, "in cash", .{}),
+        .card => |last_digits| std.mem.print(buffer, "card {s}", .{last_digits}),
+        .transfer => |to| std.mem.print(buffer, "bank {d}", .{to.bank}),
     };
 }
 
@@ -62,9 +62,9 @@ const Expression = union(enum) {
 
 pub fn main() !void {
     var shape: Shape = .{ .rectangle = .{ .width = 2, .height = 3 } };
-    std.debug.print("área: {d}\n", .{shape.area()});
+    std.debug.print("area: {d}\n", .{shape.area()});
     shape.scale(10);
-    std.debug.print("maior: {d}\n", .{shape.area()});
+    std.debug.print("larger: {d}\n", .{shape.area()});
 
     var buffer: [64]u8 = undefined;
     std.debug.print("{s}\n", .{try describe(&buffer, .{ .card = "1234" })});

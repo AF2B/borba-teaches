@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# O tipo se resolve antes de rodar
+# The type is settled before running
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-02)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-02)
 
-Todo valor em Zig tem um tipo, e o compilador confere cada um antes de existir programa. Um tipo errado não vira surpresa na hora de usar: vira uma linha de erro agora.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-02)
 
-`episode02.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Every value in Zig has a type, and the compiler checks each one before there is a program. A wrong type is not a surprise when you run it: it is an error line now.
+
+`episode02.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

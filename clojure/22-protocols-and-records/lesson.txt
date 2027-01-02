@@ -1,8 +1,8 @@
-# Um contrato que vários tipos cumprem
-topic: Protocolos e records
-> Um protocolo é uma lista de funções que um tipo promete ter. Quem usa só conhece o contrato. Quem cumpre pode ser um tipo seu, um texto do Java e até `nil`.
+# A contract that many types fulfill
+topic: Protocols and records
+> A protocol is a list of functions that a type promises to have. Whoever uses it knows only the contract. Whoever fulfills it can be a type of yours, a Java text and even `nil`.
 
-:::scene 280 `display` escolhe pelo tipo
+:::scene 280 `display` chooses by the type
 tag v 70 120 Money 1250 :blue
 cube f 240 118 display
 text a 400 50 Money
@@ -12,17 +12,17 @@ arrow in 148,120 180,120
 arrow x 298,95 364,60
 arrow y 298,120 360,120
 arrow z 298,145 378,180
-text r 240 250 qual corpo roda?
-step Um nome, vários corpos | `display` existe para cada tipo que cumpre o contrato.
-step Com `Money` | Roda o corpo de `Money`.
+text r 240 250 which body runs?
+step One name, several bodies | `display` exists for each type that fulfills the contract.
+step With `Money` | The body of `Money` runs.
   a :green
   r = "12.50"
-step Com um texto | Outro tipo, outro corpo. Quem escolhe é o tipo do primeiro argumento.
+step With a text | Another type, another body. What chooses is the type of the first argument.
   v = "coffee"
   a :white
   b :green
   r = "coffee"
-step Com `nil` | Também pode ter um corpo. Some uma fonte comum de erro.
+step With `nil` | It can have a body too. A common source of errors disappears.
   v = nil
   b :white
   c :green
@@ -41,10 +41,10 @@ step Com `nil` | Também pode ter um corpo. Some uma fonte comum de erro.
 (display nil)
 !(display 42)
 :::
-A mensagem da última é direta: ninguém disse como mostrar um `Long`.
+The message of the last one is direct: nobody said how to display a `Long`.
 
-## Record: um mapa com tipo
-`defrecord` cria um tipo com campos fixos. Ele continua se comportando como mapa.
+## Record: a map with a type
+`defrecord` creates a type with fixed fields. It still behaves like a map.
 <<<
 :::run
 (def coffee (->Money 1250))
@@ -56,16 +56,16 @@ A mensagem da última é direta: ninguém disse como mostrar um `Long`.
 :::
 ---
 :::read
-(->Money 1250) | Cria pela ordem dos campos.
-(map->Money {...}) | Cria a partir de um mapa.
-(instance? Money x) | Pergunta se é desse tipo.
+(->Money 1250) | Creates it by the order of the fields.
+(map->Money {...}) | Creates it from a map.
+(instance? Money x) | Asks whether it is of this type.
 :::
-Um record não é igual a um mapa com os mesmos campos: o tipo também conta.
+A record is not equal to a map with the same fields: the type counts too.
 >>>
 
-## Programar para o contrato
+## Programming for the contract
 <<<
-`cell` não sabe que tipos existem. Só usa as duas funções do contrato.
+`cell` does not know which types exist. It only uses the two functions of the contract.
 :::code cell
 :::
 ---
@@ -75,33 +75,33 @@ Um record não é igual a um mapa com os mesmos campos: o tipo também conta.
 (cell 8 nil)
 :::
 >>>
-Repare no que aconteceu com `String`: é uma classe do Java, escrita décadas atrás, e agora cumpre um contrato que você inventou hoje. Ninguém precisou alterar nem herdar.
+Notice what happened with `String`: it is a Java class, written decades ago, and now it fulfills a contract that you invented today. Nobody had to change it or inherit from it.
 
-## As formas de cumprir
+## The ways to fulfill it
 :::ways
-Dentro do `defrecord` | O tipo é seu e nasce cumprindo. | Money
-`extend-protocol` | O tipo já existe, seu ou não. | - | (width "coffee")
-`reify` | Um objeto de uso único, sem nome de tipo. | loud | (display (loud "sale"))
+Inside the `defrecord` | The type is yours and is born fulfilling it. | Money
+`extend-protocol` | The type already exists, yours or not. | - | (width "coffee")
+`reify` | A single-use object, without a type name. | loud | (display (loud "sale"))
 :::
 
-## Por baixo dos panos: uma interface do Java
-:::scene 230 Dois caminhos até o corpo
+## Under the hood: a Java interface
+:::scene 230 Two paths to the body
 cube call 90 108 display
-tag fast 340 60 dentro do record :green
+tag fast 340 60 inside the record :green
 tag slow 340 160 extend-protocol :dark
 arrow x 148,95 216,66
 arrow y 148,125 230,152
-step `defprotocol` cria uma interface do Java | E uma função do Clojure com o mesmo nome.
-step Record que cumpre por dentro | A classe implementa a interface. A chamada é um método comum da JVM, o caminho mais rápido.
+step `defprotocol` creates a Java interface | And a Clojure function with the same name.
+step A record that fulfills it inside | The class implements the interface. The call is an ordinary JVM method, the fastest path.
   call :blue
-step Tipo estendido de fora | A função consulta uma tabela por classe e guarda a última resposta. Um pouco mais lento, e quase nunca faz diferença.
+step A type extended from outside | The function looks in a table by class and keeps the last answer. A little slower, and it almost never matters.
   slow :blue
 :::
 
-## Comece por mapas
+## Start with maps
 :::read
-Mapa | O padrão para dados. Aberto, fácil de ver e de mudar.
-Record | Muitos objetos com os mesmos campos, ou um tipo que cumpre protocolos.
-Protocolo | Várias funções juntas, com corpos diferentes por tipo: um banco de dados real e um de teste, por exemplo.
+Map | The default for data. Open, easy to see and to change.
+Record | Many objects with the same fields, or a type that fulfills protocols.
+Protocol | Several functions together, with different bodies by type: a real database and a test one, for example.
 :::
-Não crie um record para cada entidade do sistema por hábito. Um mapa e boas funções resolvem a maioria dos casos.
+Do not create a record for each entity of the system out of habit. A map and good functions solve most cases.

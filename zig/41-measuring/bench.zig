@@ -9,7 +9,7 @@ const rounds = 101;
 
 pub fn main(init: std.process.Init) !void {
     var source: std.Random.DefaultPrng = .init(42);
-    std.debug.print("{s:>8} {s:>12} {s:>12}\n", .{ "itens", "pares", "mapa" });
+    std.debug.print("{s:>8} {s:>12} {s:>12}\n", .{ "items", "pairs", "map" });
     for ([_]u32{ 8, 32, 128, 1024, 8192 }) |amount| {
         const numbers = try init.gpa.alloc(u32, amount);
         defer init.gpa.free(numbers);

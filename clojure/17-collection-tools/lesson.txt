@@ -1,6 +1,6 @@
-# A pergunta já tem uma função
-topic: Ferramentas de coleção
-> Agrupar, contar, ordenar, combinar, dividir em blocos: antes de escrever um `reduce`, veja se a função pronta já existe. Quase sempre existe.
+# The question already has a function
+topic: Collection tools
+> Grouping, counting, sorting, combining, splitting into blocks: before you write a `reduce`, see whether the ready function already exists. It almost always does.
 
 :::scene 290 `(group-by :city sales)`
 tag a 90 50 Recife 1250 :dark
@@ -14,10 +14,10 @@ text -r1 325 78 1250
 text -r2 410 78 990
 text -n1 370 163 300
 text -e1 370 243 700
-step Quatro vendas soltas | Cada uma tem uma cidade.
-step Cada cidade vira uma chave | A função `:city` diz em qual grupo o item entra.
+step Four loose sales | Each one has a city.
+step Each city becomes a key | The function `:city` says which group the item goes into.
   show r n e
-step Os itens vão para o seu grupo | O resultado é um mapa de cidade para vetor de vendas.
+step The items go to their group | The result is a map from city to a vector of sales.
   a :blue
   c :blue
   show r1 r2 n1 e1
@@ -32,26 +32,26 @@ step Os itens vão para o seu grupo | O resultado é um mapa de cidade para veto
 (ranking sales)
 :::
 >>>
-Duas linhas responderam “quanto cada cidade vendeu, da maior para a menor”.
+Two lines answered “how much each city sold, from the largest to the smallest”.
 
-## Contar, ordenar, separar
+## Counting, sorting, separating
 :::ways
-Contar iguais | Um mapa de valor para quantidade. | - | (frequencies [:tea :coffee :tea])
-Ordenar por um critério | Com `>` na frente da coleção, do maior para o menor. | - | (sort-by count > ["tea" "coffee" "bread"])
-Ordenar por dois | O vetor compara o primeiro; empatou, o segundo. | - | (sort-by (juxt count identity) ["tea" "ham" "coffee"])
-Maior por critério | `min-key` é o contrário. | - | (apply max-key :cents sales)
-Em blocos | O último pode vir menor. | - | (partition-all 2 [1 2 3 4 5])
-Quando o critério muda | Cada mudança abre um grupo novo. | - | (partition-by odd? [1 3 2 4 5])
-Dividir em dois | Os que passam e os que não. | - | ((juxt filter remove) even? [1 2 3 4])
-Tirar repetidos | Mantém a primeira aparição. | - | (distinct [3 1 3 2 1])
-Transformar e pular os `nil` | `map` e `filter` de uma vez. | - | (keep parse-long ["10" "ten" "30"])
-Um item, vários resultados | Transforma e emenda. | - | (mapcat #(repeat % %) [1 2 3])
-Com a posição | O índice começa em zero. | numbered | (numbered ["tea" "coffee"])
+Count equal values | A map from value to quantity. | - | (frequencies [:tea :coffee :tea])
+Sort by a criterion | With `>` before the collection, from the largest to the smallest. | - | (sort-by count > ["tea" "coffee" "bread"])
+Sort by two | The vector compares the first one; if they tie, the second. | - | (sort-by (juxt count identity) ["tea" "ham" "coffee"])
+Largest by a criterion | `min-key` is the opposite. | - | (apply max-key :cents sales)
+In blocks | The last one may be smaller. | - | (partition-all 2 [1 2 3 4 5])
+When the criterion changes | Each change opens a new group. | - | (partition-by odd? [1 3 2 4 5])
+Split in two | The ones that pass and the ones that do not. | - | ((juxt filter remove) even? [1 2 3 4])
+Remove repeated values | Keeps the first appearance. | - | (distinct [3 1 3 2 1])
+Transform and skip the `nil` ones | `map` and `filter` at once. | - | (keep parse-long ["10" "ten" "30"])
+One item, several results | Transforms and joins end to end. | - | (mapcat #(repeat % %) [1 2 3])
+With the position | The index starts at zero. | numbered | (numbered ["tea" "coffee"])
 :::
 
-## `for`: descreva a coleção que você quer
-Não é o laço de outras linguagens. É uma descrição: “um par, para cada tamanho e cada bebida, quando a combinação existe”.
-:::scene 260 Dois geradores
+## `for`: describe the collection you want
+It is not the loop of other languages. It is a description: “a pair, for each size and each drink, when the combination exists”.
+:::scene 260 Two generators
 tag s 90 60 :small :blue
 tag l 90 130 :large :dark
 tag -a 350 45 :small :espresso :dark
@@ -59,14 +59,14 @@ tag -b 350 95 :small :latte :dark
 tag -c 350 145 :large :espresso :ghost
 tag -d 350 195 :large :latte :dark
 text t 90 220 size
-step O primeiro gerador anda devagar | `size` fica em `:small`.
-step O segundo anda inteiro para cada um | `drink` passa por todas as bebidas.
+step The first generator moves slowly | `size` stays at `:small`.
+step The second one runs in full for each of them | `drink` goes through all the drinks.
   show a b
-step `size` avança e tudo se repete | Agora com `:large`.
+step `size` moves on and everything repeats | Now with `:large`.
   s :dark
   l :blue
   show c d
-step `:when` descarta | Espresso grande não existe no cardápio.
+step `:when` discards | A large espresso is not on the menu.
   c :red
   . hide c
 :::
@@ -81,15 +81,15 @@ step `:when` descarta | Espresso grande não existe no cardápio.
 :::
 >>>
 :::read
-:when | Pula os que não passam.
-:while | Para aquele gerador no primeiro que não passa.
-:let | Dá nome a um valor no meio do caminho.
-doseq | A mesma escrita, mas para efeitos, como imprimir. Devolve `nil`.
+:when | Skips the ones that do not pass.
+:while | Stops that generator at the first one that does not pass.
+:let | Gives a name to a value along the way.
+doseq | The same writing, but for effects, such as printing. Returns `nil`.
 :::
-Com um gerador só e sem filtro, prefira `map`.
+With only one generator and no filter, prefer `map`.
 
-## Como descobrir uma função
-Você não precisa decorar. Precisa saber perguntar.
+## How to discover a function
+You do not need to learn them by heart. You need to know how to ask.
 <<<
 :::run
 (doc partition-all)
@@ -100,8 +100,8 @@ Você não precisa decorar. Precisa saber perguntar.
 :::
 >>>
 :::read
-(doc nome) | A descrição de uma função.
-(source nome) | O código dela. Ler o do `frequencies` ensina bastante.
-(apropos "texto") | Todos os nomes que contêm o texto.
+(doc name) | The description of a function.
+(source name) | Its code. Reading the one of `frequencies` teaches a lot.
+(apropos "text") | All the names that contain the text.
 :::
-E há a [lista oficial, por assunto](https://clojure.org/api/cheatsheet).
+And there is the [official list, by subject](https://clojure.org/api/cheatsheet).

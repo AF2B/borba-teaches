@@ -3,8 +3,8 @@ const std = @import("std");
 
 const greeting = "Olá, Zé!";
 const poem =
-    \\primeira linha
-    \\  segunda, com "aspas"
+    \\first line
+    \\  second, with "quotes"
 ;
 
 /// How many letters a text has, which is not the number of bytes.
@@ -44,15 +44,15 @@ fn writeCode(buffer: []u8, name: []const u8, number: u32) ![]u8 {
 }
 
 pub fn main() !void {
-    std.debug.print("{s} tem {d} bytes e {d} letras\n", .{
+    std.debug.print("{s} has {d} bytes and {d} letters\n", .{
         greeting,
         greeting.len,
         try countLetters(greeting),
     });
     std.debug.print("{s}\n", .{poem});
-    std.debug.print("soma: {d}\n", .{try sumList("10, 20, 12")});
-    std.debug.print("quem: {s}\n", .{userOf("ana@example.com") orelse "?"});
+    std.debug.print("sum: {d}\n", .{try sumList("10, 20, 12")});
+    std.debug.print("who: {s}\n", .{userOf("ana@example.com") orelse "?"});
 
     var buffer: [32]u8 = undefined;
-    std.debug.print("código: {s}\n", .{try writeCode(&buffer, "ZIG", 42)});
+    std.debug.print("code: {s}\n", .{try writeCode(&buffer, "ZIG", 42)});
 }

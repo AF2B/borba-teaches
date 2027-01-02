@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# E se a luz acabar agora?
+# What if the power ends now?
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-48)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-48)
 
-Quando `write` termina, o texto ainda não está no disco. O sistema guardou na memória e vai gravar depois, na ordem que quiser. Se a energia cair antes, o que sobra depende da ordem em que você pediu as coisas.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-48)
 
-`episode48.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+When `write` ends, the text is not on the disk yet. The system kept it in memory and will write it later, in any order it likes. If the power goes out before that, what is left depends on the order in which you asked for things.
+
+`episode48.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

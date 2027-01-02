@@ -1,8 +1,8 @@
-# Um dominó prova infinitos casos
-topic: Indução
-> Para provar algo sobre todo número natural, bastam duas coisas: vale para o zero, e, se vale para um, vale para o seguinte. É recursão, só que o resultado é uma prova.
+# One domino proves infinitely many cases
+topic: Induction
+> To prove something about every natural number, two things are enough: it holds for zero, and, if it holds for one, it holds for the next. It is recursion, but the result is a proof.
 
-:::scene 250 Como o dominó chega a qualquer número
+:::scene 250 How the domino gets to any number
 tag a 60 100 0 :dark
 tag b 160 100 1 :dark
 tag c 260 100 2 :dark
@@ -11,18 +11,18 @@ text e 435 100 ...
 arrow -x 82,100 136,100
 arrow -y 182,100 236,100
 arrow -z 282,100 336,100
-text n 240 200 falta provar todos
-step O primeiro | Prove para o zero. Em geral, sai por cálculo.
+text n 240 200 all of them left to prove
+step The first one | Prove it for zero. In general, it comes out by computing.
   a :green
-  . n = vale para 0
-step O passo | Prove: *se* vale para `n`, vale para `n + 1`. Uma prova só, com `n` qualquer.
+  . n = holds for 0
+step The step | Prove: *if* it holds for `n`, it holds for `n + 1`. A single proof, with any `n`.
   show x y z
-  . n = de cada um para o próximo
-step O resto cai sozinho | Vale para 0, então para 1, então para 2. Não sobra número de fora.
+  . n = from each one to the next
+step The rest falls by itself | It holds for 0, so for 1, so for 2. No number is left out.
   b :green
   . c :green
   . d :green
-  . n = vale para todos :green
+  . n = holds for all :green
 :::
 <<<
 :::code zero_add_left
@@ -36,13 +36,13 @@ example (n : Nat) : 0 + n = n := by
     trace_state
     rw [← Nat.add_assoc, ih]
 :::
-Em `succ`, o fato `ih` é a *hipótese de indução*: o que já se sabe sobre o `n` anterior.
+In `succ`, the fact `ih` is the *induction hypothesis*: what you already know about the `n` before.
 >>>
-Este é o teorema que travou no episódio 18. O cálculo parava porque `n` era uma letra. A indução separa os dois casos, e em cada um o cálculo anda.
+This is the theorem that got stuck in episode 18. The computation stopped because `n` was a letter. Induction separates the two cases, and in each one the computation moves.
 
-## A soma de 1 até n
-Somar um por um dá trabalho. Há uma fórmula, e aqui está a prova de que ela está certa. Sem divisão: o dobro da soma é `n * (n + 1)`.
-:::scene 280 Por que a fórmula funciona: `n = 3`
+## The sum from 1 to n
+Adding one by one is a lot of work. There is a formula, and here is the proof that it is right. Without division: twice the sum is `n * (n + 1)`.
+:::scene 280 Why the formula works: `n = 3`
 tag a1 100 50 1 :blue
 tag a2 100 95 2 :blue
 tag a3 100 140 3 :blue
@@ -53,12 +53,12 @@ text -s1 300 50 = 4
 text -s2 300 95 = 4
 text -s3 300 140 = 4
 text n 240 230 1 + 2 + 3
-step A soma que queremos | Três parcelas.
-step A mesma soma ao contrário | Lado a lado, cada linha dá o mesmo total.
+step The sum we want | Three terms.
+step The same sum backwards | Side by side, each row gives the same total.
   show b1 b2 b3
   . show s1 s2 s3
-step Três linhas de 4 | O dobro da soma é 3 vezes 4. A soma é 6.
-  n = 2 * soma = 3 * 4 :green
+step Three rows of 4 | Twice the sum is 3 times 4. The sum is 6.
+  n = 2 * sum = 3 * 4 :green
 :::
 <<<
 :::code sumTo
@@ -71,9 +71,9 @@ step Três linhas de 4 | O dobro da soma é 3 vezes 4. A soma é 6.
 :::code two_mul_sumTo
 :::
 >>>
-O desenho convence. A prova por indução cobre todos os casos, e Lean confere cada linha do `calc`.
+The drawing convinces. The proof by induction covers every case, and Lean checks each line of the `calc`.
 
-## Indução é recursão
+## Induction is recursion
 <<<
 :::code zero_add_left'
 :::
@@ -81,15 +81,15 @@ O desenho convence. A prova por indução cobre todos os casos, e Lean confere c
 :::run
 #check @Nat.rec
 :::
-Sem tática: uma função recursiva que devolve provas. A chamada `zero_add_left' n` é a hipótese de indução. E precisa terminar, pela mesma razão do episódio 08: senão uma prova poderia se apoiar em si mesma.
+Without tactics: a recursive function that returns proofs. The call `zero_add_left' n` is the induction hypothesis. And it has to end, for the same reason as in episode 08: otherwise a proof could lean on itself.
 >>>
 
-## Se a prova travar
+## If the proof gets stuck
 :::read
-O ih não encaixa | Compare o `ih` com o objetivo. Falta um `rw` para deixar os dois com a mesma forma.
-O ih fala de outro valor | Alguma letra deveria variar. Use `induction n generalizing k`. Episódio 25.
-O passo parece falso | Talvez o enunciado seja falso. Teste com `#eval` em casos pequenos antes de insistir.
-O passo é verdade, mas não sai | Prove algo *mais forte*. O `ih` também fica mais forte.
+The ih does not fit | Compare the `ih` with the goal. An `rw` is missing to give both the same shape.
+The ih talks about another value | Some letter should vary. Use `induction n generalizing k`. Episode 25.
+The step looks false | Maybe the statement is false. Test it with `#eval` on small cases before you insist.
+The step is true, but does not come out | Prove something *stronger*. The `ih` gets stronger too.
 :::
 :::run
 !example (n : Nat) : sumTo n = n * n := by
@@ -98,4 +98,4 @@ O passo é verdade, mas não sai | Prove algo *mais forte*. O `ih` também fica 
   | succ n ih => simp [sumTo, ih]
 #eval (List.range 4).map fun n => (sumTo n, n * n)
 :::
-Aqui o enunciado era falso, e o teste mostra logo: para `n = 2`, a soma é 3 e não 4.
+Here the statement was false, and the test shows it soon: for `n = 2`, the sum is 3 and not 4.

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# A falha também é um valor
+# Failure is a value too
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-12)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-12)
 
-`Option` diz que pode não haver resposta. `Except` diz também o motivo. Fazem o papel do `nil` e do mapa de erro do Clojure, com uma diferença: o compilador não deixa esquecer de conferir.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-12)
 
-`Episode12.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+`Option` says that there may be no answer. `Except` also says why. The type warns the caller, and the compiler does not let you forget to check.
+
+`Episode12.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

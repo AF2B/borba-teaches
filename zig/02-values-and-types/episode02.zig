@@ -17,19 +17,19 @@ fn label(is_big: bool) []const u8 {
     // SAFETY: both branches below fill it before anyone reads it.
     var text: []const u8 = undefined;
     if (is_big) {
-        text = "grande";
+        text = "large";
     } else {
-        text = "pequeno";
+        text = "small";
     }
     return text;
 }
 
 pub fn main() void {
     std.debug.print("{s}, {d}, {d}, {any}\n", .{ city, answer, half, is_open });
-    std.debug.print("{s} ocupa {d} byte\n", .{
+    std.debug.print("{s} takes {d} byte\n", .{
         @typeName(@TypeOf(answer)),
         @sizeOf(@TypeOf(answer)),
     });
-    std.debug.print("com taxa: {d}\n", .{addFee(100)});
+    std.debug.print("with the fee: {d}\n", .{addFee(100)});
     std.debug.print("{s}\n", .{label(true)});
 }

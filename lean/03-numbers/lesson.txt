@@ -1,8 +1,8 @@
-# Três menos cinco é zero
-topic: Números
-> Em Lean toda função responde sempre, então as contas “proibidas” ganham um valor combinado. Saber quais são evita surpresa em programa e em prova.
+# Three minus five is zero
+topic: Numbers
+> In Lean every function always answers, so the “forbidden” operations get an agreed value. Knowing which ones avoids surprises in programs and in proofs.
 
-:::scene 250 A mesma conta em dois tipos
+:::scene 250 The same sum in two types
 text a 110 40 Nat
 text b 360 40 Int
 tag x 110 95 3 - 5 :dark
@@ -11,11 +11,11 @@ tag -p 110 190 0 :red
 tag -q 360 190 -2 :green
 arrow -m 110,115 110,168
 arrow -n 360,115 360,168
-step Três menos cinco | Os números são iguais. Muda só o tipo.
-step Em `Nat`, para no zero | Não existe natural negativo. A subtração é *truncada*.
+step Three minus five | The numbers are the same. Only the type changes.
+step In `Nat`, it stops at zero | There is no negative natural number. The subtraction is *truncated*.
   show m
   . show p
-step Em `Int`, há sinal | O resultado é o que a escola ensinou.
+step In `Int`, there is a sign | The result is the one you learned at school.
   show n
   . show q
 :::
@@ -26,9 +26,9 @@ step Em `Int`, há sinal | O resultado é o que a escola ensinou.
 #eval 10 % 0
 #eval (1.0 : Float) / 0
 :::
-Dividir natural por zero dá 0. É uma escolha, não um erro de conta: a função precisa ter resposta para toda entrada. Quem usa é que deve provar, ou conferir, que o divisor não é zero.
+Dividing a natural number by zero gives 0. It is a choice, not a mistake: the function needs an answer for every input. Whoever uses it has to prove, or check, that the divisor is not zero.
 
-## Quando isso importa, mostre no tipo
+## When this matters, show it in the type
 <<<
 :::code subtract?;difference
 :::
@@ -38,10 +38,10 @@ Dividir natural por zero dá 0. É uma escolha, não um erro de conta: a funçã
 #eval subtract? 3 5
 #eval difference 3 5
 :::
-O `?` no fim do nome é costume: a função devolve `Option`, um tipo que avisa que pode não haver resposta. Episódio 12.
+The `?` at the end of the name is a custom: the function returns `Option`, a type that warns that there may be no answer. Episode 12.
 >>>
 
-## Divisão inteira
+## Integer division
 <<<
 :::code pack
 :::
@@ -53,10 +53,10 @@ O `?` no fim do nome é costume: a função devolve `Option`, um tipo que avisa 
 #eval (-7 : Int) % 2
 :::
 >>>
-Em `Int`, `%` nunca é negativo quando o divisor não é zero. Por isso `-7 / 2` dá -4, com resto 1.
+In `Int`, `%` is never negative when the divisor is not zero. That is why `-7 / 2` gives -4, with remainder 1.
 
-## Números de tamanho fixo
-`Nat` e `Int` crescem o quanto for preciso. Para falar com hardware, rede ou arquivos, há tipos que dão a volta:
+## Numbers of a fixed size
+`Nat` and `Int` grow as much as needed. To talk to hardware, network or files, there are types that wrap around:
 :::run
 #eval (255 : UInt8) + 1
 #eval (0 : UInt8) - 1
@@ -64,16 +64,16 @@ Em `Int`, `%` nunca é negativo quando o divisor não é zero. Por isso `-7 / 2`
 #eval (2 : Nat) ^ 100
 :::
 :::ways
-`Nat` | Contar, indexar, provar. A escolha padrão. | - | #eval (7 : Nat) + 3
-`Int` | Quando o negativo faz sentido, como um saldo. | - | #eval (3 : Int) - 10
-`UInt8` até `UInt64` | Bytes e palavras da máquina. Dão a volta. | - | #eval (250 : UInt8) + 10
-`Fin n` | De 0 até n - 1. Também dá a volta. | - | #eval (4 : Fin 5) + 3
-`Float` | Medidas. As igualdades da matemática não valem nele. | - | #eval (0.1 : Float) + 0.2 == 0.3
+`Nat` | Counting, indexing, proving. The default choice. | - | #eval (7 : Nat) + 3
+`Int` | When a negative number makes sense, such as a balance. | - | #eval (3 : Int) - 10
+`UInt8` to `UInt64` | Bytes and machine words. They wrap around. | - | #eval (250 : UInt8) + 10
+`Fin n` | From 0 to n - 1. It wraps around too. | - | #eval (4 : Fin 5) + 3
+`Float` | Measurements. The equalities of mathematics do not hold in it. | - | #eval (0.1 : Float) + 0.2 == 0.3
 :::
 
-## Por baixo dos panos: dois rostos do mesmo número
-:::scene 270 O 3 para o núcleo e para a máquina
-text a 240 25 para provar
+## Under the hood: two faces of the same number
+:::scene 270 The 3 for the kernel and for the machine
+text a 240 25 for proving
 tag z 95 75 zero :dark
 tag s1 190 75 succ :dark
 tag s2 285 75 succ :dark
@@ -81,11 +81,11 @@ tag s3 380 75 succ :dark
 arrow x 224,75 252,75
 arrow y 129,75 157,75
 arrow w 319,75 347,75
-text -b 240 150 para calcular
+text -b 240 150 for computing
 tag -m 240 205 0000 0011 :blue
-step Nas provas, `Nat` é uma escada | Zero, ou o sucessor de outro natural. Três é `succ (succ (succ zero))`.
-step No programa, é um número binário | Lean troca a escada por aritmética da máquina, e usa inteiros grandes quando passa de 63 bits.
+step In proofs, `Nat` is a ladder | Zero, or the successor of another natural number. Three is `succ (succ (succ zero))`.
+step In the program, it is a binary number | Lean changes the ladder for the arithmetic of the machine, and uses big integers when it goes past 63 bits.
   show b
   . show m
-step Você usa os dois | A definição simples deixa provar. A troca deixa rápido. `2 ^ 100` sai na hora.
+step You use both | The simple definition lets you prove. The change makes it fast. `2 ^ 100` comes out at once.
 :::

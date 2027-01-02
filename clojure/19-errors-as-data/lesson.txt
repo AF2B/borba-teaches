@@ -1,6 +1,6 @@
-# A falha também é um dado, com motivo
-topic: Erros
-> Uma linha inválida num arquivo não é uma surpresa: é um caso esperado. Devolva um mapa que diz se deu certo e, quando não deu, por quê. Exceção fica para o que ninguém esperava.
+# Failure is data too, with a reason
+topic: Errors
+> An invalid line in a file is not a surprise: it is an expected case. Return a map that says whether it worked and, when it did not, why. Exceptions are for what nobody expected.
 
 :::scene 270 `(parse-line {:name "tea" :amount "two"})`
 pipe up 0,75 480,75
@@ -9,15 +9,15 @@ cube b 300 73 amount
 pipe -down 300,133 300,225 480,225
 tag -bad 0 0 :bad-amount :red
 text ok 430 30 :ok :green
-text err 120 225 o trilho da falha
-step O nome passa | `check-name` devolve `{:ok linha}`. O trilho de cima é o do sucesso.
+text err 120 225 the failure track
+step The name passes | `check-name` returns `{:ok line}`. The track on top is the one of success.
   a :blue
-step A quantidade falha | `"two"` não é número. O valor muda de trilho.
+step The quantity fails | `"two"` is not a number. The value changes tracks.
   a :white
   b :red
   show down
   . bad >> down
-step Ninguém mais roda | O motivo vai direto até o fim, dentro de `:error`.
+step Nobody else runs | The reason goes straight to the end, inside `:error`.
   ok :ghost
 :::
 <<<
@@ -32,9 +32,9 @@ step Ninguém mais roda | O motivo vai direto até o fim, dentro de `:error`.
 (parse-line {:name "tea", :amount "two"})
 (parse-line {:name "", :amount "two"})
 :::
-`then` cabe em uma linha: se já há erro, ele passa adiante sem chamar o próximo passo.
+`then` fits in one line: if there is already an error, it passes it on without calling the next step.
 
-## Um tipo para o problema, não um texto
+## A type for the problem, not a text
 <<<
 :::code explain
 :::
@@ -45,11 +45,11 @@ step Ninguém mais roda | O motivo vai direto até o fim, dentro de `:error`.
 !(explain {:type :order/other})
 :::
 >>>
-Com uma keyword, o programa decide pelo caso: tentar de novo, avisar, ignorar. A frase para a pessoa sai num lugar só. E o `case` sem saída padrão acusa um tipo que ninguém tratou.
+With a keyword, the program decides by the case: try again, warn, ignore. The sentence for the person is written in a single place. And the `case` without a default reports a type that nobody handled.
 
-## Parar no primeiro ou juntar todos
+## Stop at the first one or gather them all
 <<<
-Para um formulário, a pessoa quer ver tudo o que está errado de uma vez. Então não encadeie: chame todas as conferências e junte.
+In a form, the person wants to see everything that is wrong at once. So do not chain: call all the checks and join them.
 :::code all-problems
 :::
 ---
@@ -59,32 +59,32 @@ Para um formulário, a pessoa quer ver tudo o que está errado de uma vez. Entã
 :::
 >>>
 
-## Exceção: a falha que interrompe
-:::scene 260 O caminho de uma exceção
+## Exception: the failure that interrupts
+:::scene 260 The path of an exception
 tag main 240 40 -main :dark
 tag report 240 100 report :dark
 tag withdraw 240 160 withdraw :dark
 arrow a 200,57 200,83
 arrow b 200,117 200,143
 text -boom 395 160 ex-info :red
-text -up 395 100 passa direto :red
+text -up 395 100 passes by :red
 text -caught 395 40 catch :green
-text t 240 230 cada um chamou o próximo
-step Uma função chama outra | Cada uma espera a resposta da de baixo.
-step `withdraw` lança | Ela não devolve nada. A execução para ali.
+text t 240 230 each one called the next
+step One function calls another | Each one waits for the answer of the one below.
+step `withdraw` throws | It returns nothing. The execution stops there.
   withdraw :red
   . show boom
-step Quem não trata é interrompido | `report` nem fica sabendo o motivo.
+step Whoever does not handle it is interrupted | `report` does not even learn the reason.
   report :ghost
   . show up
-step Até alguém pegar | O `catch` decide o que fazer. Se ninguém pegar, o programa termina com a mensagem.
+step Until someone catches it | The `catch` decides what to do. If nobody catches it, the program ends with the message.
   main :blue
   . show caught
 :::
 <<<
 :::code withdraw
 :::
-`ex-info` cria uma exceção com um mapa junto. `ex-data` devolve esse mapa.
+`ex-info` creates an exception with a map attached. `ex-data` returns that map.
 ---
 :::run
 (withdraw 500 200)
@@ -96,8 +96,8 @@ step Até alguém pegar | O `catch` decide o que fazer. Se ninguém pegar, o pro
 :::
 >>>
 
-## Na borda: exceção vira dado
-Arquivo, rede e banco lançam exceções do Java. Pegue a específica no lugar mais perto do mundo de fora e devolva um mapa. O resto do programa só conhece dados.
+## At the edge: an exception becomes data
+Files, network and databases throw Java exceptions. Catch the specific one in the place closest to the outside world and return a map. The rest of the program knows only data.
 <<<
 :::code read-settings
 :::
@@ -106,15 +106,15 @@ Arquivo, rede e banco lançam exceções do Java. Pegue a específica no lugar m
 (read-settings "missing.edn")
 :::
 :::read
-try ... catch | Tenta o corpo. Se lançar aquele tipo, roda o `catch`.
-finally | Roda sempre, dando certo ou não. Serve para fechar recursos.
+try ... catch | Tries the body. If it throws that type, runs the `catch`.
+finally | Always runs, whether it works or not. It is good for closing resources.
 :::
 >>>
 
-## Qual usar
+## Which one to use
 :::read
-nil | Só existe um motivo óbvio para faltar.
-{:error ...} | Falha esperada, e alguém precisa saber qual foi.
-Exceção | Defeito do programa, ou o mundo de fora falhou.
+nil | There is only one obvious reason for the absence.
+{:error ...} | An expected failure, and someone needs to know which one it was.
+Exception | A bug in the program, or the outside world failed.
 :::
-Nunca escreva um `catch` que pega tudo e devolve `nil`. O erro continua existindo, só que agora ninguém vê.
+Never write a `catch` that takes everything and returns `nil`. The error still exists, but now nobody sees it.

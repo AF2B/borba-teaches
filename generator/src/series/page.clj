@@ -104,7 +104,7 @@
   {"words"  (count (re-seq #"\S+" (str heading " " detail)))
    "phases" (map #(map action-value %) phases)})
 
-(defn- drawing [{:keys [title height caption shapes steps]}]
+(defn- drawing [words {:keys [title height caption shapes steps]}]
   (let [silent?     (every? (comp str/blank? :detail) steps)
         plain       #(str/replace % #"[`*]" "")
         description (->> (when-not silent?
@@ -123,7 +123,8 @@
                            "</button></li>"))]
     (str "<div class=\"lab" (when silent? " silent")
          "\"><figure><div class=\"bar\"><h3>" (inline title)
-         "</h3><button class=\"toggle\" type=\"button\">Pausar</button></div>"
+         "</h3><button class=\"toggle\" type=\"button\">" (:pause words)
+         "</button></div>"
          "<svg viewBox=\"0 0 " scene/scene-width " " height
          "\" role=\"img\" aria-label=\"" (escape description)
          "\" data-steps=\"" (escape script) "\">"
@@ -139,12 +140,12 @@
 
 ;; Blocks --------------------------------------------------------------------
 
-(defn- shown-error [printed]
+(defn- shown-error [words printed]
   (let [lines (str/split-lines printed)
         kept  (take error-lines (take-while (complement str/blank?) lines))]
     (str "<b class=\"no\">" (escape (str/join "\n" kept)) "</b>"
          (when (< (count kept) (count lines))
-           "\n<i>(o resto da mensagem foi cortado)</i>"))))
+           (str "\n<i>" (:cut words) "</i>")))))
 
 (defn- shown-input
   "The code of Zig appears without the margin of its lines in the lesson."
@@ -153,7 +154,7 @@
 
 (defn- answer
   "A command and what the tool printed."
-  [{:keys [language answers]} {:keys [line input must-fail?]}]
+  [{:keys [language answers words]} {:keys [line input must-fail?]}]
   (let [printed (answers line)
         typed   (map escape (str/split-lines (shown-input language input)))
         prompts (case language
@@ -162,7 +163,7 @@
     (str (str/join "\n" (map str prompts typed))
          (cond
            (str/blank? printed) ""
-           must-fail?           (str "\n" (shown-error printed))
+           must-fail?           (str "\n" (shown-error words printed))
            :else                (str "\n<b>" (escape printed) "</b>")))))
 
 (defn- way-row [{:keys [declarations] :as episode}
@@ -172,12 +173,12 @@
     (str "<div><div><h3>" (inline (:name way)) "</h3><p>" (inline usage)
          "</p></div><pre>" (str/join "\n\n" code) "</pre></div>")))
 
-(defn- block [{:keys [declarations files] :as episode} part]
+(defn- block [{:keys [declarations files words] :as episode} part]
   (case (:type part)
     :heading    (str "<h2>" (inline (:text part)) "</h2>\n")
     :subheading (str "<h3>" (inline (:text part)) "</h3>\n")
     :paragraph  (str "<p>" (inline (:text part)) "</p>\n")
-    :drawing    (drawing (:scene part))
+    :drawing    (drawing words (:scene part))
     :code       (str "<pre>"
                      (escape (str/join "\n\n" (map declarations (:names part))))
                      "</pre>\n")
@@ -232,28 +233,28 @@
     :lean    [file (str "lean " file)]
     :zig     [file (str "zig run " file)]))
 
-(defn- whole-file [{:keys [source printed] :as episode}]
+(defn- whole-file [{:keys [source printed words] :as episode}]
   (let [[path command] (how-to-run episode)
         line           (fn [text]
                          (if (re-find #"^\s*(;|--|/-|//)" text)
                            (str "<i>" (escape text) "</i>")
                            (escape text)))]
     (str "<section class=\"band\"><div class=\"in\">\n"
-         "<div class=\"bar\"><h2>O episódio inteiro num arquivo</h2>"
-         "<button class=\"copy\" type=\"button\">Copiar código</button></div>\n"
-         "<p>Salve como <code>" path "</code> e rode com <code>" command
-         "</code>.</p>\n"
+         "<div class=\"bar\"><h2>" (:whole-file words) "</h2>"
+         "<button class=\"copy\" type=\"button\">" (:copy words)
+         "</button></div>\n"
+         "<p>" (inline (format (:save-as words) path command)) "</p>\n"
          "<pre class=\"source\">"
          (str/join "\n" (map line (str/split-lines (str/trim source))))
          "</pre>\n"
          (if (str/blank? printed)
-           (str "<p class=\"soft\">O arquivo não imprime nada: "
-                "o Lean conferiu tudo e não achou erro.</p>\n")
-           (str "<h3 class=\"after\">Saída</h3>\n<pre><b>" (escape printed)
+           (str "<p class=\"soft\">" (:silent words) "</p>\n")
+           (str "<h3 class=\"after\">" (:output words) "</h3>\n<pre><b>"
+                (escape printed)
                 "</b></pre>\n"))
          "</div></section>\n")))
 
-(defn- neighbour [episodes {:keys [language number]} label offset]
+(defn- neighbour [episodes {:keys [language number words]} label offset]
   (let [wanted (+ number offset)
         other  (first (filter #(and (= language (:language %))
                                     (= wanted (:number %)))
@@ -261,19 +262,21 @@
         [address label text]
         (cond
           other         [(anchor other) label (:topic (:lesson other))]
-          (pos? offset) [(after-anchor language) "Depois daqui" "Próximos passos"]
+          (pos? offset) [(after-anchor language)
+                         (:after-last words)
+                         (:next-steps words)]
           :else         [(name language)
-                         "Começo"
-                         (str "Roadmap de " (language-name language))])]
+                         (:before-first words)
+                         (format (:roadmap-of words) (language-name language))])]
     (str "<a href=\"#" address "\"><span>" label "</span>" (escape text)
          "</a>")))
 
-(defn- page [episodes {:keys [language number lesson] :as episode}]
+(defn- page [episodes {:keys [language number lesson words] :as episode}]
   (let [topic (escape (:topic lesson))]
     (str "<template id=\"" (anchor episode) "\" data-title=\"" topic "\">\n"
          "<section class=\"band\"><div class=\"in\">\n"
          "<p class=\"where\"><a href=\"#" (name language) "\">"
-         (language-name language) " do zero</a>, EP "
+         (format (:from-zero words) (language-name language)) "</a>, EP "
          (format "%02d" number) ": " topic "</p>\n"
          "<h1>" (inline (:title lesson)) "</h1>\n"
          "<p class=\"lede\">" (inline (:lede lesson)) "</p>\n"
@@ -281,44 +284,49 @@
          "</div></section>\n"
          (whole-file episode)
          "<nav class=\"band next\"><div class=\"in\">"
-         (neighbour episodes episode "Anterior" -1)
-         (neighbour episodes episode "Próximo" 1)
+         (neighbour episodes episode (:previous words) -1)
+         (neighbour episodes episode (:next words) 1)
          "</div></nav>\n"
          "</template>\n")))
 
 (def ^:private showcase-place
-  "The drawing that plays on the home page: an episode and the title it has."
-  {:language :zig, :number 49, :title "Só se escreve no fim"})
+  "The episode whose first drawing plays on the home page."
+  {:language :zig, :number 49})
 
 (defn showcase
   "The drawing of the home page. It throws when no episode has it.
+  - words: the texts of the interface in the language of the site
   - episodes: maps with :language, :number and :lesson"
-  [episodes]
-  (let [{:keys [title]} showcase-place
-        scene           (->> episodes
-                             (filter #(= (select-keys showcase-place
-                                                      [:language :number])
-                                         (select-keys % [:language :number])))
-                             (mapcat (comp :blocks :lesson))
-                             (keep :scene)
-                             (filter #(= title (:title %)))
-                             first)]
+  [words episodes]
+  (let [scene (->> episodes
+                   (filter #(= showcase-place
+                               (select-keys % [:language :number])))
+                   (mapcat (comp :blocks :lesson))
+                   (some :scene))]
     (when-not scene
       (throw (ex-info "the drawing of the home page does not exist"
                       showcase-place)))
-    (drawing scene)))
+    (drawing words scene)))
+
+(defn- fill
+  "Puts each part where the text has its mark, such as {{style}}. It reads the
+  text once: a mark inside a lesson stays as it was written."
+  [text content]
+  (str/replace text
+               #"\{\{([a-z-]+)\}\}"
+               (fn [[mark part]] (get content (keyword part) mark))))
 
 (defn site
-  "The whole site, as one document that needs no other file.
-  - assets: a map with :shell, :style, :player, :showcase and :roadmap. The shell
-    has a mark such as {{style}} where each other part goes
+  "The whole site in one language, as one document that needs no other file.
+  - assets: a map with :shell, :home, :style, :player, :showcase and :roadmap. The
+    shell and the home page have marks where the other parts go
+  - words: the texts of the interface in the language of the site
   - episodes: maps with :language, :number, :file, :source, :files, :printed,
-    :lesson, :declarations by name and :answers by line"
-  [{:keys [shell] :as assets} episodes]
-  (let [content (assoc (select-keys assets [:style :player :showcase :roadmap])
-                       :episodes
-                       (str/join (map #(page episodes %) episodes)))]
-    ;; One pass over the shell: a mark inside a lesson stays as it was written.
-    (str/replace shell
-                 #"\{\{([a-z]+)\}\}"
-                 (fn [[mark part]] (get content (keyword part) mark)))))
+    :lesson, :words, :declarations by name and :answers by line"
+  [{:keys [shell home] :as assets} words episodes]
+  (let [pages (str/join (map #(page episodes %) episodes))]
+    (fill shell
+          (merge (update-vals words escape)
+                 (select-keys assets [:style :player :roadmap])
+                 {:home     (fill home assets)
+                  :episodes pages}))))

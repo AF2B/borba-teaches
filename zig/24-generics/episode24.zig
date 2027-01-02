@@ -70,15 +70,15 @@ pub fn main(init: std.process.Init) !void {
 
     var words: Stack([]const u8) = .{};
     defer words.deinit(gpa);
-    try words.push(gpa, "um");
-    try words.push(gpa, "dois");
-    std.debug.print("saiu: {s}\n", .{words.pop().?});
+    try words.push(gpa, "one");
+    try words.push(gpa, "two");
+    std.debug.print("came out: {s}\n", .{words.pop().?});
 
     const pair: Pair(u8, bool) = .{ .first = 7, .second = true };
-    std.debug.print("par: {d} {any}\n", .{ pair.first, pair.second });
+    std.debug.print("pair: {d} {any}\n", .{ pair.first, pair.second });
 
-    std.debug.print("maior: {d}\n", .{larger(f64, 2.5, 1.5)});
-    std.debug.print("dobro: {d}\n", .{double(@as(i8, -4))});
-    std.debug.print("soma: {d}\n", .{sum(u32, &.{ 1, 2, 3 })});
+    std.debug.print("larger: {d}\n", .{larger(f64, 2.5, 1.5)});
+    std.debug.print("double: {d}\n", .{double(@as(i8, -4))});
+    std.debug.print("sum: {d}\n", .{sum(u32, &.{ 1, 2, 3 })});
     showFields(Settings{});
 }

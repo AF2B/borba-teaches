@@ -10,7 +10,7 @@ pub fn main() void {
         std.debug.print("{d} °C = {d} °F\n", .{ celsius, temperature.toFahrenheit(celsius) });
         counter.add();
     }
-    std.debug.print("contas: {d}\n", .{counter.count});
+    std.debug.print("conversions: {d}\n", .{counter.count});
 }
 
 test {

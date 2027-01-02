@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Falhar faz parte da resposta
+# Failing is part of the answer
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-15)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-15)
 
-Ler um número pode falhar. Em Zig isso não é um desvio escondido: a função devolve um número *ou* um erro, o tipo diz isso, e quem chama precisa escolher o que fazer.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-15)
 
-`episode15.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Reading a number can fail. In Zig this is not a hidden detour: the function returns a number *or* an error, the type says so, and the caller has to choose what to do.
+
+`episode15.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

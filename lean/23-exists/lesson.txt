@@ -1,16 +1,16 @@
-# Mostrar que existe é mostrar qual
-topic: Existe
-> Para provar “existe um número tal que”, apresente o número e a prova. Para usar, abra o pacote e tire os dois de dentro.
+# To show that it exists is to show which one
+topic: Exists
+> To prove “there is a number such that”, present the number and the proof. To use it, open the package and take both out.
 
-:::scene 250 O pacote de um “existe”
+:::scene 250 The package of an “exists”
 frame pack 90 60 300 110 Even 10
 tag w 150 120 ? :dark
 tag p 300 120 10 = 2 * ? :dark
 text n 240 215 ∃ half, 10 = 2 * half
-step O que falta | Um número, e a prova de que ele serve.
-step Você escolhe o número | Lean não adivinha. Aqui, o 5.
+step What is missing | A number, and the proof that it works.
+step You choose the number | Lean does not guess. Here, 5.
   w = 5 :blue
-step E prova sobre ele | `10 = 2 * 5` sai por cálculo.
+step And prove things about it | `10 = 2 * 5` comes out by computing.
   p = 10 = 2 * 5 :green
   . n = ⟨5, rfl⟩
 :::
@@ -23,11 +23,11 @@ example : Even 10 := ⟨5, rfl⟩
 !example : Even 10 := ⟨4, rfl⟩
 example : ∃ n : Nat, n * n = 49 := ⟨7, rfl⟩
 :::
-Digite `\ex` para `∃`, e `\<`, `\>` para os colchetes.
+Type `\ex` for `∃`, and `\<`, `\>` for the brackets.
 >>>
 
-## Usar: abrir o pacote
-Se `a` é par, existe um `x` com `a = 2 * x`. Você não sabe qual, mas pode dar nome a ele.
+## Using it: opening the package
+If `a` is even, there is an `x` with `a = 2 * x`. You do not know which one, but you can give it a name.
 :::scene 270 `even_add`
 frame fa 20 40 200 90 Even a
 text a1 120 95 a = 2 * x
@@ -37,11 +37,11 @@ tag -s 240 175 2 * x + 2 * y :blue
 tag -r 240 235 2 * (x + y) :green
 arrow -u 120,134 160,154
 arrow -v 360,134 320,154
-step `obtain` abre os dois | Aparecem `x` e `y`, com as provas sobre eles.
-step Junte | Somando, dá `2 * x + 2 * y`.
+step `obtain` opens both | `x` and `y` appear, with the proofs about them.
+step Join them | Adding, you get `2 * x + 2 * y`.
   show u v
   . show s
-step O número do resultado | É `x + y`. A regra da distribuição confirma.
+step The number of the result | It is `x + y`. The distributive rule confirms it.
   show r
 :::
 <<<
@@ -57,10 +57,10 @@ example (a b : Nat) (ha : Even a) (hb : Even b) : Even (a + b) := by
 :::
 >>>
 
-## A ordem das palavras muda tudo
+## The order of the words changes everything
 :::read
-∀ n, ∃ m, m > n | Para cada número há um maior. *Verdade*: o `m` pode depender do `n`.
-∃ m, ∀ n, m > n | Há um número maior que todos. *Falso*: um só `m` teria de servir para todos.
+∀ n, ∃ m, m > n | For each number there is a larger one. *True*: the `m` can depend on the `n`.
+∃ m, ∀ n, m > n | There is a number larger than all. *False*: a single `m` would have to work for all of them.
 :::
 <<<
 :::code no_largest
@@ -72,10 +72,10 @@ example : ¬ ∃ m : Nat, ∀ n, m > n := by
   obtain ⟨m, bigger⟩ := h
   exact absurd (bigger m) (Nat.lt_irrefl m)
 :::
-A segunda prova usa o próprio `m`: ele teria de ser maior que ele mesmo.
+The second proof uses `m` itself: it would have to be larger than itself.
 >>>
 
-## Refutar com um contraexemplo
+## Refuting with a counterexample
 <<<
 :::code not_all_small
 :::
@@ -86,18 +86,18 @@ example : ¬ ∀ n : Nat, n * n ≠ 16 := by
   exact all 4 rfl
 :::
 >>>
-Para derrubar um “para todo”, basta *um* caso. Para derrubar um “existe”, é preciso um argumento sobre todos.
+To bring down a “for all”, *one* case is enough. To bring down an “exists”, you need an argument about all of them.
 
-## “Existe” não é uma busca
-:::scene 220 Dois jeitos de dizer que há um valor
+## “Exists” is not a search
+:::scene 220 Two ways to say that there is a value
 tag a 120 60 ∃ n, p n :dark
 tag b 350 60 { n // p n } :dark
-text ta 120 130 só afirma
-text tb 350 130 entrega
-step `∃` é uma afirmação | A prova é apagada ao compilar. Um programa não consegue tirar o número lá de dentro.
+text ta 120 130 only states
+text tb 350 130 delivers
+step `∃` is a statement | The proof is erased when compiling. A program cannot take the number out of it.
   a :blue
-step O subtipo é um dado | O número fica, e o programa usa. Episódio 27.
+step The subtype is data | The number stays, and the program uses it. Episode 27.
   a :dark
   b :blue
 :::
-Se o seu programa precisa do valor, devolva o valor junto com a prova, e não um `∃`.
+If your program needs the value, return the value together with the proof, and not an `∃`.

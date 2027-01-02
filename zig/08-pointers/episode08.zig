@@ -33,13 +33,13 @@ pub fn main() void {
     var pears: u32 = 8;
 
     increment(&apples);
-    std.debug.print("maçãs: {d}\n", .{apples});
+    std.debug.print("apples: {d}\n", .{apples});
 
     swap(&apples, &pears);
-    std.debug.print("trocadas: {d} e {d}\n", .{ apples, pears });
+    std.debug.print("swapped: {d} and {d}\n", .{ apples, pears });
 
     largerOf(&apples, &pears).* = 0;
-    std.debug.print("maior zerada: {d} e {d}\n", .{ apples, pears });
+    std.debug.print("larger one cleared: {d} and {d}\n", .{ apples, pears });
 
-    std.debug.print("dobro: {d}\n", .{twice(&pears)});
+    std.debug.print("double: {d}\n", .{twice(&pears)});
 }

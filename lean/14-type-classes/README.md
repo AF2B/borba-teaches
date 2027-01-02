@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Um contrato que Lean preenche sozinho
+# A contract that Lean fills in by itself
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-14)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-14)
 
-Uma classe diz o que um tipo precisa oferecer. A instância cumpre. E quem procura a instância certa é o compilador, inclusive montando uma a partir de outras.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-14)
 
-`Episode14.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A class says what a type must offer. The instance delivers it. And the one who looks for the right instance is the compiler, which can even build one out of others.
+
+`Episode14.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -1,23 +1,23 @@
-# O que acontece quando não cabe
-topic: Inteiros
-> Um inteiro tem um número fixo de bits, então tem um maior valor. Zig não finge que esse limite não existe: pergunta o que você quer fazer quando chegar lá.
+# What happens when it does not fit
+topic: Integers
+> An integer has a fixed number of bits, so it has a largest value. Zig does not pretend that this limit is not there: it asks what you want to do when you reach it.
 
-:::scene 270 250 + 10 num `u8`
+:::scene 270 250 + 10 in a `u8`
 cube box 110 120 250 | u8
-tag -stop 360 50 para tudo :red
+tag -stop 360 50 stops :red
 tag -wrap 360 120 4 :blue
 tag -full 360 190 255 :green
 text -one 240 50 a + b
 text -two 240 120 a +% b
 text -three 240 190 a +| b
-step Um `u8` vai até 255 | São 8 bits, todos ocupados em 255. Não há lugar para 260.
-step `+` para o programa | Soma que não cabe é defeito. No modo debug, o programa para e mostra a linha.
+step A `u8` goes up to 255 | It has 8 bits, all in use at 255. There is no room for 260.
+step `+` stops the program | A sum that does not fit is a bug. In debug mode, the program stops and shows the line.
   show one
   . show stop
-step `+%` dá a volta | Depois de 255 vem 0. Serve para hash e contador circular.
+step `+%` wraps around | After 255 comes 0. It is good for hashes and circular counters.
   show two
   . show wrap
-step `+|` fica no máximo | Encosta no 255 e não passa. Serve para volume e brilho.
+step `+|` stays at the maximum | It touches 255 and goes no further. It is good for volume and brightness.
   show three
   . show full
 :::
@@ -32,9 +32,9 @@ addWrapping(250, 10)
 addSaturating(250, 10)
 :::
 >>>
-Os mesmos três existem para subtrair e multiplicar: `-%`, `-|`, `*%`, `*|`.
+The same three exist for subtraction and multiplication: `-%`, `-|`, `*%`, `*|`.
 
-## Quando quem chama precisa saber
+## When the caller needs to know
 :::code addChecked
 :::
 :::run
@@ -43,13 +43,13 @@ addChecked(250, 10)
 @addWithOverflow(@as(u8, 250), 10)
 :::
 :::read
-error{Overflow}!u8 | A resposta é um `u8` ou um erro. Episódio 15.
-@addWithOverflow | Devolve o resultado com a volta e um bit que diz se passou.
+error{Overflow}!u8 | The answer is a `u8` or an error. Episode 15.
+@addWithOverflow | Returns the wrapped result and a bit that says whether it went over.
 :::
-Use esse jeito com número que vem de fora. O `+` comum é para conta que você sabe que cabe.
+Use this with numbers that come from outside. The plain `+` is for sums that you know will fit.
 
-## Dividir
-Com números sem sinal, `/` corta a parte que sobra. Com sinal, existem dois cortes possíveis, e Zig pede que você escolha.
+## Dividing
+With unsigned numbers, `/` cuts off what is left over. With signed ones there are two possible cuts, and Zig asks you to choose.
 <<<
 :::code divides;halve
 :::
@@ -62,7 +62,7 @@ divides(3, 12)
  n / 2
 :::
 >>>
-:::scene 230 Para onde arredondar -3,5
+:::scene 230 Where to round -3.5
 arrow -down 202,120 146,120
 arrow -up 278,120 334,120
 tag m4 120 120 -4 :ghost
@@ -70,12 +70,12 @@ tag m3 360 120 -3 :ghost
 tag v 240 120 -3.5 :dark
 text -f 120 60 @divFloor
 text -t 360 60 @divTrunc
-text -zero 360 185 lado do zero
-step -7 dividido por 2 | O resultado exato fica entre dois inteiros.
-step `@divTrunc` corta | Joga fora o que vem depois da vírgula. Anda na direção do zero.
+text -zero 360 185 zero side
+step -7 divided by 2 | The exact result falls between two integers.
+step `@divTrunc` cuts | It throws away what comes after the decimal point. It moves toward zero.
   show t zero up
   . m3 :blue
-step `@divFloor` desce | Vai sempre para o menor. É o que se usa com posição e calendário.
+step `@divFloor` goes down | It always goes to the smaller one. It is what you use with positions and calendars.
   m3 :ghost
   . show f down
   . m4 :blue
@@ -87,28 +87,28 @@ step `@divFloor` desce | Vai sempre para o menor. É o que se usa com posição 
 @rem(-7, 2)
 @mod(-7, 2)
 :::
-`@rem` acompanha o `@divTrunc`, e `@mod` acompanha o `@divFloor`. Dividir por zero para o programa, como a soma que não cabe.
+`@rem` goes with `@divTrunc`, and `@mod` goes with `@divFloor`. Dividing by zero stops the program, like a sum that does not fit.
 
-## Formas de escrever
+## Ways to write them
 :::ways
-Com separador | O `_` não muda nada. Serve para ler melhor. | population | population
-Binário | Começa com `0b`. | red_mask | red_mask
-Hexadecimal | Começa com `0x`. Cada letra vale 4 bits. | letter_a | letter_a
-Octal | Começa com `0o`. Aparece em permissão de arquivo. | - | 0o755
-Limites de um tipo | Não decore: pergunte. | - | std.math.maxInt(i32)
-Maior, menor, distância do zero | Já vêm na linguagem. | - | .{ @max(3, 9), @min(3, 9), @abs(-9) }
+With a separator | The `_` changes nothing. It makes the number easier to read. | population | population
+Binary | Starts with `0b`. | red_mask | red_mask
+Hexadecimal | Starts with `0x`. Each digit is worth 4 bits. | letter_a | letter_a
+Octal | Starts with `0o`. You see it in file permissions. | - | 0o755
+Limits of a type | Do not memorize them: ask. | - | std.math.maxInt(i32)
+Larger, smaller, distance from zero | They are built into the language. | - | .{ @max(3, 9), @min(3, 9), @abs(-9) }
 :::
 
-## Mexer nos bits
-:::scene 250 `&` deixa passar só onde há 1
-text la 70 60 valor
-text lb 70 115 filtro
-text lc 70 190 sai
+## Working with bits
+:::scene 250 `&` lets through only where there is a 1
+text la 70 60 value
+text lb 70 115 mask
+text lc 70 190 out
 tag a 260 60 1011 0110 :dark
 tag b 260 115 1110 0000 :dark
 tag -c 260 190 1010 0000 :blue
-step Duas linhas de bits | Cada coluna é resolvida sozinha.
-step 1 com 1 dá 1 | Todo o resto dá 0. O filtro apagou os cinco da direita.
+step Two rows of bits | Each column is solved alone.
+step 1 with 1 gives 1 | Everything else gives 0. The mask cleared the five on the right.
   show c
 :::
 :::run
@@ -121,9 +121,9 @@ step 1 com 1 dá 1 | Todo o resto dá 0. O filtro apagou os cinco da direita.
 @popCount(@as(u8, 0b1011))
 :::
 :::read
-& | 1 quando os dois são 1.
-^ | 1 quando são diferentes.
-~ | Inverte todos.
-<< e >> | Andam para a esquerda e para a direita. `1 << 3` é 2 elevado a 3.
-@popCount | Conta quantos bits estão em 1.
+& | 1 when both are 1.
+^ | 1 when they are different.
+~ | Flips them all.
+<< and >> | Move to the left and to the right. `1 << 3` is 2 to the power of 3.
+@popCount | Counts how many bits are 1.
 :::

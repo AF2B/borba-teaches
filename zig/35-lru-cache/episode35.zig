@@ -152,10 +152,10 @@ pub fn main(init: std.process.Init) !void {
     cache.put(9, 90);
 
     var found: [3]u32 = undefined;
-    std.debug.print("do mais novo ao mais velho: {any}\n", .{cache.keys(&found)});
+    std.debug.print("from newest to oldest: {any}\n", .{cache.keys(&found)});
 
     _ = cache.get(7);
     cache.put(5, 50);
-    std.debug.print("depois de ler 7 e pôr 5: {any}\n", .{cache.keys(&found)});
-    std.debug.print("3 ainda está? {?d}\n", .{cache.get(3)});
+    std.debug.print("after reading 7 and adding 5: {any}\n", .{cache.keys(&found)});
+    std.debug.print("is 3 still there? {?d}\n", .{cache.get(3)});
 }

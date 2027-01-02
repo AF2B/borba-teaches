@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Ordenar, com garantia de ponta a ponta
+# Sorting, guaranteed from end to end
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-30)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-30)
 
-Um programa que lê preços de um arquivo e mostra em ordem. A função que ordena vem com um teorema: para *qualquer* lista, a saída está em ordem e tem os mesmos valores.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-30)
 
-`Episode30.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+A program that reads prices from a file and shows them in order. The function that sorts comes with a theorem: for *any* list, the output is in order and has the same values.
+
+`Episode30.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

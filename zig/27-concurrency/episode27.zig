@@ -82,18 +82,18 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
 
     const start = Io.Clock.awake.now(io);
-    std.debug.print("soma: {d}\n", .{try bothDoubled(io)});
+    std.debug.print("sum: {d}\n", .{try bothDoubled(io)});
     const elapsed = start.untilNow(io, .awake).toMilliseconds();
-    std.debug.print("esperou uma vez só: {any}\n", .{elapsed < 2 * pause_ms});
+    std.debug.print("waited only once: {any}\n", .{elapsed < 2 * pause_ms});
 
-    std.debug.print("contador: {d}\n", .{try countTogether(io, 4, 1000)});
+    std.debug.print("counter: {d}\n", .{try countTogether(io, 4, 1000)});
 
     var range: Range = .{};
     var group: Io.Group = .init;
     defer group.cancel(io);
     for ([_]u32{ 7, 3, 9 }) |number| group.async(io, Range.add, .{ &range, io, number });
     try group.await(io);
-    std.debug.print("de {d} até {d}\n", .{ range.lowest, range.highest });
+    std.debug.print("from {d} to {d}\n", .{ range.lowest, range.highest });
 
-    std.debug.print("fila: {d}\n", .{try sumFromQueue(io, 100)});
+    std.debug.print("queue: {d}\n", .{try sumFromQueue(io, 100)});
 }

@@ -7,4 +7,4 @@ zig-out/
 .nrepl-port
 
 # What episode 49 of Zig creates when it is used
-zig/49-key-value-store/banco/
+zig/49-key-value-store/database/

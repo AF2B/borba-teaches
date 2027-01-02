@@ -30,10 +30,10 @@ fn ageOrZero(text: []const u8) u8 {
 /// What to tell a person about what was typed.
 fn explain(text: []const u8) []const u8 {
     if (parseAge(text)) |_| {
-        return "idade válida";
+        return "valid age";
     } else |err| switch (err) {
-        error.NotANumber => return "digite só números",
-        error.OutOfRange => return "confira a idade",
+        error.NotANumber => return "type only digits",
+        error.OutOfRange => return "check the age",
     }
 }
 
@@ -48,9 +48,9 @@ fn sell(stock: u32, age: []const u8) SaleError!u32 {
 }
 
 pub fn main() !void {
-    std.debug.print("idade: {d}\n", .{try parseAge("42")});
-    std.debug.print("diferença: {d}\n", .{try ageGap("42", "17")});
-    std.debug.print("x vale {d}\n", .{ageOrZero("x")});
+    std.debug.print("age: {d}\n", .{try parseAge("42")});
+    std.debug.print("difference: {d}\n", .{try ageGap("42", "17")});
+    std.debug.print("x is {d}\n", .{ageOrZero("x")});
     std.debug.print("200: {s}\n", .{explain("200")});
-    std.debug.print("venda: {any}\n", .{sell(0, "42")});
+    std.debug.print("sale: {any}\n", .{sell(0, "42")});
 }

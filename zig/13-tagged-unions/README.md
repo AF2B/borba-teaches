@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Um valor com várias formas
+# One value with many shapes
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-13)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-13)
 
-Um enum diz *qual* é o caso. Uma union marcada diz qual é o caso e carrega os dados que só aquele caso tem. Com ela, combinação sem sentido nem chega a existir.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-13)
 
-`episode13.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+An enum says *which* case it is. A tagged union says which case it is and carries the data that only that case has. With it, a combination that makes no sense cannot even exist.
+
+`episode13.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

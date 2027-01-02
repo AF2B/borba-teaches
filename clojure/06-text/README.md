@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Texto não muda, nasce outro
+# Text never changes, a new one is born
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-06)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-06)
 
-O texto do Clojure é o `String` do Java. Nenhuma função altera um texto: todas devolvem um novo. As ferramentas ficam em `clojure.string`.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-06)
 
-`episode06.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+The text of Clojure is the `String` of Java. No function changes a text: they all return a new one. The tools are in `clojure.string`.
+
+`episode06.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Escolher e responder
+# Choose and answer
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-05)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-05)
 
-`if` e `switch` escolhem um caminho e também devolvem um valor. O `switch` faz mais: confere se você pensou em todos os casos.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-05)
 
-`episode05.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+`if` and `switch` choose a path and also return a value. `switch` does more: it checks that you thought of every case.
+
+`episode05.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -1,21 +1,21 @@
-# Arrumar a bagunça no lugar certo
-topic: defer e errdefer
-> Quem abre, fecha. Quem pega memória, devolve. Zig não faz isso por você, mas deixa escrever a limpeza na linha seguinte à que criou a necessidade dela.
+# Clean up in the right place
+topic: defer and errdefer
+> Whoever opens, closes. Whoever takes memory gives it back. Zig does not do this for you, but it lets you write the cleanup on the line right after the one that made it necessary.
 
-:::scene 300 `defer` guarda para depois
+:::scene 300 `defer` keeps it for later
 frame f 40 40 400 230 useDoor
-tag a 140 85 abre :dark
-tag d 330 85 fecha :ghost
-tag u 140 150 usa :dark
-tag -r 140 220 fecha :green
+tag a 140 85 open :dark
+tag d 330 85 close :ghost
+tag u 140 150 use :dark
+tag -r 140 220 close :green
 arrow -go 320,107 178,205
-step A função abre a porta | A primeira linha roda.
+step The function opens the door | The first line runs.
   a :blue
-step `defer` não roda agora | A linha é anotada para a hora da saída.
+step `defer` does not run now | The line is noted down for the time of leaving.
   d :blue
-step O trabalho segue | O código do meio não precisa lembrar de nada.
+step The work goes on | The code in the middle does not have to remember anything.
   u :blue
-step Na saída, a limpeza roda | Não importa por onde a função saia: no fim, num `return` do meio ou num `try` que falhou.
+step On the way out, the cleanup runs | It does not matter where the function leaves: at the end, at a `return` in the middle or at a `try` that failed.
   show go
   . show r
 :::
@@ -27,9 +27,9 @@ step Na saída, a limpeza roda | Não importa por onde a função saia: no fim, 
 useDoor();
 :::
 >>>
-Sem o `defer`, cada `return` novo precisaria de um “fecha” antes dele. Um dia alguém esquece.
+Without `defer`, each new `return` would need a “close” before it. One day someone forgets.
 
-## Vários: o último entra, o primeiro sai
+## Several: the last one in is the first one out
 <<<
 :::code dress
 :::
@@ -38,22 +38,22 @@ Sem o `defer`, cada `return` novo precisaria de um “fecha” antes dele. Um di
 dress();
 :::
 >>>
-:::scene 250 Uma pilha de tarefas
-tag one 110 190 tira a meia :dark
-tag -two 110 140 tira o sapato :dark
-text l 110 235 anotado
-tag -first 360 90 1. sapato :green
-tag -second 360 150 2. meia :green
-text -r 360 235 na saída
-step Primeiro `defer` | Vai para o fundo da pilha.
-step Segundo `defer` | Fica por cima.
+:::scene 250 A stack of tasks
+tag one 110 190 sock off :dark
+tag -two 110 140 shoe off :dark
+text l 110 235 noted
+tag -first 360 90 1. shoe :green
+tag -second 360 150 2. sock :green
+text -r 360 235 leaving
+step First `defer` | It goes to the bottom of the stack.
+step Second `defer` | It stays on top.
   show two
-step Saída | Sai primeiro o de cima. Faz sentido: o que veio depois pode depender do que veio antes.
+step Leaving | The one on top goes first. It makes sense: what came later may depend on what came before.
   show r first
   . show second
 :::
 
-## Vale para o bloco, não só para a função
+## It belongs to the block, not only to the function
 <<<
 :::code visitRooms
 :::
@@ -62,22 +62,22 @@ step Saída | Sai primeiro o de cima. Faz sentido: o que veio depois pode depend
 visitRooms();
 :::
 >>>
-As chaves mandam. Dentro de um laço, a limpeza roda no fim de cada volta.
+The braces decide. Inside a loop, the cleanup runs at the end of each round.
 
-## errdefer: só se der errado
-Às vezes a função entrega o que abriu. Se deu certo, não é para fechar. Se falhou no meio, é.
-:::scene 270 Ou tudo, ou nada
+## errdefer: only if it goes wrong
+Sometimes the function hands over what it opened. If it worked, it must not close. If it failed in the middle, it must.
+:::scene 270 All or nothing
 pipe ok 245,80 480,80
 pipe bad 245,190 480,190
 cube s 180 133 lights | open
-tag -g 0 0 aberta :green
+tag -g 0 0 open :green
 tag -b 0 0 NoKey :red
 text -u 360 235 lights = false :red
-step Acende a luz | E anota com `errdefer` como desfazer.
+step It turns the light on | And notes down with `errdefer` how to undo it.
   s :blue
-step Tem chave | A função termina bem. O `errdefer` é esquecido, e a luz fica acesa.
+step There is a key | The function ends well. The `errdefer` is forgotten, and the light stays on.
   g >> ok
-step Não tem chave | A função devolve um erro. Antes de sair, o `errdefer` apaga a luz.
+step There is no key | The function returns an error. Before leaving, the `errdefer` turns the light off.
   s :red
   . b >> bad
   . show u
@@ -96,11 +96,11 @@ var room: Room = .{};
 :::
 >>>
 
-## As regras
+## The rules
 :::ways
-Uma linha | O mais comum. Vem logo depois do que precisa de limpeza. | useDoor
-Um bloco | Quando são vários passos. | - | defer { ⏎     print("um ", .{}); ⏎     print("dois\n", .{}); ⏎ } ⏎ print("primeiro\n", .{});
-Só no erro | `errdefer`. Precisa de uma função que pode falhar. | - | var room: Room = .{}; ⏎ room.open(false) catch {}; ⏎ room.lights
+One line | The most common one. It comes right after what needs the cleanup. | useDoor
+One block | When there are several steps. | - | defer { ⏎     print("one ", .{}); ⏎     print("two\n", .{}); ⏎ } ⏎ print("first\n", .{});
+Only on errors | `errdefer`. It needs a function that can fail. | - | var room: Room = .{}; ⏎ room.open(false) catch {}; ⏎ room.lights
 :::
 :::run
 !defer return;
@@ -109,8 +109,8 @@ var number: u32 = 1;
  number = 99;
 :::
 :::read
-Não pode sair | Dentro do `defer` não cabem `return` nem `try`. A função já está saindo.
-Vale o valor do fim | A linha roda na saída, então lê `number` como ele estiver lá.
-Ordem de escrita | Só conta o `defer` por onde o programa passou. Um `return` antes dele não o aciona.
+It cannot leave | Inside `defer` there is no place for `return` or `try`. The function is already leaving.
+The value at the end counts | The line runs on the way out, so it reads `number` as it is by then.
+Order of writing | Only a `defer` that the program went through counts. A `return` before it does not trigger it.
 :::
-No próximo episódio, o par fica assim: pedir memória numa linha, `defer` com a devolução na seguinte.
+In the next episode, the pair looks like this: ask for memory on one line, `defer` with the return on the next one.

@@ -1,20 +1,20 @@
-# Quem chama decide de onde vem
+# The caller decides where it comes from
 topic: Allocators
-> Em Zig, nenhuma função pega memória às escondidas. Se ela precisa, pede um `Allocator` a quem chamou. A mesma função pode usar o heap, um array na pilha ou uma arena, sem mudar uma linha.
+> In Zig, no function takes memory in secret. If it needs some, it asks the caller for an `Allocator`. The same function can use the heap, an array on the stack or an arena, without changing one line.
 
-:::scene 350 A função não sabe de quem é
-cube f 110 150 shout | função
-cube a 370 80 gpa | geral
-cube -b 370 245 [64]u8 | fixa
+:::scene 350 The function does not know whose it is
+cube f 110 150 shout | function
+cube a 370 80 gpa | general
+cube -b 370 245 [64]u8 | fixed
 arrow -x 170,125 308,90
 arrow -y 170,185 308,230
 tag note 110 30 allocator :dark
-step Ela recebe um `Allocator` | É um tipo só: um ponteiro e uma tabela de funções para pedir e devolver.
+step It receives an `Allocator` | It is a single type: a pointer and a table of functions to ask and give back.
   note :blue
-step Hoje, o heap | `shout(gpa, names)`.
+step Today, the heap | `shout(gpa, names)`.
   show x
   . a :blue
-step Amanhã, um array na pilha | `shoutInside` troca o allocator. O corpo de `shout` é o mesmo.
+step Tomorrow, an array on the stack | `shoutInside` changes the allocator. The body of `shout` is the same.
   hide x
   a :white
   show b y
@@ -34,22 +34,22 @@ var memory: [8]u8 = undefined;
  shoutInside(&memory, &.{ "ana", "bia" })
 :::
 >>>
-O terceiro não coube em 8 bytes: um texto para juntar, outro para a resposta. Acabar a memória é um erro comum, que se trata como os outros.
+The third one did not fit in 8 bytes: one text to join, another for the answer. Running out of memory is an ordinary error, handled like the others.
 
-## Arena: devolver tudo de uma vez
-:::scene 280 Muitos pedidos, uma devolução
+## Arena: give everything back at once
+:::scene 280 Many requests, one return
 frame m 60 60 360 130 arena
-tag -a 130 100 linha 0 :dark
-tag -b 250 100 linha 1 :dark
+tag -a 130 100 line 0 :dark
+tag -b 250 100 line 1 :dark
 tag -c 360 100 ... :dark
-tag -d 130 155 linha 98 :dark
-tag -e 260 155 linha 99 :dark
+tag -d 130 155 line 98 :dark
+tag -e 260 155 line 99 :dark
 text t 240 235 deinit
-step Uma arena vazia | Ela pede pedaços grandes ao allocator de trás.
-step Cada pedido pega o próximo espaço | É só andar para a frente. Nenhum `free` no caminho.
+step An empty arena | It asks the allocator behind it for large pieces.
+step Each request takes the next space | It only has to move forward. Not a single `free` on the way.
   show a b c
   . show d e
-step `deinit` devolve tudo | Uma linha de limpeza, não importa quantos textos foram criados.
+step `deinit` gives everything back | One line of cleanup, no matter how many texts were created.
   t :green
   . hide a b c d e
 :::
@@ -61,36 +61,36 @@ step `deinit` devolve tudo | Uma linha de limpeza, não importa quantos textos f
 reportSize(gpa, 100)
 :::
 >>>
-Combina com trabalho que tem começo e fim: um pedido de um servidor, um arquivo a processar. O `main` já recebe uma, em `init.arena`, que dura o programa inteiro.
+It suits work with a start and an end: a request to a server, a file to process. `main` already receives one, in `init.arena`, which lasts for the whole program.
 
-## Qual usar
+## Which one to use
 :::ways
-`init.gpa` | O padrão. No modo debug, avisa vazamento e devolução dupla. | - | const text = try gpa.dupe(u8, "oi"); ⏎ defer gpa.free(text); ⏎ text
-`ArenaAllocator` | Muitas coisas pequenas que acabam juntas. | reportSize
-`FixedBufferAllocator` | Limite conhecido, sem tocar no heap. | shoutInside
-`std.testing.allocator` | Nos testes. Vazar memória faz o teste falhar. Episódio 28.
-`std.heap.smp_allocator` | Rápido, para muitas threads, sem conferências.
-`std.heap.page_allocator` | Pede direto ao sistema, no mínimo uma página por vez. Serve de base para os outros. | - | std.heap.pageSize()
+`init.gpa` | The default. In debug mode, it warns about leaks and about giving back twice. | - | const text = try gpa.dupe(u8, "hi"); ⏎ defer gpa.free(text); ⏎ text
+`ArenaAllocator` | Many small things that end together. | reportSize
+`FixedBufferAllocator` | A known limit, without touching the heap. | shoutInside
+`std.testing.allocator` | In tests. Leaking memory makes the test fail. Episode 28.
+`std.heap.smp_allocator` | Fast, for many threads, without checks.
+`std.heap.page_allocator` | Asks the system directly, at least one page at a time. It is the base for the others. | - | std.heap.pageSize()
 :::
-Biblioteca nunca escolhe: recebe. Quem escolhe é o `main`, ou o teste.
+A library never chooses: it receives. The one who chooses is `main`, or the test.
 
-## Duas memórias e um erro no meio
-Quando uma função pede duas vezes, a segunda pode falhar. Sem cuidado, a primeira vaza.
-:::scene 270 `errdefer` cobre o meio
+## Two memories and an error in the middle
+When a function asks twice, the second request can fail. Without care, the first one leaks.
+:::scene 270 `errdefer` covers the middle
 tag a 110 70 first :dark
 tag -b 110 180 second :dark
 arrow -go 110,92 110,158
-tag -ok 360 70 devolve as duas :green
-tag -no 360 180 libera first :red
-step Primeiro pedido | Deu certo. `first` precisa de um dono.
+tag -ok 360 70 returns both :green
+tag -no 360 180 frees first :red
+step First request | It worked. `first` needs an owner.
   a :blue
-step `errdefer` logo abaixo | Se algo falhar daqui em diante, `first` é liberada.
+step `errdefer` right below | If something fails from here on, `first` is freed.
   show go
-step O segundo falha | O erro sobe, e o `errdefer` roda antes. Nada vaza.
+step The second one fails | The error goes up, and the `errdefer` runs before that. Nothing leaks.
   show b
   . b :red
   . show no
-step O segundo dá certo | O `errdefer` não roda. Agora as duas são de quem chamou.
+step The second one works | The `errdefer` does not run. Now both belong to the caller.
   hide no
   b :blue
   . show ok
@@ -102,15 +102,15 @@ step O segundo dá certo | O `errdefer` não roda. Agora as duas são de quem ch
 :::run
 var memory: [3]u8 = undefined;
  var fixed: std.heap.FixedBufferAllocator = .init(&memory);
- const result = copyTwice(fixed.allocator(), "oi");
+ const result = copyTwice(fixed.allocator(), "hi");
  .{ result, fixed.end_index }
 :::
 >>>
-Cabia um “oi”, não dois. O erro saiu, e `end_index` voltou a 0: a primeira cópia foi devolvida.
+One “hi” fitted, not two. The error came out, and `end_index` went back to 0: the first copy was given back.
 
-## O dono em três regras
+## The owner in three rules
 :::read
-Pediu e não entrega a ninguém | `defer` com `free`, na linha seguinte.
-Pediu e vai entregar | `errdefer` na linha seguinte, e um comentário: “the caller frees it”.
-Só recebeu para usar | Não libera. Nunca.
+Asked and hands it to nobody | `defer` with `free`, on the next line.
+Asked and will hand it over | `errdefer` on the next line, and a comment: “the caller frees it”.
+Only received it to use | Does not free it. Ever.
 :::

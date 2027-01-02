@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# O valor sabe o próprio tipo
+# A value knows its own type
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-02)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-02)
 
-Você não escreve tipos em Clojure. Cada valor carrega o seu, e a conferência acontece quando a função usa o valor.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-02)
 
-`episode02.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+You do not write types in Clojure. Each value carries its own, and the check happens when a function uses the value.
+
+`episode02.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

@@ -49,9 +49,9 @@ fn power(base: u64, comptime exponent: u32) u64 {
 }
 
 pub fn main() void {
-    std.debug.print("tabela: {any}\n", .{squares});
+    std.debug.print("table: {any}\n", .{squares});
     std.debug.print("fibonacci(10): {d}\n", .{tenth});
     std.debug.print("{s}\n", .{repeat("ab", 3)});
-    std.debug.print("bits de i32: {d}\n", .{bitsOf(i32)});
-    std.debug.print("2 elevado a 10: {d}\n", .{power(2, 10)});
+    std.debug.print("bits of i32: {d}\n", .{bitsOf(i32)});
+    std.debug.print("2 to the power of 10: {d}\n", .{power(2, 10)});
 }

@@ -1,25 +1,25 @@
-# Saber a hora de desistir
-topic: Cancelar e prazo
-> Na rede, o pior caso não é o erro. É o silêncio. Um programa que espera sem limite vai parando aos poucos, até que todas as tarefas estejam esperando por alguém que não vai responder. Toda espera precisa de um fim.
+# Know when to give up
+topic: Cancellation and deadlines
+> On the network, the worst case is not the error. It is the silence. A program that waits without a limit stops little by little, until all its tasks are waiting for someone who will not answer. Every wait needs an end.
 
-:::scene 300 Uma corrida contra o relógio
+:::scene 300 A race against the clock
 tag m 75 150 askWithin :dark
-tag a 260 80 resposta :blue
-tag b 260 220 relógio :blue
+tag a 260 80 answer :blue
+tag b 260 220 clock :blue
 arrow ga 140,136 192,98
 arrow gb 140,164 198,204
 tag -r 410 80 42 :green
 tag -t 400 220 Timeout :red
-step Duas tarefas começam juntas | Uma faz o pedido. A outra só dorme até o limite.
-step Quem chega primeiro decide | Se for a resposta, ótimo.
+step Two tasks start together | One makes the request. The other only sleeps until the limit.
+step Whoever arrives first decides | If it is the answer, great.
   show r
   . a :green
-step Se for o relógio | O limite passou. A resposta deixa de interessar.
+step If it is the clock | The limit has passed. The answer is no longer of interest.
   hide r
   a :blue
   show t
   . b :red
-step A outra é cancelada | Em qualquer um dos casos, ninguém fica para trás trabalhando à toa.
+step The other one is canceled | In either case, nobody is left behind working for nothing.
   . a :ghost
 :::
 <<<
@@ -31,28 +31,28 @@ askWithin(io, 1, 5000)
 askWithin(io, 60_000, 20)
 :::
 :::read
-Io.Select(Race) | Um grupo de tarefas em que se espera pela primeira. A union diz qual delas terminou.
-defer race.cancelDiscard() | Para as que sobraram e espera por elas.
-try slept | O relógio também pode ser cancelado, se quem chamou desistir antes.
+Io.Select(Race) | A group of tasks in which you wait for the first one. The union says which of them ended.
+defer race.cancelDiscard() | Stops the ones that are left and waits for them.
+try slept | The clock can be canceled too, if the caller gives up before.
 :::
 >>>
-O segundo pedido levaria um minuto. A resposta veio em 20 ms: `error.Timeout`.
+The second request would take a minute. The answer came in 20 ms: `error.Timeout`.
 
-## Cancelar é pedir
-:::scene 280 O pedido chega na próxima espera
+## Canceling is asking
+:::scene 280 The request arrives at the next wait
 tag c 80 80 cancel :dark
-frame t 200 40 250 200 a tarefa
-tag d 325 90 abre :blue
+frame t 200 40 250 200 the task
+tag d 325 90 open :blue
 tag s 325 145 sleep :blue
-tag -e 325 200 fecha :green
+tag -e 325 200 close :green
 arrow -g 128,88 286,136
-step A tarefa está dormindo | Ela abriu alguma coisa e ainda precisa fechar.
-step Alguém pede que pare | Nada é morto à força. O pedido fica guardado.
+step The task is sleeping | It opened something and still has to close it.
+step Someone asks it to stop | Nothing is killed by force. The request is kept.
   show g
-step A espera devolve `error.Canceled` | É um erro como outro qualquer, e o `try` o passa adiante.
+step The wait returns `error.Canceled` | It is an error like any other, and `try` passes it on.
   s :red
   . show e
-step O `defer` roda | A tarefa arruma a casa e termina.
+step The `defer` runs | The task tidies up and ends.
   . d :ghost
 :::
 <<<
@@ -62,10 +62,10 @@ step O `defer` roda | A tarefa arruma a casa e termina.
 :::run
 cancelHalfway(io)
 :::
-Uma porta aberta antes, nenhuma depois. A tarefa dormiria um minuto inteiro, mas saiu na hora e fechou a porta no caminho.
+One door open before, none after. The task would sleep for a whole minute, but it left at once and closed the door on the way.
 >>>
 
-## Quem só faz conta não ouve
+## Whoever only computes does not listen
 <<<
 :::code countForever
 :::
@@ -75,14 +75,14 @@ var task = try io.concurrent(countForever, .{io});
  task.cancel(io)
 :::
 :::read
-io.checkCancel() | Não espera nada, só olha se alguém pediu para parar.
-noreturn | Essa função nunca termina sozinha: só sai com um erro.
+io.checkCancel() | Waits for nothing, only checks whether someone asked it to stop.
+noreturn | This function never ends by itself: it leaves only with an error.
 :::
 >>>
-Sem aquela linha, `cancel` esperaria para sempre por um laço que não tem nenhum ponto de parada.
+Without that line, `cancel` would wait forever for a loop that has no stopping point.
 
-## Tentar de novo, com cuidado
-:::scene 290 Cada vez mais devagar
+## Trying again, with care
+:::scene 290 Slower each time
 tag t1 60 90 1ª :red
 tag t2 150 90 2ª :red
 tag -t3 265 90 3ª :red
@@ -90,12 +90,12 @@ tag -t4 420 90 4ª :green
 text w1 105 150 100
 text -w2 207 150 200
 text -w3 342 150 400
-text n 240 230 espera no máximo, em ms
-step Falhou, espere um pouco | Insistir na mesma hora só atrapalha quem já está sobrecarregado.
-step Falhou de novo, espere o dobro | O serviço ganha tempo para respirar.
+text n 240 230 longest wait, in ms
+step It failed, wait a little | Insisting right away only gets in the way of someone who is already overloaded.
+step It failed again, wait twice as long | The service gets time to breathe.
   show w2
   . show t3
-step E o dobro outra vez, até um teto | Depois de algumas tentativas, desista e devolva o erro.
+step And twice as long once more, up to a ceiling | After a few tries, give up and return the error.
   show w3
   . show t4
 :::
@@ -115,7 +115,7 @@ var source: std.Random.DefaultPrng = .init(42);
  askPatiently(&service, io, source.random(), 2)
 :::
 >>>
-O tempo é sorteado entre zero e o teto. Se mil clientes caíram juntos e todos esperassem exatamente 100 ms, voltariam juntos e derrubariam o serviço outra vez. No exemplo, as esperas são em microssegundos, só para a página ficar pronta logo.
+The time is drawn between zero and the ceiling. If a thousand clients failed together and all waited exactly 100 ms, they would come back together and bring the service down again. In the example, the waits are in microseconds, only so that the page is ready soon.
 
 <<<
 :::code "the wait grows and never passes the limit"
@@ -125,13 +125,13 @@ O tempo é sorteado entre zero e o teto. Se mil clientes caíram juntos e todos 
 $ zig test episode38.zig
 :::
 >>>
-`<<|` dobra sem passar do maior número do tipo. Com `<<` comum, os bits cairiam para fora, e lá pela trigésima tentativa a espera voltaria a zero. O teste existe por causa disso.
+`<<|` doubles without going past the largest number of the type. With plain `<<`, the bits would fall off, and around the thirtieth try the wait would go back to zero. The test exists because of that.
 
-## Antes de repetir, pergunte
+## Before you repeat, ask
 :::ways
-Ler de novo muda algo? | Não. Pode repetir à vontade.
-Criar de novo muda algo? | Talvez crie dois. O pedido pode ter dado certo, e só a resposta se perdeu.
-Como repetir sem medo | Mande um identificador único em cada pedido. Quem recebe guarda os que já viu, e responde a mesma coisa sem fazer de novo.
-Quem marca o prazo | Quem chama. Um prazo para o pedido inteiro, e não um para cada tentativa. Senão, a soma não tem limite.
+Does reading again change anything? | No. You can repeat it as much as you like.
+Does creating again change anything? | It may create two. The request may have worked, and only the answer got lost.
+How to repeat without fear | Send a unique identifier in each request. The receiver keeps the ones it has seen, and gives the same answer without doing it again.
+Who sets the deadline | The caller. One deadline for the whole request, and not one for each try. Otherwise, the sum has no limit.
 :::
-Guarde isto: prazo em toda espera, tentativas com limite, e repetição só do que pode ser repetido.
+Remember this: a deadline on every wait, tries with a limit, and repeating only what can be repeated.

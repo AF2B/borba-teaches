@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# A entrada que ninguém imaginou
+# The entry nobody imagined
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-45)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-45)
 
-Você testa as entradas em que pensou. O erro mora na que você não pensou. Um fuzzer inventa milhões delas, olha por onde o programa passou, e insiste no que abriu um caminho novo.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-45)
 
-`episode45.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+You test the inputs you thought of. The bug lives in the one you did not think of. A fuzzer invents millions of them, looks at where the program went, and insists on whatever opened a new path.
+
+`episode45.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

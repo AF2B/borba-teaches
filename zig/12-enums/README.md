@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Uma lista fechada de possibilidades
+# A closed list of possibilities
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-12)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-12)
 
-Um pedido está em rascunho, pago, enviado ou cancelado. Não existe um quinto caso. Um `enum` escreve isso no tipo, e o compilador passa a cobrar que você trate todos.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-12)
 
-`episode12.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+An order is a draft, paid, shipped or cancelled. There is no fifth case. An `enum` writes that in the type, and the compiler starts to demand that you handle them all.
+
+`episode12.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

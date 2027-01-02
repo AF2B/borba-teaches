@@ -1,8 +1,8 @@
-# Menor à esquerda, maior à direita
-topic: Árvore de busca
-> O mapa acha uma chave na hora, mas não sabe quem vem antes ou depois dela. A árvore de busca mantém tudo em ordem enquanto itens entram e saem, e por isso responde perguntas como "quem está entre 25 e 65?".
+# Smaller to the left, larger to the right
+topic: Search tree
+> A map finds a key at once, but does not know who comes before or after it. A search tree keeps everything in order while items come and go, and so it answers questions like "who is between 25 and 65?".
 
-:::scene 320 Procurar o 40
+:::scene 320 Looking for 40
 tag q 60 60 40 :blue
 tag a 260 60 50 :dark
 tag b 170 140 30 :dark
@@ -15,18 +15,18 @@ arrow ac 284,80 328,121
 arrow bd 156,160 126,201
 arrow be 184,160 216,201
 arrow cf 340,160 314,201
-text n 240 290 40 é menor que 50
-step Começa pela raiz | Menor vai para a esquerda, maior para a direita.
+text n 240 290 40 is smaller than 50
+step It starts at the root | Smaller goes to the left, larger to the right.
   . a :blue
-step Metade ficou para trás | O lado direito inteiro é maior que 50. Ninguém precisa olhar.
+step Half was left behind | The whole right side is larger than 50. Nobody needs to look.
   c :ghost
   f :ghost
   . b :blue
-  . n = 40 é maior que 30
-step Achou em três passos | Uma pergunta por andar.
+  . n = 40 is larger than 30
+step Found in three steps | One question for each level.
   d :ghost
   . e :green
-  . n = achou
+  . n = found
 :::
 <<<
 :::code link;contains;insert
@@ -39,13 +39,13 @@ var tree: Tree = .{};
  .{ tree.contains(40), tree.contains(45) }
 :::
 :::read
-?*Node | Um filho que pode não existir.
-*?*Node | O endereço desse campo. `link` não devolve o nó, e sim *onde está escrito* o endereço do nó. Quem recebe pode trocar a ligação, e a raiz não precisa de tratamento à parte.
+?*Node | A child that may not exist.
+*?*Node | The address of that field. `link` does not return the node: it returns *where* the address of the node *is written*. The caller can change the connection, and the root needs no special treatment.
 :::
 >>>
 
-## Tirar um do meio
-:::scene 320 O herdeiro
+## Removing one from the middle
+:::scene 320 The heir
 tag a 240 60 50 :red
 tag b 150 140 30 :dark
 tag c 330 140 70 :dark
@@ -57,15 +57,15 @@ arrow ac 264,80 308,121
 arrow bd 136,160 106,201
 arrow be 164,160 196,201
 arrow cf 320,160 294,201
-text n 240 290 tirar o 50
-step 50 tem dois filhos | Quem pode ficar no lugar dele? Precisa ser maior que tudo à esquerda e menor que tudo à direita.
-step O menor da direita serve | Desça uma vez para a direita e depois sempre para a esquerda.
+text n 240 290 remove 50
+step 50 has two children | Who can take its place? It must be larger than everything on the left and smaller than everything on the right.
+step The smallest on the right works | Go down once to the right and then always to the left.
   f :blue
-  . n = 60 é o herdeiro
-step Ele muda de lugar | Ninguém mais se mexe, e a ordem continua valendo.
+  . n = 60 is the heir
+step It changes place | Nobody else moves, and the order still holds.
   hide f cf
   . a = 60 :green
-  . n = a ordem continua
+  . n = the order still holds
 :::
 <<<
 :::code remove;takeSmallest
@@ -78,10 +78,10 @@ var tree: Tree = .{};
  _ = tree.remove(gpa, 50);
  tree.root.?.key
 :::
-Com um filho só, ou nenhum, é mais fácil: o filho, se houver, sobe para o lugar do pai.
+With only one child, or none, it is easier: the child, if there is one, goes up to the place of the parent.
 >>>
 
-## Um intervalo, já em ordem
+## A range, already in order
 <<<
 :::code collect
 :::
@@ -96,10 +96,10 @@ var tree: Tree = .{};
  found.items
 :::
 >>>
-Primeiro a esquerda, depois o próprio nó, depois a direita. Essa ordem de visita devolve tudo do menor ao maior. Os dois `if` evitam entrar em partes que estão fora do intervalo.
+First the left, then the node itself, then the right. This order of visits returns everything from the smallest to the largest. The two `if` avoid going into parts that are outside the range.
 
-## Quando a árvore vira uma lista
-:::scene 300 Entraram em ordem
+## When the tree becomes a list
+:::scene 300 They came in sorted
 tag a 80 50 1 :dark
 tag b 150 110 2 :dark
 tag c 220 170 3 :dark
@@ -108,10 +108,10 @@ arrow ab 102,68 130,92
 arrow bc 172,128 200,152
 arrow -cd 242,188 270,212
 text n 350 70 1 2 3 4
-step Cada um é maior que o anterior | Todos vão para a direita.
-step Não há mais metade para descartar | Procurar o último passa por todos.
+step Each one is larger than the one before | They all go to the right.
+step There is no half to throw away any more | Looking for the last one passes through all of them.
   show d cd
-  . n = 4 itens, 4 andares
+  . n = 4 items, 4 levels
 :::
 <<<
 :::code height;heightWith
@@ -122,8 +122,8 @@ heightWith(gpa, .shuffled)
 heightWith(gpa, .ascending)
 :::
 >>>
-Mil números sorteados cabem em poucos andares. Os mesmos mil, em ordem, fazem mil andares. E entrar em ordem é o caso mais comum: datas, números de pedido, nomes de uma lista já arrumada.
-A solução é uma árvore que se equilibra sozinha. A da biblioteca se chama `std.Treap`: cada nó ganha um número sorteado, e a árvore se arruma como se eles tivessem entrado naquela ordem sorteada.
+A thousand random numbers fit in a few levels. The same thousand, in order, make a thousand levels. And coming in order is the most common case: dates, order numbers, names from a list that is already sorted.
+The solution is a tree that balances itself. The one in the library is called `std.Treap`: each node gets a random number, and the tree arranges itself as if they had come in that random order.
 <<<
 :::code Balanced;heightOfBalanced
 :::
@@ -132,17 +132,17 @@ A solução é uma árvore que se equilibra sozinha. A da biblioteca se chama `s
 heightOfBalanced() < 50
 :::
 >>>
-Quem guarda os nós é você. A biblioteca só cuida das ligações. O próximo episódio mostra por que isso é bom.
+You are the one who stores the nodes. The library only takes care of the connections. The next episode shows why this is good.
 
-## Conferir
+## Checking
 :::run
 $ zig test episode34.zig
 :::
 
-## Precisa mesmo de uma árvore?
+## Do you really need a tree?
 :::ways
-Os dados não mudam | Um array ordenado e busca binária. Menos memória, e mais rápido. | findSorted | findSorted(&.{ 20, 30, 40, 50 }, 40)
-Só acha pela chave | Um mapa.
-Muda, e a ordem importa | Uma árvore equilibrada.
-Não cabe na memória | Árvore B: cada nó tem centenas de chaves, do tamanho de um bloco do disco, e a árvore tem três ou quatro andares. É a que a maioria dos bancos de dados usa.
+The data does not change | A sorted array and binary search. Less memory, and faster. | findSorted | findSorted(&.{ 20, 30, 40, 50 }, 40)
+You only find by key | A map.
+It changes, and order matters | A balanced tree.
+It does not fit in memory | A B-tree: each node has hundreds of keys, the size of a disk block, and the tree has three or four levels. It is the one most databases use.
 :::

@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Três menos cinco é zero
+# Three minus five is zero
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-03)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-03)
 
-Em Lean toda função responde sempre, então as contas “proibidas” ganham um valor combinado. Saber quais são evita surpresa em programa e em prova.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-03)
 
-`Episode03.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+In Lean every function always answers, so the “forbidden” operations get an agreed value. Knowing which ones avoids surprises in programs and in proofs.
+
+`Episode03.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

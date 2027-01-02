@@ -6,8 +6,8 @@ const Allocator = std.mem.Allocator;
 const Counts = std.StringHashMapUnmanaged(u32);
 
 const plurals: std.StaticStringMap([]const u8) = .initComptime(.{
-    .{ "pão", "pães" },
-    .{ "mão", "mãos" },
+    .{ "mouse", "mice" },
+    .{ "foot", "feet" },
 });
 
 /// How many times each word appears. The keys point into the text.
@@ -46,9 +46,9 @@ fn pluralOf(word: []const u8) ?[]const u8 {
 fn showInOrder(allocator: Allocator) Allocator.Error!void {
     var prices: std.array_hash_map.String(u32) = .empty;
     defer prices.deinit(allocator);
-    try prices.put(allocator, "pão", 2);
+    try prices.put(allocator, "bread", 2);
     try prices.put(allocator, "café", 12);
-    try prices.put(allocator, "leite", 6);
+    try prices.put(allocator, "milk", 6);
 
     for (prices.keys(), prices.values()) |name, price| {
         std.debug.print("{s}: {d}\n", .{ name, price });
@@ -58,13 +58,13 @@ fn showInOrder(allocator: Allocator) Allocator.Error!void {
 pub fn main(init: std.process.Init) !void {
     const gpa = init.gpa;
 
-    var counts = try countWords(gpa, "sol mar sol lua sol");
+    var counts = try countWords(gpa, "sun sea sun moon sun");
     defer counts.deinit(gpa);
-    std.debug.print("sol: {d}\n", .{counts.get("sol").?});
-    std.debug.print("rio: {any}\n", .{counts.get("rio")});
-    std.debug.print("palavras: {d}\n", .{counts.count()});
+    std.debug.print("sun: {d}\n", .{counts.get("sun").?});
+    std.debug.print("river: {any}\n", .{counts.get("river")});
+    std.debug.print("words: {d}\n", .{counts.count()});
 
-    std.debug.print("repete: {any}\n", .{try hasRepeated(gpa, &.{ 1, 2, 1 })});
-    std.debug.print("plural: {s}\n", .{pluralOf("pão") orelse "?"});
+    std.debug.print("repeats: {any}\n", .{try hasRepeated(gpa, &.{ 1, 2, 1 })});
+    std.debug.print("plural: {s}\n", .{pluralOf("mouse") orelse "?"});
     try showInOrder(gpa);
 }

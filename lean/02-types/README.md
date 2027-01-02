@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Tudo tem tipo, até o tipo
+# Everything has a type, even the type
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-02)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-02)
 
-Em Lean, valores têm tipo, tipos têm tipo, e afirmações matemáticas também são tipos. Entender essa escada agora deixa as provas naturais depois.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-02)
 
-`Episode02.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+In Lean, values have types, types have types, and mathematical statements are types too. Understanding this ladder now makes proofs natural later.
+
+`Episode02.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

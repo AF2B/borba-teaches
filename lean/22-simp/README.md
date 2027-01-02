@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Simplificar até sobrar o óbvio
+# Simplify until only the obvious is left
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-22)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-22)
 
-`simp` aplica muitas regras prontas, da esquerda para a direita, até nada mais mudar. Você pode ensinar as suas. É a tática que mais economiza trabalho.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-22)
 
-`Episode22.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+`simp` applies many ready rules, from left to right, until nothing changes any more. You can teach it your own. It is the tactic that saves the most work.
+
+`Episode22.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

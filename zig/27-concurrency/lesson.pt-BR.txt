@@ -1,0 +1,163 @@
+# Não ficar parado esperando
+topic: Concorrência
+> Um programa passa boa parte da vida esperando: o disco, a rede, o relógio. Dá para esperar por várias coisas ao mesmo tempo. O cuidado começa quando duas tarefas mexem na mesma memória.
+
+:::scene 300 Duas esperas ao mesmo tempo
+text m 60 60 main
+text a 60 140 first
+text b 60 220 second
+tag -s 145 60 async :dark
+tag -a1 265 140 200 ms :blue
+tag -b1 250 220 200 ms :blue
+tag -w 415 180 await :dark
+arrow -g1 165,80 220,122
+arrow -g2 130,80 205,202
+arrow -r1 317,148 370,170
+arrow -r2 302,212 370,191
+step `io.async` começa uma tarefa | E devolve um `Future`: a promessa de uma resposta.
+  show s
+  show g1 a1
+step Outra, sem esperar a primeira | As duas ficam em andamento.
+  show g2 b1
+step `await` espera a resposta | O total é perto de 200 ms, não 400.
+  show w
+  show r1 r2
+:::
+<<<
+:::code slowDouble;bothDoubled
+:::
+---
+:::run
+const start = Io.Clock.awake.now(io);
+ const sum = try bothDoubled(io);
+ const elapsed = start.untilNow(io, .awake).toMilliseconds();
+ .{ sum, elapsed < 2 * pause_ms }
+:::
+:::read
+io.async(f, .{ ... }) | Pode rodar junto. A função e os argumentos vão separados.
+.await(io) | Entrega o valor, ou o erro. Todo `Future` precisa de um `await` ou `cancel`.
+await nos dois, depois `try` | Se o `try` viesse antes, um erro no primeiro largaria o segundo sem dono.
+:::
+>>>
+
+## Duas formas de começar
+:::read
+io.async | Não importa se vai rodar junto ou depois: o resultado é o mesmo. Nunca falha ao começar.
+try io.concurrent | Precisa mesmo rodar junto, senão o programa trava. Falha se não der.
+:::
+:::run
+var task = try io.concurrent(slowDouble, .{ io, 21 });
+ task.await(io)
+var task = try io.concurrent(slowDouble, .{ io, 21 });
+ task.cancel(io)
+:::
+`cancel` pede que a tarefa pare e espera por ela. O pedido chega como `error.Canceled` na próxima espera, e o `try` cuida do resto. Por isso `io.sleep` devolve erro.
+
+## O perigo: a mesma memória
+:::scene 300 Uma soma que se perde
+tag ta 70 70 A :dark
+tag tb 70 210 B :dark
+cube n 240 140 5 | counter
+tag -ca 400 70 5 + 1 :blue
+tag -cb 400 210 5 + 1 :blue
+step `counter += 1` são três passos | Ler, somar, gravar.
+step A lê 5 | E vai somar.
+  show ca
+step B também lê 5 | Antes que A tenha gravado.
+  show cb
+step Os dois gravam 6 | Foram duas somas, e o número subiu uma só. Isso é uma corrida.
+  . n = 6 :red
+:::
+O resultado muda a cada vez que o programa roda, e quase sempre parece certo. Nenhum teste comum garante que vai pegar.
+
+## Um número: atomic
+<<<
+:::code addMany;countTogether
+:::
+---
+:::run
+countTogether(io, 4, 1000)
+:::
+:::read
+std.atomic.Value(u32) | Um número que se lê, soma e grava num passo só.
+fetchAdd(1, .monotonic) | Soma e devolve o valor de antes. `.monotonic` basta para contar; ordens mais fortes servem quando o número avisa que outros dados estão prontos.
+Io.Group | Várias tarefas que terminam juntas.
+defer group.cancel(io) | Se algo falhar no meio, ninguém fica para trás. Depois do `await`, não faz nada.
+:::
+>>>
+
+## Mais de um campo: mutex
+:::scene 280 Um de cada vez
+cube r 345 130 3 a 9 | Range
+tag a 75 70 A :dark
+tag b 75 190 B :dark
+tag k 205 130 lock :ghost
+arrow -ga 98,80 168,116
+arrow -gk 240,130 284,130
+arrow -gb 98,180 168,144
+step Quem quer mexer pede a vez | Só uma tarefa por vez passa do `lock`.
+  show ga
+  . k :blue
+  . show gk
+step A outra espera na porta | Nem chega a ver o valor pela metade.
+  show gb
+  . b :red
+step `unlock` libera | Com `defer`, ele acontece em qualquer saída.
+  hide ga
+  . b :blue
+:::
+<<<
+:::code Range
+:::
+---
+:::run
+var range: Range = .{};
+ var group: Io.Group = .init;
+ defer group.cancel(io);
+ for ([_]u32{ 7, 3, 9 }) |number| group.async(io, Range.add, .{ &range, io, number });
+ try group.await(io);
+ .{ range.lowest, range.highest }
+:::
+>>>
+O mutex só protege se todos usarem. Guarde-o na mesma struct dos dados e mexa neles só por funções dela.
+
+## Melhor ainda: não dividir
+:::scene 250 Passar adiante pela fila
+tag p 75 120 produce :dark
+frame q 160 75 190 90 Queue
+tag -q1 205 125 1 :blue
+tag -q2 255 125 2 :blue
+tag -q3 305 125 3 :blue
+tag c 420 120 soma :dark
+arrow i 125,120 154,120
+arrow o 356,120 384,120
+step Uma tarefa põe | `putOne` espera se a fila estiver cheia.
+  show q1
+  show q2
+  show q3
+step Outra tira, na mesma ordem | `getOne` espera se estiver vazia.
+  hide q1
+  . c :blue
+step `close` avisa que acabou | Quem lê recebe o que sobrou e depois `error.Closed`.
+  hide q2
+  hide q3
+:::
+<<<
+:::code produce;sumFromQueue
+:::
+---
+:::run
+sumFromQueue(io, 100)
+:::
+>>>
+Cada número tem um dono por vez, então não há corrida. O limite da fila é importante: sem ele, quem produz rápido demais encheria a memória.
+
+## Direto na thread
+:::run
+var counter: std.atomic.Value(u32) = .init(0);
+ const thread = try std.Thread.spawn(.{}, addMany, .{ &counter, 500 });
+ addMany(&counter, 500);
+ thread.join();
+ counter.load(.monotonic)
+:::
+`std.Thread` cria uma linha de execução do sistema operacional. Serve para contas pesadas que você quer controlar. Para esperar por arquivo e rede, prefira o `io`.

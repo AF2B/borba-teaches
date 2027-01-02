@@ -1,24 +1,24 @@
-# Só `nil` e `false` dizem não
-topic: Decisões
-> `if` não executa um bloco: ele vale um dos dois lados. E a pergunta é simples: tudo é verdadeiro, menos `nil` e `false`.
+# Only `nil` and `false` say no
+topic: Decisions
+> `if` does not run a block: it is worth one of its two sides. And the question is simple: everything is true, except `nil` and `false`.
 
-:::scene 250 Quem passa no `if`?
-frame yes 250 45 210 170 verdadeiro
+:::scene 250 Who gets past the `if`?
+frame yes 250 45 210 170 true
 tag a 80 50 0 :dark
 tag b 80 100 "" :dark
 tag c 80 150 [] :dark
 tag d 80 200 nil :dark
 tag -e 170 200 false :dark
-step Zero passa | Em outras linguagens, 0 é falso. Aqui é um número como os outros.
+step Zero passes | In other languages, 0 is false. Here it is a number like the others.
   a @ 355 75
   a :blue
-step Texto vazio passa | Ele existe. Para saber se está vazio, pergunte isso.
+step Empty text passes | It exists. To know whether it is empty, ask that.
   b @ 355 120
   b :blue
-step Coleção vazia também | O costume é perguntar com `seq`, que devolve `nil` quando não há itens.
+step So does an empty collection | The custom is to ask with `seq`, which returns `nil` when there are no items.
   c @ 355 165
   c :blue
-step Só dois ficam de fora | `nil` e `false`. Mais ninguém.
+step Only two stay out | `nil` and `false`. Nobody else.
   show e
   d :red
   . e :red
@@ -28,7 +28,7 @@ step Só dois ficam de fora | `nil` e `false`. Mais ninguém.
 (if (seq []) "has items" "empty")
 :::
 
-## Escolher entre dois
+## Choosing between two
 <<<
 :::code shipping
 :::
@@ -40,13 +40,13 @@ step Só dois ficam de fora | `nil` e `false`. Mais ninguém.
 :::
 >>>
 :::read
-(if pergunta a b) | Vale `a` quando a pergunta passa, senão `b`.
-(= a b) | Igual. `not=` é diferente.
-(and a b) (or a b) (not a) | E, ou, não.
+(if question a b) | It is worth `a` when the question passes, and `b` otherwise.
+(= a b) | Equal. `not=` is different.
+(and a b) (or a b) (not a) | And, or, not.
 :::
-Como `if` é um valor, ele cabe no meio de uma conta. Sem o segundo lado, o valor é `nil`.
+Since `if` is a value, it fits in the middle of a sum. Without the second side, the value is `nil`.
 
-## Escolher entre várias
+## Choosing among several
 :::scene 260 `(discount-percent 25000)`
 pipe slide 60,45 60,235
 tag v 60 45 25000
@@ -55,11 +55,11 @@ text b 240 115 >= 20000 :ghost
 text c 240 165 >= 10000 :ghost
 text d 240 215 :else :ghost
 tag -r 420 115 10 :blue
-step O valor chega | `cond` testa as perguntas na ordem em que você escreveu.
-step 25000 passa de 50000? | Não. Segue para a próxima linha.
+step The value arrives | `cond` tries the questions in the order you wrote them.
+step Is 25000 more than 50000? | No. Go to the next line.
   a :red
   v @ 60 65
-step 25000 passa de 20000? | Sim. A resposta é 10, e o resto nem é olhado.
+step Is 25000 more than 20000? | Yes. The answer is 10, and the rest is not even looked at.
   v @ 60 115
   b :green
   . show r
@@ -71,42 +71,42 @@ step 25000 passa de 20000? | Sim. A resposta é 10, e o resto nem é olhado.
 :::run
 (map discount-percent [100 10000 25000 90000])
 :::
-`:else` não é palavra especial. É uma keyword, e toda keyword passa no teste. Sem ela, quem não cai em nenhuma linha recebe `nil`.
+`:else` is not a special word. It is a keyword, and every keyword passes the test. Without it, whoever matches no line gets `nil`.
 >>>
 
-## Por baixo dos panos: só um lado roda
-:::scene 230 O caminho não escolhido nunca é calculado
+## Under the hood: only one side runs
+:::scene 230 The path that is not chosen is never computed
 cube choose 100 110 if | true
 tag ok 330 70 "ok" :dark
 tag boom 350 170 (/ 1 0) :dark
 arrow a 160,90 296,74
 arrow b 160,130 282,162
-step Dois candidatos | Os dois lados estão escritos. Um deles falharia.
-step A pergunta escolhe | Deu verdadeiro: só o lado de cima é calculado.
+step Two candidates | Both sides are written. One of them would fail.
+step The question chooses | It was true: only the top side is computed.
   ok :blue
-step O outro é ignorado | A divisão por zero nunca acontece.
+step The other is ignored | The division by zero never happens.
   boom :ghost
   b :ghost
 :::
-Uma função calcula todos os argumentos *antes* de rodar. Por isso `if` não pode ser função: é uma das poucas formas especiais da linguagem. `and`, `or`, `when` e `cond` são construídos em cima dele.
+A function computes all its arguments *before* it runs. That is why `if` cannot be a function: it is one of the few special forms of the language. `and`, `or`, `when` and `cond` are built on top of it.
 :::run
 (if true "ok" (/ 1 0))
 (and false (/ 1 0))
 (or nil 0 5)
 (and 1 2 3)
 :::
-Veja as duas últimas: `or` devolve o *primeiro que passa*, e `and` devolve o último valor. Não são só `true` e `false`.
+Look at the last two: `or` returns the *first one that passes*, and `and` returns the last value. They are not only `true` and `false`.
 
-## Qual usar
+## Which one to use
 :::ways
-`if` | Dois valores possíveis. | shipping
-`when` | Um lado só. Do contrário, `nil`. | warning | (map warning [3 50])
-`cond` | Perguntas diferentes entre si. | discount-percent
-`case` | Um valor comparado com opções fixas. | day-kind | (day-kind :sunday)
-`or` | Um valor padrão para quando falta. | display-name | (display-name {:name "Ana"})
+`if` | Two possible values. | shipping
+`when` | Only one side. Otherwise, `nil`. | warning | (map warning [3 50])
+`cond` | Questions that differ from each other. | discount-percent
+`case` | One value compared with fixed options. | day-kind | (day-kind :sunday)
+`or` | A default value for when one is missing. | display-name | (display-name {:name "Ana"})
 :::
-## `case` sem saída padrão
-Quando a lista de opções é fechada, não escreva um valor padrão. Se alguém inventar uma opção nova, o erro aparece na hora, com o nome dela.
+## `case` without a default
+When the list of options is closed, do not write a default value. If someone invents a new option, the error shows up at once, with its name.
 :::run
 !(day-kind :holiday)
 :::

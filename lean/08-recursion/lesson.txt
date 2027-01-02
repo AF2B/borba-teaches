@@ -1,21 +1,21 @@
-# Toda recursão precisa ter fim
-topic: Recursão e término
-> Em Clojure, uma função pode rodar para sempre. Em Lean, você mostra que ela termina. Não é capricho: uma função sem fim permitiria provar qualquer coisa.
+# Every recursion must end
+topic: Recursion and termination
+> In most languages, a function can run forever. In Lean, you show that it ends. This is not a whim: a function without an end would let you prove anything.
 
-:::scene 280 `total [5, 3, 2]` encolhe a cada passo
+:::scene 280 `total [5, 3, 2]` shrinks at each step
 tag a 130 40 [5, 3, 2] :dark
 tag -b 130 100 [3, 2] :dark
 tag -c 130 160 [2] :dark
 tag -d 130 220 [] :green
-text n 350 40 tamanho 3
-text -n2 350 100 tamanho 2
-text -n3 350 160 tamanho 1
-text -n4 350 220 tamanho 0
-step Começa com três itens | A chamada recursiva recebe só o resto da lista.
-step O resto é menor | Tirar um item sempre diminui. Lean percebe isso pelo padrão `first :: rest`.
+text n 350 40 length 3
+text -n2 350 100 length 2
+text -n3 350 160 length 1
+text -n4 350 220 length 0
+step It starts with three items | The recursive call receives only the rest of the list.
+step The rest is smaller | Taking out an item always makes it smaller. Lean sees this from the pattern `first :: rest`.
   show b n2
   . show c n3
-step Um natural não diminui para sempre | Chega a zero, no caso base. Logo, a função termina, para *qualquer* lista.
+step A natural number does not go down forever | It gets to zero, the base case. So the function ends, for *any* list.
   show d n4
 :::
 <<<
@@ -26,17 +26,17 @@ step Um natural não diminui para sempre | Chega a zero, no caso base. Logo, a f
 #eval total [5, 3, 2]
 #eval countdown 3
 :::
-Quando a chamada recebe um pedaço do próprio argumento, a recursão é *estrutural* e Lean aceita sem pedir nada.
+When the call receives a piece of the argument itself, the recursion is *structural* and Lean accepts it without asking for anything.
 >>>
 
-## O que acontece se não diminui
+## What happens if it does not get smaller
 :::run
 !def forever (n : Nat) : Nat := forever (n + 1)
 :::
-Imagine que fosse aceito: uma função `f n = f n + 1` daria um número igual a ele mais um. Disso se prova `0 = 1`, e de `0 = 1` se prova tudo. A exigência de término protege as provas.
+Imagine that it were accepted: a function `f n = f n + 1` would give a number equal to itself plus one. From that you prove `0 = 1`, and from `0 = 1` you prove everything. The demand that functions end protects the proofs.
 
-## Quando Lean não vê sozinho
-O maior divisor comum chama com `a % b`. Diminui, mas é preciso dizer *o quê* diminui e *por quê*.
+## When Lean does not see it alone
+The greatest common divisor calls itself with `a % b`. It gets smaller, but you have to say *what* gets smaller and *why*.
 :::scene 240 `gcd 48 36`
 tag a 90 50 48
 tag b 200 50 36 :blue
@@ -47,11 +47,11 @@ tag -b3 200 170 0 :blue
 text t 370 50 b = 36
 text -t2 370 110 48 % 36 = 12
 text -t3 370 170 36 % 12 = 0
-step A medida é o `b` | `termination_by b` aponta o que olhar.
-step O resto é menor que o divisor | `Nat.mod_lt` é um teorema da biblioteca que diz exatamente isso, quando `b` não é zero.
+step The measure is `b` | `termination_by b` points at what to look at.
+step The remainder is smaller than the divisor | `Nat.mod_lt` is a theorem of the library that says exactly this, when `b` is not zero.
   show a2 b2
   . show t2
-step Chegou a zero | A resposta é 12.
+step It got to zero | The answer is 12.
   show a3 b3
   . show t3
 :::
@@ -63,19 +63,19 @@ step Chegou a zero | A resposta é 12.
 #eval gcd 48 36
 #check @Nat.mod_lt
 :::
-O `h` do `if h : b = 0` guarda a informação de que `b` não é zero. O `have` usa essa informação para deixar anotado o que Lean precisa saber. Em casos simples, Lean acha esse argumento sem ajuda.
+The `h` in `if h : b = 0` keeps the information that `b` is not zero. The `have` uses this information to note down what Lean needs to know. In simple cases, Lean finds this argument without help.
 >>>
 
-## Três saídas
+## Three ways out
 :::ways
-Estrutural | Chame com um pedaço do argumento. A melhor opção, também para provar. | total
-Com medida | `termination_by` diz o que diminui. | gcd | #eval gcd 48 36
-`partial` | Desiste de mostrar o fim. Roda, mas nada se prova sobre ela. | collatz | #eval collatz 27
+Structural | Call it with a piece of the argument. The best option, for proving too. | total
+With a measure | `termination_by` says what gets smaller. | gcd | #eval gcd 48 36
+`partial` | It gives up on showing the end. It runs, but nothing can be proved about it. | collatz | #eval collatz 27
 :::
-A função `collatz` é um problema em aberto: ninguém sabe provar que ela termina para todo número.
+The function `collatz` is an open problem: nobody knows how to prove that it ends for every number.
 
-## E a memória?
-A conta à espera ocupa a pilha, como em Clojure. Com a chamada em última posição, vira um laço, e sem escrever `recur`:
+## What about memory?
+A sum that is waiting takes space on the stack. With the call in the last position, it becomes a loop:
 <<<
 :::code fastTotal
 :::
@@ -83,5 +83,5 @@ A conta à espera ocupa a pilha, como em Clojure. Com a chamada em última posi�
 :::run
 #eval fastTotal (List.range 1001)
 :::
-`where` define a função auxiliar `go`, com o acumulador.
+`where` defines the helper function `go`, with the accumulator.
 >>>

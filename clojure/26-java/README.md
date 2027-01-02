@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Trinta anos de bibliotecas ao alcance
+# Thirty years of libraries within reach
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-26)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-26)
 
-O Clojure roda na JVM, a máquina virtual do Java. Datas, arquivos, rede, criptografia: o que existe lá, você chama daqui, com a mesma regra de escrita. A ação vem primeiro.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-26)
 
-`episode26.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Clojure runs on the JVM, the Java virtual machine. Dates, files, network, cryptography: what exists there, you call from here, with the same writing rule. The action comes first.
+
+`episode26.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

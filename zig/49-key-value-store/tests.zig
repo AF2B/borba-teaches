@@ -11,13 +11,13 @@ const file_name = "data.log";
 const Change = struct { key: []const u8, value: ?[]const u8 };
 
 const story = [_]Change{
-    .{ .key = "gato", .value = "miau" },
-    .{ .key = "pato", .value = "quac" },
-    .{ .key = "gato", .value = "ronrom" },
-    .{ .key = "pato", .value = null },
-    .{ .key = "vaca", .value = "" },
+    .{ .key = "lion", .value = "roar" },
+    .{ .key = "crow", .value = "caws" },
+    .{ .key = "lion", .value = "rumble" },
+    .{ .key = "crow", .value = null },
+    .{ .key = "fish", .value = "" },
 };
-const keys = [_][]const u8{ "gato", "pato", "vaca", "rato" };
+const keys = [_][]const u8{ "lion", "crow", "fish", "bird" };
 
 fn apply(store: *Store, io: Io, change: Change) !void {
     if (change.value) |value| {
@@ -88,13 +88,13 @@ test "cut the file at every byte" {
             defer store.close(real_io, gpa);
             try expectState(store, whole);
             try std.testing.expectEqual(store.end, try store.file.length(real_io));
-            try store.put(real_io, gpa, "rato", "squi");
+            try store.put(real_io, gpa, "bird", "peep");
         }
         var store: Store = try .open(real_io, gpa, temporary.dir);
         defer store.close(real_io, gpa);
-        const rat = (try store.get(real_io, gpa, "rato")).?;
+        const rat = (try store.get(real_io, gpa, "bird")).?;
         defer gpa.free(rat);
-        try std.testing.expectEqualStrings("squi", rat);
+        try std.testing.expectEqualStrings("peep", rat);
     }
 }
 
@@ -205,7 +205,7 @@ const FaultyIo = struct {
 };
 
 const Action = enum { put, compact };
-const extra: Change = .{ .key = "rato", .value = "squi" };
+const extra: Change = .{ .key = "bird", .value = "peep" };
 
 /// Returns whether the action got to the end.
 fn attempt(store: *Store, io: Io, action: Action) bool {
@@ -264,9 +264,9 @@ test "one store at a time" {
 fn openAndChange(allocator: std.mem.Allocator, directory: Io.Dir) !void {
     var store: Store = try .open(real_io, allocator, directory);
     defer store.close(real_io, allocator);
-    try store.put(real_io, allocator, "gato", "miau");
-    _ = try store.remove(real_io, allocator, "gato");
-    try store.put(real_io, allocator, "pato", "quac");
+    try store.put(real_io, allocator, "lion", "roar");
+    _ = try store.remove(real_io, allocator, "lion");
+    try store.put(real_io, allocator, "crow", "caws");
     try store.compact(real_io, allocator);
 }
 

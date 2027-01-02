@@ -1,32 +1,32 @@
-# A entrada que ninguém imaginou
+# The entry nobody imagined
 topic: Fuzzing
-> Você testa as entradas em que pensou. O erro mora na que você não pensou. Um fuzzer inventa milhões delas, olha por onde o programa passou, e insiste no que abriu um caminho novo.
+> You test the inputs you thought of. The bug lives in the one you did not think of. A fuzzer invents millions of them, looks at where the program went, and insists on whatever opened a new path.
 
-:::scene 290 Um teimoso que presta atenção
-tag a 90 70 inventar :blue
-tag b 255 70 rodar :dark
-tag c 400 70 novo? :dark
-tag d 400 200 guardar :dark
+:::scene 290 Stubborn, but paying attention
+tag a 90 70 invent :blue
+tag b 255 70 run :dark
+tag c 400 70 new? :dark
+tag d 400 200 keep :dark
 arrow ab 148,70 213,70
 arrow bc 297,70 358,70
 arrow cd 400,90 400,181
 arrow da 346,200 90,200 90,90
-text n 240 260 a melhor até agora: NA
-step Inventa uma entrada | Muda um byte de outra que já tem, corta, cola, repete.
+text n 240 260 the best so far: NA
+step It invents an input | It changes a byte of another one it already has, cuts, pastes, repeats.
   n = NAMX
-step Roda o programa com ela | O compilador deixou marcas no código. Cada uma avisa quando alguém passa.
+step It runs the program with it | The compiler left marks in the code. Each one tells when someone goes by.
   a :dark
   b :blue
-step Passou por um lugar novo? | Uma letra certa a mais leva o programa um passo adiante.
+step Did it go through a new place? | One more right letter takes the program one step further.
   b :dark
   c :blue
   . n = NAMEx
-step Guarda, e parte dela | As próximas invenções começam daqui. É assim que ele chega fundo.
+step Keep it, and start from it | The next inventions start from here. This is how it gets deep.
   c :dark
   d :green
 :::
 
-## Por que não basta sortear
+## Why random is not enough
 <<<
 :::code progress;guessBlindly;guessWatching
 :::
@@ -40,70 +40,70 @@ var source: std.Random.DefaultPrng = .init(1);
  guessWatching(source.random(), 1_000_000)
 :::
 >>>
-Quatro letras dão mais de quatro bilhões de palavras. Às cegas, um milhão de tentativas quase nunca acha a certa. Sabendo quando uma letra está certa, são quatro problemas pequenos em vez de um enorme.
+Four letters make more than four billion words. Blindly, a million tries almost never find the right one. If you know when a letter is right, you have four small problems instead of a huge one.
 
-## O que testar
+## What to test
 <<<
 :::code writeName;readName;checkRoundTrip;checkAnyBytes
 :::
 ---
 :::read
-checkRoundTrip | Ida e volta: o que foi escrito é lido igual.
-checkAnyBytes | Bytes quaisquer dão um nome ou um erro. Nunca um travamento. E, se deram um nome, só havia um jeito de escrevê-lo.
-Smith | Quem inventa os valores. `slice` enche o buffer e diz quanto usou.
-std.testing.fuzz | Diz ao Zig que este teste aceita entradas inventadas.
+checkRoundTrip | There and back: what was written is read the same.
+checkAnyBytes | Any bytes give a name or an error. Never a crash. And, if they gave a name, there was only one way to write it.
+Smith | The one who invents the values. `slice` fills the buffer and says how much it used.
+std.testing.fuzz | Tells Zig that this test accepts invented inputs.
 :::
-Você não sabe qual é a resposta certa de uma entrada inventada. Por isso o teste cobra uma regra que vale para todas.
+You do not know the right answer for an invented input. That is why the test demands a rule that holds for all of them.
 :::run
 $ zig test episode45.zig
 :::
 >>>
 
-## Um leitor com defeito
+## A reader with a bug
 <<<
 :::file broken.zig
 :::
 ---
-Falta uma conferência. O tamanho escrito pode ser maior do que os bytes que vieram. Cem mil entradas sorteadas não acham isso: elas quase nunca começam com `NAME`.
+One check is missing. The written length can be larger than the bytes that came. A hundred thousand random inputs do not find this: they almost never start with `NAME`.
 :::run
 $ zig test broken.zig
 :::
-Tudo verde, e o programa está errado.
+All green, and the program is wrong.
 >>>
 
-## Ligar o fuzzer
+## Turning the fuzzer on
 <<<
 :::file build.zig
 :::
 ---
 :::read
-zig build test --fuzz=500K | Meio milhão de entradas para cada teste. Nenhuma quebra.
-zig build broken --fuzz=1M | Quebra antes de mil tentativas: `index out of bounds: index 8, len 7`.
-zig build test --fuzz | Sem um número, não para nunca, e mostra o andamento numa página.
-.zig-cache/f/crash | A entrada que quebrou fica guardada aqui.
+zig build test --fuzz=500K | Half a million inputs for each test. None breaks it.
+zig build broken --fuzz=1M | It breaks before a thousand tries: `index out of bounds: index 8, len 7`.
+zig build test --fuzz | Without a number, it never stops, and it shows the progress on a page.
+.zig-cache/f/crash | The input that broke it is kept here.
 :::
-O teste é o mesmo. Sem `--fuzz`, ele roda só os exemplos guardados, e por isso cabe em qualquer `zig test`.
+The test is the same. Without `--fuzz`, it runs only the stored examples, so it fits in any `zig test`.
 >>>
 
-## Dê a ele um bom começo
-:::scene 250 O exemplo abre a porta
+## Give it a good start
+:::scene 250 The example opens the door
 tag a 130 70 x?9k :dark
 tag b 130 170 NAME 3 ana :blue
-text t 360 70 parou na porta
-text -u 360 170 entrou
-step Do zero, ele fica na porta | `startsWith` compara as quatro letras de uma vez. Três certas não parecem melhores que nenhuma.
+text t 360 70 stuck at the door
+text -u 360 170 it got in
+step From zero, it stays at the door | `startsWith` compares the four letters at once. Three right ones do not look better than none.
   a :red
-step Com um exemplo que funciona, não | Mudar um byte dele já chega na parte que tem o defeito.
+step With an example that works, it does not | Changing one byte of it already gets to the part with the bug.
   show u
   . b :green
 :::
-Tirando o `corpus` do teste com defeito, um milhão de tentativas não achou nada. Com um único exemplo, bastaram algumas centenas. O começo de cada exemplo é o tamanho, em quatro bytes, porque é assim que `slice` o lê.
+Without the `corpus` of the test with the bug, a million tries found nothing. With a single example, a few hundred were enough. Each example starts with the length, in four bytes, because this is how `slice` reads it.
 
-## Quando ele achar
+## When it finds one
 :::read
-1. Guarde a entrada | Ela vira um teste comum, com nome, que roda sempre.
-2. Conserte | E veja o teste ficar verde.
-3. Ligue de novo | Um defeito costuma esconder outro.
+1. Keep the input | It becomes an ordinary test, with a name, that always runs.
+2. Fix it | And see the test turn green.
+3. Turn it on again | One bug often hides another.
 :::
 <<<
 :::code "entries that were a problem one day"
@@ -116,10 +116,10 @@ readName("NAME\xffana")
 :::
 >>>
 
-## Onde vale a pena
+## Where it is worth it
 :::ways
-Tudo que lê bytes de fora | Arquivos, mensagens da rede, texto de usuário.
-Duas versões da mesma conta | A rápida e a simples precisam concordar.
-Sequências de operações | O valor inventado escolhe o que fazer em seguida.
+Everything that reads bytes from outside | Files, network messages, text from users.
+Two versions of the same calculation | The fast one and the simple one have to agree.
+Sequences of operations | The invented value chooses what to do next.
 :::
-Um fuzzer que não achou nada não provou que não há nada. Ele diz que procurou, e quanto.
+A fuzzer that found nothing did not prove that there is nothing. It says that it searched, and how much.

@@ -52,10 +52,10 @@ pub fn main() void {
     var doubled = scores;
     doubleAll(&doubled);
 
-    std.debug.print("dias: {d}, letras: {d}\n", .{ closed.len, letters.len });
-    std.debug.print("segunda nota: {d}\n", .{itemAt(scores, 1)});
-    std.debug.print("dobro: {any}\n", .{doubled});
+    std.debug.print("days: {d}, letters: {d}\n", .{ closed.len, letters.len });
+    std.debug.print("second score: {d}\n", .{itemAt(scores, 1)});
+    std.debug.print("doubled: {any}\n", .{doubled});
     std.debug.print("original: {any}\n", .{scores});
-    std.debug.print("dígitos: {any}\n", .{countDigits("2025-01-02")});
-    std.debug.print("tabuleiro: {d}\n", .{sumBoard(board)});
+    std.debug.print("digits: {any}\n", .{countDigits("2025-01-02")});
+    std.debug.print("board: {d}\n", .{sumBoard(board)});
 }

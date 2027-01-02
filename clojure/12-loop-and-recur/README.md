@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Repetir é resolver um problema menor
+# Repeating is solving a smaller problem
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-12)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-12)
 
-Sem variável que muda, a repetição vem da função que chama a si mesma com uma entrada menor. E `recur` faz isso sem gastar memória.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-12)
 
-`episode12.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Without a variable that changes, repetition comes from a function that calls itself with a smaller input. And `recur` does this without spending memory.
+
+`episode12.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

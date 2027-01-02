@@ -1,22 +1,22 @@
-# A afirmação é o tipo, a prova é o valor
-topic: Proposições são tipos
-> Esta é a ideia central de Lean. Uma afirmação é um tipo. Uma prova é um valor desse tipo. Conferir uma demonstração vira conferir um tipo, o que o compilador já sabe fazer.
+# The statement is the type, the proof is the value
+topic: Propositions are types
+> This is the central idea of Lean. A statement is a type. A proof is a value of that type. Checking a proof becomes checking a type, which the compiler already knows how to do.
 
-:::scene 260 Dois mundos, a mesma regra
-text d 120 30 dados
-text l 350 30 lógica
+:::scene 260 Two worlds, the same rule
+text d 120 30 data
+text l 350 30 logic
 tag a 120 90 5 :blue
 tag at 120 190 Nat :dark
 tag p 350 90 rfl :blue
 tag pt 350 190 2 + 2 = 4 :dark
 arrow x 120,110 120,170
 arrow y 350,110 350,170
-text c 235 140 é do tipo
-step Um valor e o tipo dele | `5 : Nat`. O compilador confere que combina.
-step Uma prova e o que ela afirma | `rfl : 2 + 2 = 4`. A mesma conferência.
+text c 235 140 has the type
+step A value and its type | `5 : Nat`. The compiler checks that they match.
+step A proof and what it states | `rfl : 2 + 2 = 4`. The same check.
   a :dark
   p :green
-step Sem prova, não há valor | `2 + 2 = 5` é um tipo legítimo, só que vazio. Ninguém consegue construir um valor dele.
+step Without a proof, there is no value | `2 + 2 = 5` is a legitimate type, only empty. Nobody can build a value of it.
   pt = 2 + 2 = 5 :red
   p = ? :ghost
 :::
@@ -32,23 +32,23 @@ step Sem prova, não há valor | `2 + 2 = 5` é um tipo legítimo, só que vazio
 :::
 >>>
 :::read
-Prop | O tipo das afirmações.
-theorem nome : afirmação := prova | Igual a `def`: nome, tipo, valor.
-rfl | “Os dois lados dão o mesmo resultado ao calcular.” Vem de *reflexividade*.
+Prop | The type of statements.
+theorem name : statement := proof | Just like `def`: name, type, value.
+rfl | “Both sides give the same result when computed.” It comes from *reflexivity*.
 :::
-Escrever a afirmação não quer dizer que ela vale. `statement` é só uma frase. Quem garante é `two_plus_two`.
+Writing the statement does not mean that it holds. `statement` is only a sentence. The one that guarantees it is `two_plus_two`.
 
-## “Se p, então q” é uma função
-Uma prova de `p → q` transforma uma prova de `p` numa prova de `q`. É a mesma seta das funções.
-:::scene 230 Usar uma regra é chamar uma função
+## “If p, then q” is a function
+A proof of `p → q` turns a proof of `p` into a proof of `q`. It is the same arrow as in functions.
+:::scene 230 Using a rule is calling a function
 pipe in 0,108 185,108
 pipe out 295,108 480,108
 cube rule 240 106 p → q | rule
-tag -fact 0 0 prova de p
-tag -result 0 0 prova de q :green
-step Uma prova de `p` entra | Um fato que você já tem.
+tag -fact 0 0 proof of p
+tag -result 0 0 proof of q :green
+step A proof of `p` goes in | A fact that you already have.
   fact >> in
-step Uma prova de `q` sai | A regra foi usada. Essa é a dedução mais antiga da lógica, o *modus ponens*.
+step A proof of `q` comes out | The rule was used. This is the oldest deduction of logic, *modus ponens*.
   result >> out
 :::
 <<<
@@ -60,8 +60,8 @@ step Uma prova de `q` sai | A regra foi usada. Essa é a dedução mais antiga d
 :::
 >>>
 
-## “p e q” é um par
-Compare as duas definições. Uma troca dados, a outra demonstra. O corpo é o mesmo.
+## “p and q” is a pair
+Compare the two definitions. One swaps data, the other proves. The body is the same.
 <<<
 :::code swapPair
 :::
@@ -74,23 +74,23 @@ Compare as duas definições. Uma troca dados, a outra demonstra. O corpo é o m
 :::
 >>>
 
-## O dicionário
+## The dictionary
 :::read
-Afirmação | Tipo
-Prova | Valor desse tipo
-p → q | Função de provas em provas
-p ∧ q | Par
-p ∨ q | Um tipo com dois construtores: este lado ou aquele
-False | Um tipo sem construtor nenhum
-∀ n, ... | Função cujo tipo da resposta depende do `n`
-∃ n, ... | Par: o número e a prova sobre ele
+Statement | Type
+Proof | A value of that type
+p → q | A function from proofs to proofs
+p ∧ q | A pair
+p ∨ q | A type with two constructors: this side or that one
+False | A type with no constructor at all
+∀ n, ... | A function whose answer type depends on `n`
+∃ n, ... | A pair: the number and the proof about it
 :::
-Isso se chama *correspondência de Curry-Howard*. Não é uma comparação: em Lean, é assim que a lógica é feita.
+This is called the *Curry-Howard correspondence*. It is not a comparison: in Lean, this is how logic is made.
 
-## O que muda entre `def` e `theorem`
+## What changes between `def` and `theorem`
 :::ways
-`def` | O conteúdo importa: 5 é diferente de 6. | - | def answer : Nat := 6
-`theorem` | Só importa existir uma prova. O corpo fica fechado, e o compilador o apaga. | - | theorem fact : 6 = 6 := rfl
-`example` | Uma prova sem nome, para conferir e jogar fora. | - | example : 1 + 1 = 2 := rfl
+`def` | The content matters: 5 is different from 6. | - | def answer : Nat := 6
+`theorem` | It matters only that a proof exists. The body is closed, and the compiler erases it. | - | theorem fact : 6 = 6 := rfl
+`example` | A proof without a name, to check and throw away. | - | example : 1 + 1 = 2 := rfl
 :::
-Quando um exemplo de prova não mostra nada embaixo, é porque Lean aceitou. O silêncio é a resposta boa.
+When an example of a proof shows nothing below it, Lean accepted it. Silence is the good answer.

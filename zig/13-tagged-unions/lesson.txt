@@ -1,18 +1,18 @@
-# Um valor com várias formas
-topic: Unions marcadas
-> Um enum diz *qual* é o caso. Uma union marcada diz qual é o caso e carrega os dados que só aquele caso tem. Com ela, combinação sem sentido nem chega a existir.
+# One value with many shapes
+topic: Tagged unions
+> An enum says *which* case it is. A tagged union says which case it is and carries the data that only that case has. With it, a combination that makes no sense cannot even exist.
 
-:::scene 260 Um espaço, três usos
+:::scene 260 One space, three uses
 frame m 120 60 250 90 Shape
 tag kind 190 105 circle :blue
 tag data 300 105 2.0 :dark
-text a 190 180 qual caso
-text b 300 180 dados
-step Um círculo | Guarda o nome do caso e um raio.
-step Agora um retângulo | No mesmo lugar, outros dados. O raio não existe mais.
+text a 190 180 which case
+text b 300 180 data
+step A circle | It holds the name of the case and a radius.
+step Now a rectangle | In the same place, other data. The radius no longer exists.
   kind = rect :blue
   data = 2.0 3.0
-step Ou vazio | Este caso não tem dado nenhum.
+step Or empty | This case has no data at all.
   kind = empty :blue
   data = :ghost
 :::
@@ -29,22 +29,22 @@ Shape.area(.empty)
 :::
 >>>
 :::read
-union(enum) | A marca é um enum criado pelo compilador com os nomes dos casos.
-.circle => |radius| | “Se for círculo, chame o dado de `radius`.”
-empty | Um caso sem dado. Escreve-se `.empty`.
-|*radius| | O endereço do dado, para mudar no lugar.
+union(enum) | The tag is an enum that the compiler creates with the names of the cases.
+.circle => |radius| | “If it is a circle, call the data `radius`.”
+empty | A case without data. You write `.empty`.
+|*radius| | The address of the data, to change it in place.
 :::
 
-## Por que não uma struct com tudo
+## Why not a struct with everything
 <<<
-### Com struct
-Um campo `radius`, um `width`, um `height` e um `kind`. Quem garante que um círculo não tem largura? Ninguém. Cada função precisa conferir.
+### With a struct
+One field `radius`, one `width`, one `height` and one `kind`. Who guarantees that a circle has no width? Nobody. Each function has to check.
 ---
-### Com union
-Um círculo tem raio, e só. Largura de círculo não é um valor errado: é algo que não dá para escrever.
+### With a union
+A circle has a radius, and that is all. The width of a circle is not a wrong value: it is something you cannot write.
 >>>
 
-## Ler o caso errado
+## Reading the wrong case
 :::run
 const shape: Shape = .{ .circle = 2 };
  shape.circle
@@ -54,14 +54,14 @@ const shape: Shape = .{ .circle = 2 };
 const shape: Shape = .{ .circle = 2 };
  shape == .circle
 :::
-Ir direto no campo só vale quando você tem certeza. No modo debug, o engano para o programa. O `switch` é o caminho seguro: dentro de cada caso, o dado certo já está na mão.
+Going straight to the field is only for when you are sure. In debug mode, the mistake stops the program. `switch` is the safe way: inside each case, the right data is already in your hand.
 
-## Formas de usar
+## Ways to use them
 :::ways
-Caso com dados diferentes | Nada, um texto ou uma struct. | Payment | @as(Payment, .{ .card = "1234" })
-Responder por caso | Um `switch` que devolve valor. | describe
-Mudar por dentro | Com o endereço da union e `|*nome|`. | - | std.meta.activeTag(Shape{ .circle = 1 })
-Perguntar só o caso | `==` com o nome, ou `activeTag`. | - | @as(Payment, .cash) == .cash
+Cases with different data | Nothing, a text or a struct. | Payment | @as(Payment, .{ .card = "1234" })
+Answering by case | A `switch` that returns a value. | describe
+Changing from the inside | With the address of the union and `|*name|`. | - | std.meta.activeTag(Shape{ .circle = 1 })
+Asking only for the case | `==` with the name, or `activeTag`. | - | @as(Payment, .cash) == .cash
 :::
 :::run
 var shape: Shape = .{ .circle = 2 };
@@ -71,8 +71,8 @@ var buffer: [64]u8 = undefined;
  describe(&buffer, .{ .transfer = .{ .bank = 77, .account = 1 } })
 :::
 
-## Uma forma que contém ela mesma
-Uma conta é um número, ou uma soma de duas contas, ou um produto de duas contas. A union se lê igual à frase.
+## A shape that contains itself
+A calculation is a number, or a sum of two calculations, or a product of two calculations. The union reads just like the sentence.
 :::scene 280 (2 + 2) * 2
 tag m 240 50 multiply :dark
 tag a 130 140 add :dark
@@ -83,12 +83,12 @@ arrow x 215,72 150,118
 arrow y 265,72 332,118
 arrow z 115,162 82,208
 arrow w 145,162 178,208
-step Cada nó pergunta aos de baixo | `evaluate` chega no produto, que precisa dos dois lados.
-step A soma responde | 2 mais 2.
+step Each node asks the ones below | `evaluate` gets to the product, which needs both sides.
+step The sum answers | 2 plus 2.
   n1 :blue
   n2 :blue
   . a = 4 :blue
-step E o produto fecha | 4 vezes 2.
+step And the product finishes | 4 times 2.
   n3 :blue
   . m = 8 :green
 :::
@@ -103,12 +103,12 @@ const two: Expression = .{ .number = 2 };
  product.evaluate()
 :::
 >>>
-Os lados são ponteiros porque um valor não pode conter outro do mesmo tamanho que ele: seria infinito. O endereço tem tamanho fixo.
+The sides are pointers because a value cannot contain another one as large as itself: it would be infinite. An address has a fixed size.
 
-## Por baixo dos panos: o tamanho do maior
+## Under the hood: the size of the largest
 :::run
 @sizeOf(Shape)
 @sizeOf(f64)
 @sizeOf(Payment)
 :::
-Todos os casos dividem o mesmo espaço, com lugar para o maior deles, mais a marca. `Shape` precisa de 16 bytes para o retângulo, e a marca, com o alinhamento, leva a 24. Episódio 26.
+All the cases share the same space, with room for the largest of them, plus the tag. `Shape` needs 16 bytes for the rectangle, and the tag, with the alignment, takes it to 24. Episode 26.

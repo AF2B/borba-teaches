@@ -1,36 +1,36 @@
-# Sai quem ninguém procura
-topic: Lista ligada e cache LRU
-> Um cache guarda respostas que custaram caro, para não fazer a conta de novo. Como a memória acaba, ele precisa escolher quem sai. A regra mais usada é tirar o item que está há mais tempo sem ser pedido. Fechamos o bloco juntando duas estruturas que, sozinhas, não dariam conta.
+# Out goes what nobody looks for
+topic: Linked list and LRU cache
+> A cache keeps answers that were expensive, so that you do not compute them again. Since memory runs out, it has to choose who leaves. The most common rule is to take out the item that has gone the longest without being asked for. We close this part by joining two structures that could not do it alone.
 
-:::scene 300 Quem foi lido vai para a frente
-text l 90 50 mais novo
-text r 385 50 mais velho
+:::scene 300 What was read goes to the front
+text l 90 50 newest
+text r 385 50 oldest
 tag a 90 110 9 :dark
 tag b 240 110 3 :dark
 tag c 390 110 7 :dark
 arrow ab 114,110 214,110
 arrow bc 264,110 364,110
-text n 240 190 capacidade 3
+text n 240 190 capacity 3
 tag -x 240 250 5 :blue
-step Três respostas guardadas | A ordem é de uso, não de tamanho.
-step Alguém pede o 7 | Ele estava no fim. Vai para a frente, e os outros recuam.
+step Three answers stored | The order is by use, not by size.
+step Someone asks for 7 | It was at the end. It goes to the front, and the others move back.
   a = 7 :green
   b = 9
   c = 3
   . n = get(7) = 70
-step Chega o 5, e não há lugar | Sai o último, que é o 3. Ninguém o pede há mais tempo.
+step 5 arrives, and there is no room | The last one leaves, which is 3. Nobody has asked for it for the longest time.
   show x
   . c :red
   . n = put(5, 50)
-step O lugar dele é reaproveitado | Nenhuma memória nova foi pedida.
+step Its place is used again | No new memory was asked for.
   hide x
   . a = 5 :blue
   . b = 7 :dark
   . c = 9 :dark
 :::
 
-## Por que duas estruturas
-:::scene 300 O mapa aponta para dentro da lista
+## Why two structures
+:::scene 300 The map points inside the list
 frame m 30 40 130 220 by_key
 tag k7 95 100 7 :blue
 tag k9 95 160 9 :blue
@@ -43,13 +43,13 @@ arrow g9 120,160 290,160
 arrow g3 120,220 290,220
 arrow n1 340,120 340,142
 arrow n2 340,180 340,202
-step O mapa acha | Da chave para o item, sem percorrer nada. Mas um mapa não tem ordem.
+step The map finds | From the key to the item, without walking over anything. But a map has no order.
   . g9 :blue
   . e9 :blue
-step A lista ordena | Tirar um do meio e pôr na frente só troca alguns endereços. Mas ela não sabe achar.
+step The list orders | Taking one from the middle and putting it in front only changes a few addresses. But it does not know how to find.
   . e9 @ 340 100
   . e7 @ 340 160
-step Juntos | O mapa leva direto ao item, e a lista o muda de lugar. Nada disso depende da quantidade de itens.
+step Together | The map leads straight to the item, and the list moves it. None of this depends on the number of items.
   . e9 :green
 :::
 <<<
@@ -67,20 +67,20 @@ var cache: Cache = try .init(gpa, 3);
 :::
 >>>
 
-## A ligação mora dentro do item
+## The link lives inside the item
 <<<
 :::code Entry;entryOf
 :::
 ---
 :::read
-node | Os dois endereços, do vizinho de antes e do de depois, ficam num campo do próprio item. Isso se chama lista intrusiva.
-@fieldParentPtr("node", node) | A lista só conhece o campo. Como o compilador sabe onde o campo fica, ele volta ao começo do item com uma subtração.
-@alignCast | Promete que o endereço serve para um `Entry`, e confere no modo debug.
+node | The two addresses, of the neighbor before and of the one after, are in a field of the item itself. This is called an intrusive list.
+@fieldParentPtr("node", node) | The list knows only the field. Since the compiler knows where the field is, it goes back to the start of the item with a subtraction.
+@alignCast | Promises that the address is good for an `Entry`, and checks it in debug mode.
 :::
 >>>
-Na lista comum, cada item pede uma caixa à parte para as ligações. Aqui não há pedido nenhum: o item já nasce com lugar para elas. Um item pode até estar em duas listas, com dois campos.
+In an ordinary list, each item asks for a separate box for the links. Here nothing is asked for: the item is born with room for them. An item can even be in two lists, with two fields.
 
-## Toda a memória no começo
+## All the memory at the start
 <<<
 :::code init;vacant
 :::
@@ -94,23 +94,23 @@ var counting: std.testing.FailingAllocator = .init(gpa, .{});
  .{ before, counting.allocations }
 :::
 >>>
-Depois do `init`, `put` não pode falhar, e por isso nem devolve erro. Os endereços também nunca mudam, o que é obrigatório aqui: as ligações apontam para dentro de `entries`.
+After `init`, `put` cannot fail, so it does not even return an error. The addresses never change either, which is a must here: the links point inside `entries`.
 
-## O mapa certo para quem troca muito
+## The right map for constant change
 <<<
 :::file churn.zig
 :::
 ---
-Um cache cheio tira uma chave a cada uma que põe. Aqui, 25 mil chaves ficam guardadas, e cada volta troca todas.
+A full cache takes out one key for each one it puts in. Here, 25 thousand keys are kept, and each round changes them all.
 :::read
-std.AutoHashMap | 1ª volta: 4 ms. 2ª: 57 ms. 3ª: 600 ms. 4ª: 2300 ms.
-std.array_hash_map.Auto | 0,8 ms em todas as voltas.
+std.AutoHashMap | 1st round: 4 ms. 2nd: 57 ms. 3rd: 600 ms. 4th: 2300 ms.
+std.array_hash_map.Auto | 0.8 ms in every round.
 :::
-Medido num Intel i5-12400F, com `zig run -O ReleaseFast churn.zig`. O primeiro deixa uma marca em cada lugar que esvazia, e as buscas passam por todas. O segundo não deixa marcas, e por isso está no nosso cache.
+Measured on an Intel i5-12400F, with `zig run -O ReleaseFast churn.zig`. The first one leaves a mark in each place that it empties, and the searches pass through all of them. The second one leaves no marks, and that is why it is in our cache.
 >>>
-Os dois dão as mesmas respostas, e nenhum teste comum mostraria a diferença. Só a medida mostra.
+Both give the same answers, and no ordinary test would show the difference. Only measuring does.
 
-## Conferir contra uma versão simples
+## Checking against a simple version
 <<<
 :::code Model
 :::
@@ -121,12 +121,12 @@ Os dois dão as mesmas respostas, e nenhum teste comum mostraria a diferença. S
 $ zig test episode35.zig
 :::
 >>>
-`Model` percorre tudo a cada pedido. É lento e fácil de conferir com os olhos. Se os dois concordam em dez mil operações, a versão rápida merece confiança.
+`Model` walks over everything at each request. It is slow and easy to check by eye. If the two agree on ten thousand operations, the fast version deserves trust.
 
-## Quando não usar lista ligada
+## When not to use a linked list
 :::ways
-Percorrer tudo | Cada item pode estar longe do anterior na memória. Um array é bem mais rápido: episódio 42.
-Achar o décimo | Só andando dez vezes.
-Tirar do meio, já tendo o item | É para isso que ela serve. Cache, fila que aceita desistência, lista de tarefas de um sistema.
+Walking over everything | Each item may be far from the one before in memory. An array is much faster: episode 42.
+Finding the tenth | Only by walking ten times.
+Removing from the middle, with the item in hand | This is what it is for. A cache, a queue that accepts cancellations, the task list of a system.
 :::
-E um cache nem sempre ajuda. Se quase nunca a resposta pedida está guardada, ele só gasta memória. Conte os acertos antes de decidir.
+And a cache does not always help. If the answer you ask for is almost never stored, it only uses memory. Count the hits before you decide.

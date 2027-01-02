@@ -8,7 +8,7 @@ Zig, Lean 4 and Clojure from zero: three series, 109 animated episodes. Every ex
 [![Clojure 1.12.6](https://img.shields.io/badge/Clojure-1.12.6-0074D9?logo=clojure&logoColor=white)](https://clojure.org)
 [![Java 25](https://img.shields.io/badge/Java-25-0074D9?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/25/)
 [![109 episodes](https://img.shields.io/badge/episodes-109-0074D9)](#zig-episodes)
-[![Lessons in Portuguese](https://img.shields.io/badge/lessons-pt--BR-0074D9)](docs/pt-BR/README.md)
+[![English and Portuguese](https://img.shields.io/badge/lessons-en%20%7C%20pt--BR-0074D9)](https://af2b.github.io/borba-teaches/pt-BR/)
 
 **English** | [Português (Brasil)](docs/pt-BR/README.md)
 
@@ -17,7 +17,7 @@ Zig, Lean 4 and Clojure from zero: three series, 109 animated episodes. Every ex
 >
 > The folders `zig/`, `lean/` and `clojure/` hold what the site is made from. A `lesson.txt` is written for the generator: on the site it is an animated page.
 
-The lessons and the site are in Portuguese. The code and its documentation are in English.
+The site is in English. The button in its header changes to Portuguese and stays on the same lesson. The Portuguese site starts at <https://af2b.github.io/borba-teaches/pt-BR/>.
 
 ## Contents
 
@@ -66,25 +66,30 @@ cd zig/01-names-and-functions && zig run episode01.zig
 ## Structure
 
 ```
-zig/NN-topic/       episodeNN.zig, lesson.txt and a link to the page
-lean/NN-topic/      EpisodeNN.lean, lesson.txt and a link to the page
-clojure/NN-topic/   episodeNN.clj, lesson.txt and a link to the page
-generator/          reads the lessons, runs the examples, checks the drawings, writes the page
-assets/             the page around the episodes, its style, the player and the roadmap
+zig/NN-topic/       episodeNN.zig, the lesson in both languages and a link to the page
+lean/NN-topic/      EpisodeNN.lean, the lesson in both languages and a link to the page
+clojure/NN-topic/   episodeNN.clj, the lesson in both languages and a link to the page
+generator/          reads the lessons, runs the examples, checks the drawings, writes the pages
+assets/             the page around the episodes, its style and the player
+assets/en/          the home page, the roadmaps and the texts of the interface
+assets/pt-BR/       the same files in Portuguese
 docs/pt-BR/         this page in Portuguese
-site/               the result, one HTML file (not in git)
+site/               the result, one HTML file for each language (not in git)
 ```
 
 ## Writing an episode
 
 `lesson.txt` is the source of a page, not the page: the animated version is on the site. `make build` also writes the `README.md` of each episode folder from it. It is Markdown plus blocks that start with `:::`, a notation of this repository that only `generator/` reads. `:::scene` describes a drawing, step by step.
 
-A new episode also needs a stage in `assets/roadmap.edn`, which says what to learn in each language, in which episodes, and when to move on.
+`lesson.txt` is the original, in English. `lesson.pt-BR.txt` is the same lesson in Portuguese: only the texts change. The commands, the blocks and the steps of each drawing stay the same, because both pages show the same run.
+
+A new episode also needs a stage in `assets/en/roadmap.edn` and in `assets/pt-BR/roadmap.edn`, which says what to learn in each language, in which episodes, and when to move on.
 
 The code never lives in the lesson: `:::code name` copies a declaration from the source file, and `:::run` sends commands to a real session of the language. Zig has no session, so the commands become a program. The build stops when
 
 - an example fails, or an example marked with `!` does not fail;
 - a declaration does not exist;
+- a lesson has no translation, or the translation left the original;
 - in any step of a drawing, two elements overlap, an arrow crosses an element, or something leaves the frame.
 
 ## Checks
@@ -161,7 +166,7 @@ The first 30 cover the language. From 31 on, four blocks go deeper, and each one
 | # | Topic | Title |
 |---|---|---|
 | 41 | [Measuring](https://af2b.github.io/borba-teaches/#zig-41) | The stopwatch lies too |
-| 42 | [Processor cache](https://af2b.github.io/borba-teaches/#zig-42) | The neighbour already came along |
+| 42 | [Processor cache](https://af2b.github.io/borba-teaches/#zig-42) | The neighbor already came along |
 | 43 | [SIMD](https://af2b.github.io/borba-teaches/#zig-43) | Thirty-two at a time |
 | 44 | [A fast reader](https://af2b.github.io/borba-teaches/#zig-44) | Faster, with the same answer |
 
@@ -235,7 +240,7 @@ The first 30 cover the language. From 31 on, four blocks go deeper, and each one
 | 19 | [Errors](https://af2b.github.io/borba-teaches/#clojure-19) | Failure is data too, with a reason |
 | 20 | [Spec](https://af2b.github.io/borba-teaches/#clojure-20) | Check at the door, trust afterwards |
 | 21 | [Multimethods](https://af2b.github.io/borba-teaches/#clojure-21) | One name, one body for each case |
-| 22 | [Protocols and records](https://af2b.github.io/borba-teaches/#clojure-22) | A contract that many types fulfil |
+| 22 | [Protocols and records](https://af2b.github.io/borba-teaches/#clojure-22) | A contract that many types fulfill |
 | 23 | [State with atom](https://af2b.github.io/borba-teaches/#clojure-23) | The value does not change, the reference does |
 | 24 | [Concurrency](https://af2b.github.io/borba-teaches/#clojure-24) | Many things at the same time |
 | 25 | [Files and effects](https://af2b.github.io/borba-teaches/#clojure-25) | The world stays at the edge |

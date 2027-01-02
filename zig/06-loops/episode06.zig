@@ -64,8 +64,8 @@ fn factorial(limit: u64) u64 {
 
 pub fn main() void {
     std.debug.print("1 + 2 + ... + 100 = {d}\n", .{sumUpTo(100)});
-    std.debug.print("soma: {d}\n", .{sumAll(&scores)});
+    std.debug.print("sum: {d}\n", .{sumAll(&scores)});
     showScores();
-    std.debug.print("tem 9? {any}\n", .{contains(&scores, 9)});
+    std.debug.print("has 9? {any}\n", .{contains(&scores, 9)});
     std.debug.print("5! = {d}\n", .{factorial(5)});
 }

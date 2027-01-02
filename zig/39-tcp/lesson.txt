@@ -1,39 +1,39 @@
-# Um cano, não um correio
+# A pipe, not a mailbox
 topic: TCP
-> TCP leva bytes de um programa a outro, em ordem e sem perder nenhum. Mas ele não sabe o que é uma mensagem. Quem envia três textos pode ver o outro lado receber um só pedaço, ou dez. Separar as mensagens é trabalho seu.
+> TCP takes bytes from one program to another, in order and without losing any. But it does not know what a message is. Whoever sends three texts may see the other side receive a single piece, or ten. Separating the messages is your job.
 
-:::scene 300 Os bytes não guardam onde cortar
-text l1 75 50 enviado
-tag a 190 50 pão :blue
+:::scene 300 Bytes do not remember where to cut
+text l1 75 50 sent
+tag a 190 50 milk :blue
 tag b 290 50 café :green
 pipe p 60,140 420,140
-tag x 60 140 pão :blue
+tag x 60 140 milk :blue
 tag -y 60 140 café :green
-text -l2 90 240 recebido
-tag -r1 205 240 pãoca :red
+text -l2 90 240 received
+tag -r1 205 240 milkca :red
 tag -r2 320 240 fé :red
-step Dois envios | Cada um parece uma coisa só.
-step No meio, viram um fio de bytes | A rede junta e corta onde achar melhor.
+step Two sends | Each one looks like a single thing.
+step In the middle, they become a string of bytes | The network joins and cuts wherever it likes.
   x >> p
   . y >> p
-step Do outro lado, outros pedaços | Nada se perdeu, e a ordem está certa. Só as bordas sumiram.
+step On the other side, other pieces | Nothing was lost, and the order is right. Only the borders are gone.
   show l2 r1
   . show r2
 :::
 
-## Diga o tamanho antes
-:::scene 260 O tamanho vai na frente
+## Say the length first
+:::scene 260 The length goes in front
 tag s1 70 110 0 4 :dark
-tag t1 165 110 pão :blue
+tag t1 165 110 milk :blue
 tag s2 260 110 0 5 :dark
 tag t2 365 110 café :green
-text n 240 200 “pão” tem 4 bytes
-step Dois bytes dizem quanto vem | O acento ocupa um byte a mais: são 4, e não 3.
-step Quem lê sabe quando parar | Lê dois bytes, descobre o tamanho e espera até ter tudo.
+text n 240 200 “milk” has 4 bytes
+step Two bytes say how much is coming | It is the length in bytes, not in letters.
+step The reader knows when to stop | It reads two bytes, finds out the length and waits until it has everything.
   . s1 :green
   . t1 :green
-step E recomeça | O próximo byte já é o tamanho da mensagem seguinte.
-  n = “café” tem 5 bytes
+step And it starts over | The next byte is already the length of the next message.
+  n = “café” has 5 bytes
   . s2 :green
   . t2 :green
 :::
@@ -44,32 +44,32 @@ step E recomeça | O próximo byte já é o tamanho da mensagem seguinte.
 :::run
 var wire: [16]u8 = undefined;
  var writer: std.Io.Writer = .fixed(&wire);
- try send(&writer, "pão");
+ try send(&writer, "milk");
  const bytes = writer.buffered();
  .{ bytes.len, bytes[0], bytes[1] }
-var reader: std.Io.Reader = .fixed("\x00\x02oi\x00\x01!");
+var reader: std.Io.Reader = .fixed("\x00\x02hi\x00\x01!");
  const first = try receive(&reader);
  _ = first;
  const second = try receive(&reader);
  second.?
-var reader: std.Io.Reader = .fixed("\x00\x05oi");
+var reader: std.Io.Reader = .fixed("\x00\x05hi");
  receive(&reader)
 var reader: std.Io.Reader = .fixed("\xff\xff");
  receive(&reader)
 :::
 :::read
-.big | A ordem dos bytes do número. Os dois lados precisam combinar: na rede, o mais comum é o byte maior primeiro.
-null | O outro lado fechou entre duas mensagens. É o fim normal.
-error.EndOfStream | Fechou no meio de uma. Veio menos do que prometeu.
-error.TooLong | O tamanho veio de fora, e não se confia nele. Sem limite, um estranho pediria 4 gigabytes com quatro bytes.
+.big | The order of the bytes of the number. Both sides have to agree: on the network, the largest byte usually comes first.
+null | The other side closed between two messages. It is the normal end.
+error.EndOfStream | It closed in the middle of one. Less came than it promised.
+error.TooLong | The length came from outside, and it is not to be trusted. Without a limit, a stranger could ask for 4 gigabytes with four bytes.
 :::
 >>>
-As duas funções só conhecem `Reader` e `Writer`. Por isso dá para testá-las sem rede nenhuma.
+Both functions know only `Reader` and `Writer`. That is why you can test them without any network.
 
-## Os dois lados da conversa
-:::scene 310 Quem ouve e quem chama
-frame s 300 40 150 230 servidor
-frame c 30 40 150 230 cliente
+## The two sides of the conversation
+:::scene 310 Who listens and who calls
+frame s 300 40 150 230 server
+frame c 30 40 150 230 client
 tag li 375 100 listen :dark
 tag ac 375 160 accept :dark
 tag -st 375 220 Stream :green
@@ -77,10 +77,10 @@ tag -co 105 160 connect :blue
 tag -cs 105 220 Stream :green
 arrow -g 160,160 326,160
 arrow -w1 158,220 322,220
-step O servidor ouve numa porta | `listen` reserva o número. `accept` dorme até alguém chamar.
-step O cliente chama | Ele precisa saber o endereço e a porta.
+step The server listens on a port | `listen` reserves the number. `accept` sleeps until someone calls.
+step The client calls | It needs to know the address and the port.
   show co g
-step Nasce uma conexão | Cada lado ganha um `Stream`, para ler e para escrever. O servidor pode aceitar outros.
+step A connection is born | Each side gets a `Stream`, for reading and for writing. The server can accept others.
   . show st cs w1
 :::
 <<<
@@ -89,17 +89,17 @@ step Nasce uma conexão | Cada lado ganha um `Stream`, para ler e para escrever.
 ---
 :::run
 var buffer: [64]u8 = undefined;
- talk(io, "ola, servidor", &buffer)
+ talk(io, "hello, server", &buffer)
 :::
 :::read
-.loopback(0) | Só este computador enxerga. A porta 0 pede ao sistema uma que esteja livre, e `server.socket.address` conta qual foi.
-stream.reader(io, &in) | O espaço de leitura precisa caber a maior mensagem. Aqui cabe, porque `receive` recusa o que passa do limite.
-flush | Sem ele, a pergunta fica no buffer, e os dois lados esperam para sempre.
-close | Devolve a conexão. O outro lado recebe o fim da leitura.
+.loopback(0) | Only this computer can see it. Port 0 asks the system for a free one, and `server.socket.address` tells which one it was.
+stream.reader(io, &in) | The reading space has to fit the largest message. Here it does, because `receive` refuses whatever goes over the limit.
+flush | Without it, the question stays in the buffer, and both sides wait forever.
+close | Gives the connection back. The other side receives the end of the reading.
 :::
 >>>
 
-## Cortar de todos os jeitos
+## Cutting in every way
 <<<
 :::code "messages arrive whole, however the bytes are cut"
 :::
@@ -107,15 +107,15 @@ close | Devolve a conexão. O outro lado recebe o fim da leitura.
 :::run
 $ zig test episode39.zig
 :::
-`std.testing.Reader` finge ser uma rede que entrega em pedaços. De um em um byte, de dois em dois, até sete. As mensagens precisam sair iguais.
+`std.testing.Reader` pretends to be a network that delivers in pieces. One byte at a time, two at a time, up to seven. The messages have to come out the same.
 >>>
-O erro mais comum com TCP é testar só no próprio computador, em que quase sempre tudo chega de uma vez. O programa parece certo, e falha na rede de verdade.
+The most common mistake with TCP is to test only on your own computer, where everything almost always arrives at once. The program looks right, and fails on the real network.
 
-## Outras formas de separar
+## Other ways to separate
 :::ways
-Tamanho na frente | Serve para qualquer conteúdo, até uma imagem.
-Uma marca no fim | Uma mensagem por linha, com `takeDelimiter('\n')`. Simples, mas o texto não pode ter a marca dentro.
-Fechar ao terminar | Uma mensagem por conexão. Abrir uma conexão nova custa pelo menos uma ida e volta.
-UDP | Cada envio chega inteiro, mas pode se perder ou chegar fora de ordem. `bind`, `send` e `receive`.
+Length in front | It works for any content, even a picture.
+A mark at the end | One message per line, with `takeDelimiter('\n')`. Simple, but the text cannot have the mark inside.
+Close when done | One message per connection. Opening a new connection costs at least one round trip.
+UDP | Each send arrives whole, but it can get lost or arrive out of order. `bind`, `send` and `receive`.
 :::
-O texto vai aberto pela rede. Fora do seu computador, use TLS, que cifra tudo: o cliente HTTP da biblioteca já o usa em endereços `https`.
+The text goes over the network in the open. Outside your computer, use TLS, which encrypts everything: the HTTP client of the library already uses it for `https` addresses.

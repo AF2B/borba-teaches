@@ -165,13 +165,13 @@ pub fn main(init: std.process.Init) !void {
     defer ages.deinit(gpa);
     try ages.put(gpa, 10, 31);
     try ages.put(gpa, 18, 45);
-    std.debug.print("casa de 18: {d}, ficou em {d}\n", .{ ages.home(18), ages.find(18) });
-    std.debug.print("idade: {?d}\n", .{ages.get(18)});
+    std.debug.print("home of 18: {d}, landed in {d}\n", .{ ages.home(18), ages.find(18) });
+    std.debug.print("age: {?d}\n", .{ages.get(18)});
 
     _ = ages.remove(10);
-    std.debug.print("depois de tirar 10: {d}\n", .{ages.find(18)});
+    std.debug.print("after removing 10: {d}\n", .{ages.find(18)});
 
-    std.debug.print("busca mais longa: {d} e {d}\n", .{
+    std.debug.print("longest search: {d} and {d}\n", .{
         try longestWith(itself, gpa, 2048),
         try longestWith(mixed, gpa, 2048),
     });

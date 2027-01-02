@@ -1,28 +1,28 @@
-# Confira na entrada, confie depois
+# Check at the door, trust afterwards
 topic: Spec
-> Sem tipos declarados, quem garante que o dado de fora tem a forma certa? Você descreve a forma com `clojure.spec` e confere uma vez, na porta. Daí para dentro, o código confia.
+> Without declared types, who guarantees that the data from outside has the right shape? You describe the shape with `clojure.spec` and check it once, at the door. From there on, the code trusts it.
 
-:::scene 260 A porta do programa
+:::scene 260 The door of the program
 pipe in 0,110 180,110
-frame inside 330 50 130 130 dentro
+frame inside 330 50 130 130 inside
 cube gate 240 108 ::order | valid?
 pipe out 300,110 395,110
-tag -good 0 0 pedido
-tag -bad 0 0 pedido :red
+tag -good 0 0 order
+tag -bad 0 0 order :red
 text -why 240 235 {:paths [...]} :red
-step Chega um dado de fora | De um arquivo, de uma tela, de outro sistema. Pode ter qualquer coisa.
-step Está na forma certa? | Passa. Ninguém lá dentro confere de novo.
+step Data arrives from outside | From a file, a screen, another system. It can contain anything.
+step Does it have the right shape? | It goes in. Nobody in there checks it again.
   good >> in
   . good > out
   . gate :green
-step Não está | Não entra. A resposta diz onde está o problema.
+step It does not | It stays out. The answer says where the problem is.
   gate :red
   bad >> in
   . show why
 :::
 
-## Uma descrição é uma pergunta com nome
-Qualquer função que responde sim ou não serve. `s/def` guarda a descrição com uma keyword.
+## A description is a question with a name
+Any function that answers yes or no will do. `s/def` keeps the description under a keyword.
 <<<
 :::code ::id;::customer;::percent;::status
 :::
@@ -36,22 +36,22 @@ Qualquer função que responde sim ou não serve. `s/def` guarda a descrição c
 :::
 >>>
 :::read
-::id | Dois-pontos em dobro: a keyword ganha o nome deste arquivo como sobrenome.
-s/and | Precisa passar em todas.
-#{:open :paid} | Um conjunto é a lista fechada de opções.
-s/int-in 0 101 | De 0 a 100. O fim não entra.
+::id | Double colon: the keyword gets the name of this file as its family name.
+s/and | It has to pass all of them.
+#{:open :paid} | A set is the closed list of options.
+s/int-in 0 101 | From 0 to 100. The end is not included.
 :::
 
-## Mapas e coleções
+## Maps and collections
 <<<
 :::code ::order;::item;::items
 :::
 ---
 :::read
-s/keys | O mapa tem estas chaves, e cada valor segue a descrição de mesmo nome.
-:req-un | Obrigatórias. O `un` quer dizer que no mapa a chave não tem sobrenome.
-:opt-un | Podem faltar. Se vierem, são conferidas.
-s/coll-of | Uma coleção em que todo item segue a descrição.
+s/keys | The map has these keys, and each value follows the description with the same name.
+:req-un | Required. The `un` means that in the map the key has no family name.
+:opt-un | They may be missing. If they come, they are checked.
+s/coll-of | A collection in which every item follows the description.
 :::
 >>>
 :::run
@@ -59,19 +59,19 @@ s/coll-of | Uma coleção em que todo item segue a descrição.
 (s/valid? ::order bad-order)
 (s/valid? ::order (assoc good-order :note "extra"))
 :::
-Chave a mais é aceita de propósito. Assim, um sistema pode mandar um campo novo sem quebrar o outro.
+An extra key is accepted on purpose. This way, one system can send a new field without breaking the other.
 
-## O que está errado, exatamente
+## What is wrong, exactly
 :::run
 (s/explain ::order bad-order)
 (accept-order bad-order)
 :::
-Leia `in: [:items 0 :cents]` como um endereço: dentro de `:items`, no primeiro item, o campo `:cents`. Serve direto em `get-in`.
+Read `in: [:items 0 :cents]` as an address: inside `:items`, in the first item, the field `:cents`. It works directly in `get-in`.
 :::code accept-order
 :::
-A porta devolve um mapa de erro, como no episódio anterior. O texto do `explain` é para quem programa. Para o cliente, escreva a sua frase. E cuidado: ele inclui o valor recebido, então não mande para o log um dado pessoal.
+The door returns an error map, as in the previous episode. The text of `explain` is for whoever programs. For the customer, write your own sentence. And be careful: it includes the value received, so do not send personal data to the log.
 
-## Duas formas possíveis
+## Two possible shapes
 <<<
 :::code ::contact
 :::
@@ -82,23 +82,23 @@ A porta devolve um mapa de erro, como no episódio anterior. O texto do `explain
 (s/conform ::contact "ana")
 :::
 >>>
-`conform` diz *qual* das formas serviu. Quando nenhuma serve, devolve `:clojure.spec.alpha/invalid`.
+`conform` says *which* of the shapes matched. When none does, it returns `:clojure.spec.alpha/invalid`.
 
-## Onde conferir
-:::scene 210 Só nas bordas
-frame core 130 50 220 110 núcleo
+## Where to check
+:::scene 210 Only at the edges
+frame core 130 50 220 110 core
 tag file 60 105 csv :dark
 tag http 425 105 http :dark
 tag a 190 105 f :dark
 tag b 290 105 g :dark
 arrow x 90,105 166,105
 arrow y 388,105 314,105
-text t 240 190 conferir onde entra
-step Cada entrada tem uma porta | Arquivo, requisição, resposta de outro serviço.
+text t 240 190 check where it comes in
+step Each entrance has a door | A file, a request, the response of another service.
   file :blue
   http :blue
-step Entre funções suas, não | Conferir tudo em todo lugar deixa o programa lento e cheio de ruído.
+step Between your own functions, no | Checking everything everywhere makes the program slow and full of noise.
   core :green
-  t = dentro, confiar
+  t = inside, trust
 :::
-Spec confere quando o programa roda, não quando compila. Um erro num caminho que ninguém testou continua escondido. Por isso o episódio 29 trata de testes.
+Spec checks when the program runs, not when it compiles. An error in a path that nobody tested stays hidden. That is why episode 29 is about tests.

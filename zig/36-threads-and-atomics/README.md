@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Vários núcleos, uma memória
+# Many cores, one memory
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-36)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-36)
 
-O episódio 27 mostrou como esperar por várias coisas. Agora o assunto é outro: fazer contas em vários núcleos ao mesmo tempo. O melhor jeito é não dividir nada. Quando for preciso dividir, existem operações que o processador faz num passo só.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-36)
 
-`episode36.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Episode 27 showed how to wait for several things. Now the subject is another one: computing on several cores at the same time. The best way is to share nothing. When you have to share, there are operations that the processor does in a single step.
+
+`episode36.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

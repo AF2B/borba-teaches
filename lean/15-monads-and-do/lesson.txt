@@ -1,6 +1,6 @@
-# O `do` que parece imperativo
-topic: Functor, Monad e do
-> O `do` de Lean parece uma linguagem imperativa: tem variável que muda, `for`, `return` no meio. Continua puro. É só escrita, e o compilador traduz para funções.
+# The `do` that looks imperative
+topic: Functor, Monad and do
+> The `do` of Lean looks like an imperative language: it has a variable that changes, `for`, a `return` in the middle. It is still pure. It is only a way of writing, and the compiler translates it into functions.
 
 :::scene 250 `twoWithdrawals 800`
 cube one 95 110 - 700
@@ -10,12 +10,12 @@ arrow b 358,110 408,110
 tag start 95 25 800 :blue
 tag -mid 198 60 100 :blue
 tag end 435 110 ? :dark
-step O primeiro saque cabe | 800 menos 700 deixa 100.
+step The first withdrawal fits | 800 minus 700 leaves 100.
   one :blue
   . show mid
-step O segundo não cabe | Pedir 200 de 100 dá `none`.
+step The second does not fit | Asking for 200 out of 100 gives `none`.
   two :red
-step Quem para é a ligação | O `>>=` de `Option` não chama o próximo passo quando recebe `none`.
+step The one who stops is the link | The `>>=` of `Option` does not call the next step when it receives `none`.
   end = - :red
 :::
 <<<
@@ -30,13 +30,13 @@ step Quem para é a ligação | O `>>=` de `Option` não chama o próximo passo 
 example : twoWithdrawals = twoWithdrawals' := rfl
 :::
 >>>
-A última linha é uma *prova* de que as duas são a mesma função. Lean calcula os dois lados e vê que coincidem. Não é um teste com alguns valores: vale para todo saldo.
+The last line is a *proof* that the two are the same function. Lean computes both sides and sees that they match. It is not a test with a few values: it holds for every balance.
 
-## Do mais simples ao mais forte
+## From the simplest to the strongest
 :::read
-f <$> x | Functor: muda o conteúdo. O mesmo que `x.map f` em `Option`.
-f <$> x <*> y | Applicative: junta dois resultados que não dependem um do outro.
-x >>= f | Monad: o próximo passo depende do valor anterior.
+f <$> x | Functor: changes the content. The same as `x.map f` in `Option`.
+f <$> x <*> y | Applicative: joins two results that do not depend on each other.
+x >>= f | Monad: the next step depends on the value before.
 :::
 :::run
 #eval (· + 1) <$> some 4
@@ -44,7 +44,7 @@ x >>= f | Monad: o próximo passo depende do valor anterior.
 #eval some 5 >>= fun n => if n > 3 then some (n * 2) else none
 :::
 
-## Variável que muda, sem nada mudar
+## A variable that changes, while nothing changes
 <<<
 :::code sumPositive
 :::
@@ -52,9 +52,9 @@ x >>= f | Monad: o próximo passo depende do valor anterior.
 :::run
 #eval sumPositive [3, -1, 4]
 :::
-`Id.run` diz que não há efeito nenhum: entra uma lista, sai um número.
+`Id.run` says that there is no effect at all: a list goes in, a number comes out.
 >>>
-:::scene 250 O que `let mut` vira
+:::scene 250 What `let mut` becomes
 tag a 70 60 3 :dark
 tag b 240 60 -1 :dark
 tag c 410 60 4 :dark
@@ -65,24 +65,24 @@ tag -t3 420 170 7 :green
 arrow -x 94,170 176,170
 arrow -y 224,170 286,170
 arrow -z 334,170 396,170
-step Cada volta recebe o total | O `for` vira uma dobra. O total é o acumulador.
-step O 3 entra na soma | Nasce um total novo. O antigo só deixa de ser usado.
+step Each round receives the total | The `for` becomes a fold. The total is the accumulator.
+step The 3 goes into the sum | A new total is born. The old one is simply no longer used.
   a :blue
   show x
   . show t1
-step O -1 não passa no `if` | O total segue igual.
+step The -1 does not pass the `if` | The total stays the same.
   b :ghost
   show y
   . show t2
-step O 4 entra | Não houve escrita em variável, só valores passando adiante.
+step The 4 goes in | No variable was written to, there were only values moving on.
   c :blue
   show z
   . show t3
 :::
 :::ways
-Sair do laço com resposta | `return` termina a função, não só o laço. | firstAbove | #eval firstAbove 10 [4, 12, 30]
+Leaving the loop with an answer | `return` ends the function, not only the loop. | firstAbove | #eval firstAbove 10 [4, 12, 30]
 :::
-Para percorrer números, `[0:n]` vai de 0 até n - 1:
+To walk over numbers, `[0:n]` goes from 0 to n - 1:
 :::run
 #eval Id.run do
   let mut sum := 0
@@ -91,7 +91,7 @@ Para percorrer números, `[0:n]` vai de 0 até n - 1:
   return sum
 :::
 
-## Estado escondido
+## Hidden state
 <<<
 :::code ticket;numbered
 :::
@@ -100,13 +100,13 @@ Para percorrer números, `[0:n]` vai de 0 até n - 1:
 #eval (numbered ["ana", "bia"]).run 1
 #check numbered
 :::
-`StateM Nat` parece uma variável que muda, mas é uma função: recebe a conta e devolve a resposta com a conta nova.
+`StateM Nat` looks like a variable that changes, but it is a function: it receives the count and returns the answer with the new count.
 >>>
 
-## As leis, agora com prova
-Todo monad promete três leis. Em outras linguagens, elas ficam na confiança. Aqui dá para demonstrar. Duas delas:
+## The laws, now with proof
+Every monad promises three laws. In other languages, they are left to trust. Here you can prove them. Two of them:
 :::run
 example (n : Nat) (f : Nat → Option Nat) : (some n >>= f) = f n := rfl
 example (x : Option Nat) : (x >>= some) = x := by cases x <;> rfl
 :::
-A primeira sai por cálculo. A segunda precisa olhar os dois casos de `x`. É o assunto da segunda metade da série.
+The first comes out by computing. The second has to look at both cases of `x`. This is the subject of the second half of the series.

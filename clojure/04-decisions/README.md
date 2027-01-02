@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Só `nil` e `false` dizem não
+# Only `nil` and `false` say no
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-04)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-04)
 
-`if` não executa um bloco: ele vale um dos dois lados. E a pergunta é simples: tudo é verdadeiro, menos `nil` e `false`.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-04)
 
-`episode04.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+`if` does not run a block: it is worth one of its two sides. And the question is simple: everything is true, except `nil` and `false`.
+
+`episode04.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

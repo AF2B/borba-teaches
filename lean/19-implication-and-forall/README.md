@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Suponha, use, conclua
+# Assume, use, conclude
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#lean-19)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#lean-19)
 
-Quase todo teorema tem a forma “para todo `n`, se isto, então aquilo”. As duas partes se provam do mesmo jeito: com `intro`. E se usam do mesmo jeito: chamando.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#lean-19)
 
-`Episode19.lean` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Almost every theorem has the shape “for every `n`, if this, then that”. You prove both parts in the same way: with `intro`. And you use them in the same way: by calling.
+
+`Episode19.lean` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

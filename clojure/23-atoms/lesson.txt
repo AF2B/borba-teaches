@@ -1,6 +1,6 @@
-# O valor não muda, a referência sim
-topic: Estado com atom
-> Um estoque muda com o tempo. Em Clojure, o mapa do estoque continua imutável. O que muda é um *atom*: uma referência que aponta para o valor de agora.
+# The value does not change, the reference does
+topic: State with atom
+> A stock changes over time. In Clojure, the map of the stock is still immutable. What changes is an *atom*: a reference that points to the value of now.
 
 :::scene 270 `(swap! stock take-one :coffee)`
 cube atom 90 120 stock | atom
@@ -9,14 +9,14 @@ tag -v2 330 180 {:coffee 1} :blue
 arrow a 150,100 250,68
 arrow -b 150,140 250,172
 text t 330 240 take-one
-step O atom aponta para um valor | O mapa em si nunca é alterado.
-step `swap!` chama a sua função | Ela recebe o valor atual e devolve o próximo. É uma função pura.
+step The atom points to a value | The map itself is never changed.
+step `swap!` calls your function | It receives the current value and returns the next one. It is a pure function.
   show v2
-step A referência passa a apontar para o novo | De uma vez só. Ninguém vê o meio do caminho.
+step The reference now points to the new one | All at once. Nobody sees the middle of the way.
   hide a
   . show b
   v1 :ghost
-step Quem tinha o valor antigo continua com ele | Uma leitura feita antes segue válida: é uma foto daquele instante.
+step Whoever had the old value still has it | A read done before is still valid: it is a photo of that instant.
   v1 :dark
 :::
 <<<
@@ -32,23 +32,23 @@ step Quem tinha o valor antigo continua com ele | Uma leitura feita antes segue 
 :::
 >>>
 :::read
-(atom valor) | Cria a referência.
-@stock | Lê o valor de agora. O mesmo que `(deref stock)`.
-(swap! a f x) | Troca por `(f atual x)`. Devolve o novo valor.
-(reset! a valor) | Troca sem olhar o atual.
+(atom value) | Creates the reference.
+@stock | Reads the value of now. The same as `(deref stock)`.
+(swap! a f x) | Changes it for `(f current x)`. Returns the new value.
+(reset! a value) | Changes it without looking at the current one.
 :::
-O `!` no nome avisa: esta função muda algo.
+The `!` in the name warns you: this function changes something.
 
-## A regra que o atom defende
-O `:validator` é conferido antes de cada troca. Se recusar, nada muda.
+## The rule that the atom defends
+The `:validator` is checked before each change. If it refuses, nothing changes.
 :::run
 (sell! stock :coffee)
 !(sell! stock :coffee)
 @stock
 :::
-O estoque nunca fica negativo, nem por um instante.
+The stock is never negative, not even for an instant.
 
-## Muitas threads ao mesmo tempo
+## Many threads at the same time
 <<<
 :::code count-in-parallel
 :::
@@ -56,57 +56,57 @@ O estoque nunca fica negativo, nem por um instante.
 :::run
 (count-in-parallel 8 10000)
 :::
-Oito threads, dez mil somas cada uma. Nenhuma se perdeu, e ninguém usou trava.
+Eight threads, ten thousand sums each. None was lost, and nobody used a lock.
 >>>
-:::scene 290 Duas threads chegam juntas
+:::scene 290 Two threads arrive together
 cube atom 240 90 5 | atom
 tag a 80 60 thread A :dark
 tag b 400 60 thread B :dark
-text ta 80 110 leu 5
-text tb 400 110 leu 5
-text na 80 160 calculou 6
-text nb 400 160 calculou 6
-text t 240 255 quem troca primeiro?
-step As duas leem 5 | E as duas calculam 6.
-step A troca primeiro | O atom ainda valia 5, como ela leu. A troca vale.
+text ta 80 110 read 5
+text tb 400 110 read 5
+text na 80 160 computed 6
+text nb 400 160 computed 6
+text t 240 255 who changes it first?
+step Both read 5 | And both compute 6.
+step A changes it first | The atom was still 5, as A had read. The change counts.
   a :green
   atom = 6 :blue
-  t = ainda era 5? sim
-step B tenta trocar | O atom não vale mais 5. A troca é recusada.
+  t = was it still 5? yes
+step B tries to change it | The atom is no longer 5. The change is refused.
   atom :white
   b :red
-  t = ainda era 5? não
-step B refaz a conta | Lê 6, calcula 7 e tenta de novo. Agora vale.
-  tb = leu 6
-  nb = calculou 7
+  t = was it still 5? no
+step B does the sum again | It reads 6, computes 7 and tries again. Now it counts.
+  tb = read 6
+  nb = computed 7
   b :green
   . atom = 7 :blue
-  t = ninguém esperou
+  t = nobody waited
 :::
-O nome é *compare and set*: troque só se ainda for o que eu li. É uma instrução do próprio processador.
+The name is *compare and set*: change it only if it is still what I read. It is an instruction of the processor itself.
 
-## A consequência: a função pode rodar mais de uma vez
-Por isso, dentro do `swap!` só entra função pura. Nada de imprimir, gravar arquivo ou chamar um serviço.
+## The consequence: the function may run more than once
+That is why only a pure function goes inside `swap!`. No printing, no writing files, no calling a service.
 <<<
-### Errado
-Ler e trocar em dois passos. Entre um e outro, outra thread pode entrar, e uma mudança some.
+### Wrong
+Reading and changing in two steps. Between one and the other, another thread may get in, and a change disappears.
 :::read
-(reset! counter (inc @counter)) | Duas operações separadas.
+(reset! counter (inc @counter)) | Two separate operations.
 :::
 ---
-### Certo
-Entregar a função, e deixar o atom cuidar do resto.
+### Right
+Hand over the function, and let the atom take care of the rest.
 :::read
-(swap! counter inc) | Uma operação só.
+(swap! counter inc) | A single operation.
 :::
 >>>
 
-## Observar mudanças
+## Watching changes
 :::run
 (add-watch stock :log (fn [_ _ old new] (println (:tea old) "->" (:tea new))))
 (sell! stock :tea)
 (remove-watch stock :log)
 :::
 
-## Quanto estado um programa precisa?
-Menos do que parece. O caminho comum: funções puras no centro, e um ou dois atoms na borda, criados na partida e passados como parâmetro. Um atom global que qualquer função altera traz de volta os problemas que a imutabilidade resolveu.
+## How much state does a program need?
+Less than it seems. The common path: pure functions in the center, and one or two atoms at the edge, created at the start and passed as a parameter. A global atom that any function changes brings back the problems that immutability solved.

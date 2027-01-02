@@ -39,7 +39,7 @@ fn writeMany(io: Io, name: []const u8, amount: u32) !void {
     var buffer: [line_size]u8 = undefined;
     var writer = file.writer(io, &buffer);
     for (1..amount + 1) |number| {
-        try writer.interface.print("linha {d}\n", .{number});
+        try writer.interface.print("line {d}\n", .{number});
     }
     try writer.interface.flush();
 }
@@ -58,13 +58,13 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
 
     const arguments = try init.minimal.args.toSlice(arena);
-    const text = if (arguments.len > 1) arguments[1] else "leite\npão";
+    const text = if (arguments.len > 1) arguments[1] else "milk\nbread";
 
     try save(io, text);
-    std.debug.print("salvo:\n{s}\n", .{try load(io, arena, path)});
-    std.debug.print("linhas: {d}\n", .{try countLines(io, path)});
+    std.debug.print("saved:\n{s}\n", .{try load(io, arena, path)});
+    std.debug.print("lines: {d}\n", .{try countLines(io, path)});
     try Io.Dir.cwd().deleteFile(io, path);
 
-    const other = try loadOr(io, arena, "missing.txt", "vazio");
-    std.debug.print("sem arquivo: {s}\n", .{other});
+    const other = try loadOr(io, arena, "missing.txt", "empty");
+    std.debug.print("no file: {s}\n", .{other});
 }

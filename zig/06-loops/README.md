@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Repetir e saber parar
+# Repeat, and know when to stop
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-06)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-06)
 
-Zig tem dois laços. O `for` anda por algo que já tem tamanho. O `while` repete enquanto uma condição vale. Os dois podem devolver um valor.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-06)
 
-`episode06.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Zig has two loops. `for` walks over something that already has a size. `while` repeats as long as a condition holds. Both can return a value.
+
+`episode06.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

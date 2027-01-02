@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Uma fila que dá a volta
+# A queue that goes around
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-31)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-31)
 
-Numa fila, quem chegou primeiro sai primeiro. Fazer isso com uma lista comum custa caro: cada saída puxa todo mundo. A fila circular não move ninguém. Ela só anda com o começo.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-31)
 
-`episode31.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+In a queue, whoever came first leaves first. Doing this with a plain list is expensive: each exit pulls everyone along. The ring buffer moves nobody. It only walks with the start.
+
+`episode31.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

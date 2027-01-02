@@ -36,12 +36,12 @@ fn halve(number: i32) i32 {
 }
 
 pub fn main() void {
-    std.debug.print("habitantes: {d}\n", .{population});
-    std.debug.print("máscara: {d}, letra: {c}\n", .{ red_mask, letter_a });
+    std.debug.print("people: {d}\n", .{population});
+    std.debug.print("mask: {d}, letter: {c}\n", .{ red_mask, letter_a });
     std.debug.print("250 + 5 = {d}\n", .{add(250, 5)});
     std.debug.print("250 +% 10 = {d}\n", .{addWrapping(250, 10)});
     std.debug.print("250 +| 10 = {d}\n", .{addSaturating(250, 10)});
     std.debug.print("250 + 10 = {any}\n", .{addChecked(250, 10)});
-    std.debug.print("3 divide 12: {any}\n", .{divides(3, 12)});
-    std.debug.print("metade de -7: {d}\n", .{halve(-7)});
+    std.debug.print("3 divides 12: {any}\n", .{divides(3, 12)});
+    std.debug.print("half of -7: {d}\n", .{halve(-7)});
 }

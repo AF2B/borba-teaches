@@ -1,0 +1,119 @@
+# Caixas lado a lado
+topic: Arrays
+> Um array é uma fila de valores do mesmo tipo, colados na memória, com o tamanho decidido na compilação. É a base de quase tudo que vem depois.
+
+:::scene 230 Achar o item é uma conta
+tag a 135 70 7 :dark
+tag b 205 70 3 :dark
+tag c 275 70 9 :dark
+tag d 345 70 5 :dark
+text i0 135 118 [0]
+text i1 205 118 [1]
+text i2 275 118 [2]
+text i3 345 118 [3]
+text -calc 240 180 começo + 2 * 4 bytes
+step Quatro `u32` seguidos | Cada um ocupa 4 bytes, sem espaço no meio. São 16 bytes no total.
+step O índice começa em 0 | O último é o 3, um a menos que o tamanho.
+step Ler `scores[2]` | Uma multiplicação e uma soma dão o endereço. Custa o mesmo no começo ou no fim.
+  show calc
+  . c :blue
+:::
+<<<
+:::code scores;itemAt
+:::
+---
+:::run
+scores[2]
+scores.len
+@sizeOf(@TypeOf(scores))
+itemAt(scores, 3)
+:::
+>>>
+
+## Fora do array
+O índice é conferido. Se o compilador já conhece o número, recusa. Se não conhece, o programa para na hora.
+:::run
+!scores[4]
+!itemAt(scores, 4)
+:::
+
+## Formas de criar
+:::ways
+Com tamanho | O tamanho faz parte do tipo: `[3]u32` e `[4]u32` são tipos diferentes. | scores | @TypeOf(scores)
+O compilador conta | `_` no lugar do número. | letters | letters.len
+Tudo igual | `@splat` repete um valor. | - | @as([5]u8, @splat(0))
+Tipo já conhecido | Com o destino dizendo o tipo, basta a lista. | - | @as([3]u8, .{ 1, 2, 3 })
+Vazio agora, cheio depois | `undefined` só reserva o lugar. | - | @sizeOf([100]u8)
+Array de arrays | Linhas e colunas, tudo junto na memória. | board | board[1][2]
+Dois em um | `++` junta, só com valores conhecidos na compilação. | - | [_]u8{ 1, 2 } ++ [_]u8{3}
+:::
+
+## Atribuir copia
+:::scene 250 Dois arrays, duas memórias
+text la 65 65 numbers
+tag a1 170 65 7 :dark
+tag a2 240 65 3 :dark
+tag a3 310 65 9 :dark
+tag a4 380 65 5 :dark
+text -lb 65 185 copy
+tag -b1 170 185 7 :dark
+tag -b2 240 185 3 :dark
+tag -b3 310 185 9 :dark
+tag -b4 380 185 5 :dark
+step Um array cheio | Os valores moram dentro dele.
+step `var copy = numbers` | Copia tudo, item por item.
+  show lb b1 b2 b3 b4
+step Mudar a cópia | O original nem fica sabendo.
+  b1 = 1 :blue
+  . a1 :green
+:::
+<<<
+:::code withFirst
+:::
+---
+:::run
+withFirst(scores, 1)
+scores
+!scores[0] = 1;
+:::
+>>>
+
+## Mudar no lugar
+<<<
+:::code doubleAll
+:::
+---
+:::run
+var numbers = [4]u32{ 1, 2, 3, 4 };
+ doubleAll(&numbers);
+ numbers
+:::
+>>>
+:::read
+&numbers | O endereço do array. Assim a função mexe no original.
+|*number| | Em vez de uma cópia do item, o endereço dele.
+number.* | O valor que mora naquele endereço. Episódio 08.
+:::
+
+## Índice como chave
+Um array serve de tabela quando a chave é um número pequeno.
+<<<
+:::code countDigits
+:::
+---
+:::run
+countDigits("2025-01-02")
+countDigits("no number")
+:::
+>>>
+`letter - '0'` transforma o caractere `'7'` no número 7, porque os dígitos são vizinhos na tabela de caracteres.
+
+## Comparar e desmontar
+:::run
+!scores == scores
+std.mem.eql(u32, &scores, &.{ 7, 3, 9, 5 })
+const first, const second = [2]u8{ 10, 20 };
+ first + second
+sumBoard(board)
+:::
+`==` não compara arrays. Quem faz isso é `std.mem.eql`, que recebe o tipo dos itens e os dois lados.

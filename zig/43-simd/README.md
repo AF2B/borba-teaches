@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Trinta e dois por vez
+# Thirty-two at a time
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-43)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-43)
 
-O processador tem registradores largos, em que cabem muitos valores pequenos. Uma instrução só faz a mesma conta em todos eles. Em Zig, isso é um tipo comum da linguagem: `@Vector`.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-43)
 
-`episode43.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+The processor has wide registers, which hold many small values. A single instruction does the same thing to all of them. In Zig, this is an ordinary type of the language: `@Vector`.
+
+`episode43.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

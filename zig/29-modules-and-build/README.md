@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Mais de um arquivo
+# More than one file
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-29)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-29)
 
-Cada arquivo de Zig é uma struct. `@import` a traz, `pub` decide o que se vê de fora, e o `build.zig`, também escrito em Zig, monta o programa.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-29)
 
-`episode29.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+Each Zig file is a struct. `@import` brings it in, `pub` decides what is seen from outside, and `build.zig`, also written in Zig, builds the program.
+
+`episode29.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

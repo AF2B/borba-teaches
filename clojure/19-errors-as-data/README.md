@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# A falha também é um dado, com motivo
+# Failure is data too, with a reason
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#clojure-19)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#clojure-19)
 
-Uma linha inválida num arquivo não é uma surpresa: é um caso esperado. Devolva um mapa que diz se deu certo e, quando não deu, por quê. Exceção fica para o que ninguém esperava.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#clojure-19)
 
-`episode19.clj` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+An invalid line in a file is not a surprise: it is an expected case. Return a map that says whether it worked and, when it did not, why. Exceptions are for what nobody expected.
+
+`episode19.clj` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

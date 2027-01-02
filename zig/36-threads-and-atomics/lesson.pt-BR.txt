@@ -1,0 +1,135 @@
+# Vários núcleos, uma memória
+topic: Threads e atomics
+> O episódio 27 mostrou como esperar por várias coisas. Agora o assunto é outro: fazer contas em vários núcleos ao mesmo tempo. O melhor jeito é não dividir nada. Quando for preciso dividir, existem operações que o processador faz num passo só.
+
+:::scene 320 Cada um com a sua parte
+frame n 30 40 420 70 numbers
+tag p1 85 82 1 a 2 :blue
+tag p2 190 82 3 a 4 :green
+tag p3 295 82 5 a 6 :red
+tag p4 400 82 7 a 8 :dark
+tag -s1 85 190 3 :blue
+tag -s2 190 190 7 :green
+tag -s3 295 190 11 :red
+tag -s4 400 190 15 :dark
+arrow a1 85,112 85,170
+arrow a2 190,112 190,170
+arrow a3 295,112 295,170
+arrow a4 400,112 400,170
+tag -t 240 275 36 :green
+step Quatro pedaços, quatro threads | Cada uma lê só os seus números.
+step Cada uma escreve no seu lugar | Ninguém espera ninguém, porque nada é dividido.
+  show s1 s2 s3 s4
+step `join` e a soma final | Só depois que todas terminam, alguém junta as respostas.
+  . show t
+:::
+<<<
+:::code sumPart;sumTogether
+:::
+---
+:::run
+sumTogether(&.{ 1, 2, 3, 4, 5, 6, 7, 8 })
+sumTogether(&.{ 7, 3 })
+sumTogether(&.{})
+:::
+:::read
+Thread.spawn(.{}, f, .{ ... }) | Uma linha de execução do sistema. Custa dezenas de microssegundos: não crie uma por item.
+join | Espera terminar. Uma thread sem `join` pode usar memória que já foi devolvida.
+defer no bloco | Se a terceira não puder nascer, as duas primeiras ainda são esperadas.
+var sum local | A conta é feita na pilha, e o resultado é gravado uma vez só no fim.
+:::
+>>>
+
+## Conferir e trocar, num passo só
+:::scene 300 O último lugar
+cube s 240 120 1 | seats
+tag a 70 80 A viu 1 :blue
+tag b 410 80 B viu 1 :blue
+tag -ra 70 180 1 vira 0 :green
+tag -rb 410 180 1 vira 0 :red
+text n 240 265 os dois querem o último
+step A e B leem 1 | Os dois acham que ainda há lugar.
+step A troca primeiro | “Se ainda é 1, vira 0.” Ainda era, e a troca acontece.
+  show ra
+  . s = 0
+step B tenta, e não troca | Já não é 1. `cmpxchgWeak` devolve o valor que encontrou.
+  show rb
+  . n = B recebe 0 e desiste
+:::
+<<<
+:::code takeSeat;sell;sellFromTwoPlaces
+:::
+---
+:::run
+sellFromTwoPlaces(1000)
+var seats: Seats = .init(1);
+ .{ takeSeat(&seats), takeSeat(&seats), seats.load(.monotonic) }
+:::
+:::read
+cmpxchgWeak(esperado, novo, ...) | Troca só se o valor ainda for o esperado. Devolve `null` se trocou, ou o valor atual se não trocou.
+orelse return true | `null` quer dizer que deu certo.
+while | Alguém mudou no meio? Olhe de novo com o valor novo e tente outra vez.
+Weak | Em alguns processadores, pode falhar sem motivo. Dentro de um laço, não faz diferença.
+:::
+>>>
+Com `if (seats > 0) seats -= 1`, os dois venderiam o mesmo lugar, porque há um espaço de tempo entre olhar e gravar.
+
+## A bandeira só sobe depois
+:::scene 290 Escrever, e então avisar
+frame w 30 45 160 200 quem escreve
+frame r 290 45 160 200 quem lê
+tag -l 110 110 letter 42 :blue
+tag -f 110 190 ready :green
+tag -g 370 190 ready? :dark
+tag -h 370 110 letter 42 :blue
+arrow -x 152,190 316,190
+step A carta primeiro | É um número comum, na memória comum.
+  show l
+step Depois a bandeira, com `.release` | Tudo o que foi escrito antes dela fica visível junto.
+  show f
+step Quem lê olha com `.acquire` | Se viu a bandeira, também vê a carta.
+  show x g
+  . show h
+:::
+<<<
+:::code Mailbox
+:::
+---
+:::read
+.monotonic | Só garante aquele número. Serve para contar.
+.release | Ao gravar: o que fiz antes desta linha não pode passar para depois dela.
+.acquire | Ao ler: o que faço depois desta linha não pode passar para antes dela.
+.seq_cst | Uma ordem única para todos. Mais fácil de pensar, um pouco mais cara. Na dúvida, use esta.
+:::
+Sem isso, o compilador e o processador podem trocar a ordem das duas escritas, porque para uma thread sozinha tanto faz. Quem lê veria a bandeira e uma carta vazia.
+>>>
+
+## Pegar uma corrida no ato
+<<<
+:::file race.zig
+:::
+---
+Rode algumas vezes. O resultado certo seria 20000, e quase nunca é ele que aparece.
+Agora rode com `zig run -fsanitize-thread race.zig`. O programa fica bem mais lento, e cada acesso à memória é vigiado. Ele aponta as duas linhas que se cruzaram, mesmo quando o número final sai certo.
+:::read
+data race | Duas threads no mesmo endereço, pelo menos uma escrevendo, e nada que ordene as duas.
+Read of size 4 ... by main thread | Quem leu, e em que linha.
+Previous write ... by thread T1 | Quem escreveu antes, e em que linha.
+:::
+>>>
+Ele só vê o que aconteceu naquela execução. Não achar nada não prova que não há corrida.
+
+## Conferir
+:::code "no seat is sold twice"
+:::
+:::run
+$ zig test episode36.zig
+:::
+
+## Qual escolher
+:::ways
+Nada dividido | Cada thread com a sua parte. Sempre a primeira tentativa.
+Um número só | `std.atomic.Value`.
+Vários campos que mudam juntos | `Mutex`. É o próximo episódio.
+Passar dados adiante | Uma fila.
+:::

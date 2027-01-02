@@ -18,10 +18,10 @@ const Status = enum {
     /// The name that a person reads.
     fn label(self: Status) []const u8 {
         return switch (self) {
-            .draft => "rascunho",
-            .paid => "pago",
-            .shipped => "enviado",
-            .cancelled => "cancelado",
+            .draft => "draft",
+            .paid => "paid",
+            .shipped => "shipped",
+            .cancelled => "cancelled",
         };
     }
 };
@@ -75,9 +75,9 @@ fn countWords(text: []const u8) u32 {
 
 pub fn main() void {
     const status: Status = .paid;
-    std.debug.print("{s}, aberto: {any}\n", .{ status.label(), status.isOpen() });
-    std.debug.print("lido: {any}\n", .{parseStatus("shipped") == .shipped});
+    std.debug.print("{s}, open: {any}\n", .{ status.label(), status.isOpen() });
+    std.debug.print("read: {any}\n", .{parseStatus("shipped") == .shipped});
     std.debug.print("404: {d}\n", .{@backingInt(HttpCode.not_found)});
-    std.debug.print("depois do vermelho: {s}\n", .{@tagName(next(.red))});
-    std.debug.print("palavras: {d}\n", .{countWords("  um dois  três ")});
+    std.debug.print("after red: {s}\n", .{@tagName(next(.red))});
+    std.debug.print("words: {d}\n", .{countWords("  one two  three ")});
 }

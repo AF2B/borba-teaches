@@ -1,9 +1,11 @@
 <!-- Written by `make build`. Change lesson.txt instead. -->
 
-# Quebrar antes que quebre
+# Break it before it breaks
 
-## ▶ [Abrir a aula animada](https://af2b.github.io/borba-teaches/#zig-46)
+## ▶ [Open the animated lesson](https://af2b.github.io/borba-teaches/#zig-46)
 
-No seu computador a memória não acaba e o disco não enche. Na casa dos outros, acontece. O código que cuida disso quase nunca roda, e por isso quase nunca foi testado. Vamos fazer cada coisa falhar de propósito.
+[Em português](https://af2b.github.io/borba-teaches/pt-BR/#zig-46)
 
-`episode46.zig` é o código da aula. `lesson.txt` é a fonte da página, escrita para o gerador do site.
+On your computer, memory does not run out and the disk does not fill up. In other people's homes, it happens. The code that takes care of this almost never runs, and so it has almost never been tested. We will make each thing fail on purpose.
+
+`episode46.zig` is the code of the lesson. `lesson.txt` and `lesson.pt-BR.txt` are the sources of the page, written for the generator of the site.

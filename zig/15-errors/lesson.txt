@@ -1,8 +1,8 @@
-# Falhar faz parte da resposta
-topic: Erros
-> Ler um número pode falhar. Em Zig isso não é um desvio escondido: a função devolve um número *ou* um erro, o tipo diz isso, e quem chama precisa escolher o que fazer.
+# Failing is part of the answer
+topic: Errors
+> Reading a number can fail. In Zig this is not a hidden detour: the function returns a number *or* an error, the type says so, and the caller has to choose what to do.
 
-:::scene 270 Dois trilhos
+:::scene 270 Two tracks
 pipe in 0,135 160,135
 pipe ok 280,110 340,70 480,70
 pipe bad 280,160 340,210 480,210
@@ -12,14 +12,14 @@ tag -b 0 0 "x"
 tag -good 0 0 42 :blue
 tag -err 0 0 NotANumber :red
 text t1 410 30 u8
-text t2 410 250 erro
-step Chega "42" | O texto é um número.
+text t2 410 250 error
+step "42" arrives | The text is a number.
   a >> in
-step Sai pelo trilho de cima | A resposta é o `u8`.
+step It leaves by the top track | The answer is the `u8`.
   good >> ok
-step Chega "x" | Não há número para devolver.
+step "x" arrives | There is no number to return.
   b >> in
-step Sai pelo de baixo | Também é um `return`. Nada foi interrompido, nada pulou por cima das funções.
+step It leaves by the bottom one | This is a `return` too. Nothing was interrupted, nothing jumped over the functions.
   err >> bad
 :::
 <<<
@@ -36,25 +36,25 @@ parseAge("99999")
 :::
 >>>
 :::read
-error{ NotANumber, OutOfRange } | O conjunto de erros que podem acontecer. É uma lista fechada, como um enum.
-AgeError!u8 | “Um erro de `AgeError` ou um `u8`.”
-return error.OutOfRange | Devolve um erro.
-Ignorar não compila | Nem somar direto, nem esquecer a resposta.
+error{ NotANumber, OutOfRange } | The set of errors that can happen. It is a closed list, like an enum.
+AgeError!u8 | “An error of `AgeError` or a `u8`.”
+return error.OutOfRange | Returns an error.
+Ignoring does not compile | You cannot add directly, and you cannot forget the answer.
 :::
 
-## try: se falhar, falho também
-:::scene 250 O erro sobe um andar
+## try: if it fails, I fail too
+:::scene 250 The error goes up one floor
 cube a 110 120 parseAge :dark
 cube b 350 120 ageGap :dark
 arrow -go 190,120 274,120
 tag -e 110 215 OutOfRange :red
 tag -f 350 215 OutOfRange :red
-step `ageGap` chama `parseAge` | Com `try` na frente.
+step `ageGap` calls `parseAge` | With `try` in front.
   b :blue
-step `parseAge` falha | Devolve `OutOfRange`.
+step `parseAge` fails | It returns `OutOfRange`.
   a :red
   . show e
-step `try` devolve o mesmo erro | `ageGap` termina ali, e a linha seguinte não roda. Você vê no código onde isso pode acontecer: onde há `try`.
+step `try` returns the same error | `ageGap` ends there, and the next line does not run. You see in the code where this can happen: where there is a `try`.
   show go f
   . b :red
 :::
@@ -67,25 +67,25 @@ ageGap("42", "17")
 ageGap("42", "200")
 :::
 >>>
-`try x` é o mesmo que `x catch |err| return err`.
+`try x` is the same as `x catch |err| return err`.
 
-## Formas de tratar
+## Ways to handle it
 :::ways
-Passar adiante | `try`. A função também precisa prometer erro. | ageGap
-Trocar por um valor | `catch` e o plano B. | ageOrZero | ageOrZero("x")
-Trocar por outro erro | `catch |err| switch (err)`, como em `parseAge`. Serve também `catch return error.Nome`. | - | parseAge("abc")
-Tratar os dois lados | `if` com `else |err|`, e `switch` no erro. | explain | explain("200")
-Juntar conjuntos | `||` soma os erros de dois grupos. `SaleError` é `AgeError || StockError`. | sell | sell(0, "42")
+Pass it on | `try`. The function has to promise an error too. | ageGap
+Change it for a value | `catch` and the plan B. | ageOrZero | ageOrZero("x")
+Change it for another error | `catch |err| switch (err)`, as in `parseAge`. `catch return error.Name` works too. | - | parseAge("abc")
+Handle both sides | `if` with `else |err|`, and a `switch` on the error. | explain | explain("200")
+Join sets | `||` adds the errors of two groups. `SaleError` is `AgeError || StockError`. | sell | sell(0, "42")
 :::
-O `switch` num conjunto de erros também precisa cobrir todos. Um erro novo aparece como erro de compilação em quem trata.
+The `switch` on a set of errors has to cover them all too. A new error shows up as a compile error wherever they are handled.
 
-## Quem declara os erros
+## Who declares the errors
 <<<
-### Escritos
-`AgeError!u8` faz parte do contrato. Quem usa sabe tudo o que pode dar errado. É o certo para funções `pub`.
+### Written
+`AgeError!u8` is part of the contract. Whoever uses it knows everything that can go wrong. It is the right choice for `pub` functions.
 ---
-### Descobertos
-`!u8` deixa o compilador juntar os erros do corpo. Prático em `main` e em funções internas.
+### Found
+`!u8` lets the compiler gather the errors of the body. It is handy in `main` and in internal functions.
 >>>
 :::run
 @TypeOf(parseAge("42"))
@@ -97,23 +97,23 @@ O `switch` num conjunto de erros também precisa cobrir todos. Um erro novo apar
  Broken.parse()
 :::
 
-## Erro que chega no main
-Se o `main` devolve um erro, o programa termina com falha e mostra a linha de onde ele saiu. Logo abaixo vêm os `try` por onde ele passou, um por um:
+## An error that gets to main
+If `main` returns an error, the program ends in failure and shows the line where it came from. Right below are the `try` lines it went through, one by one:
 :::run
 !_ = try ageGap("42", "200");
 :::
 
 ## catch unreachable
 :::read
-x catch unreachable | “Isto nunca falha.” Se falhar, no modo debug o programa para. Nos modos sem conferência, é defeito sem aviso.
-x catch {} | Joga o erro fora. Quase sempre esconde um problema.
+x catch unreachable | “This never fails.” If it fails, in debug mode the program stops. In the modes without checks, it is a silent bug.
+x catch {} | Throws the error away. It almost always hides a problem.
 :::
-Prefira `try`. Um erro que você não sabe tratar é de quem chamou.
+Prefer `try`. An error that you do not know how to handle belongs to the caller.
 
-## Por baixo dos panos: um número
+## Under the hood: a number
 :::run
 @sizeOf(AgeError)
 @sizeOf(AgeError!u8)
 @errorName(error.OutOfRange)
 :::
-Cada nome de erro vira um número, único no programa inteiro. Conferir se deu certo é comparar com zero. Por isso erro não leva mensagem nem dados: para explicar mais, devolva os detalhes por outro caminho.
+Each error name becomes a number, unique in the whole program. Checking whether it worked is comparing with zero. That is why an error carries no message and no data: to explain more, return the details some other way.

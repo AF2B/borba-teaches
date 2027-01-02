@@ -56,17 +56,17 @@ pub fn main(init: std.process.Init) !void {
 
     var cart: std.ArrayList([]const u8) = .empty;
     defer cart.deinit(gpa);
-    try cart.append(gpa, "pão");
+    try cart.append(gpa, "bread");
     try cart.append(gpa, "café");
-    std.debug.print("itens: {d}, último: {s}\n", .{ cart.items.len, cart.last().? });
+    std.debug.print("items: {d}, last: {s}\n", .{ cart.items.len, cart.last().? });
 
     const even = try evens(gpa, &.{ 1, 2, 3, 4 });
     defer gpa.free(even);
-    std.debug.print("pares: {any}\n", .{even});
+    std.debug.print("even: {any}\n", .{even});
 
     const line = try joinWords(gpa, cart.items);
     defer gpa.free(line);
     std.debug.print("{s}\n", .{line});
 
-    std.debug.print("mudanças em 1000: {d}\n", .{try countMoves(gpa, 1000)});
+    std.debug.print("moves in 1000: {d}\n", .{try countMoves(gpa, 1000)});
 }

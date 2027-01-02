@@ -98,8 +98,8 @@ test "entries that were a problem one day" {
 
 pub fn main() void {
     var source: std.Random.DefaultPrng = .init(42);
-    std.debug.print("às cegas, um milhão de vezes: {?d}\n", .{
+    std.debug.print("blindly, a million times: {?d}\n", .{
         guessBlindly(source.random(), 1_000_000),
     });
-    std.debug.print("olhando o progresso: {?d}\n", .{guessWatching(source.random(), 1_000_000)});
+    std.debug.print("watching the progress: {?d}\n", .{guessWatching(source.random(), 1_000_000)});
 }
